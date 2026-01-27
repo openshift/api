@@ -406,9 +406,6 @@
                         "name": "StoragePathAlert"
                     },
                     {
-                        "name": "StoragePerformantSecurityPolicy"
-                    },
-                    {
                         "name": "TLSAdherence"
                     },
                     {

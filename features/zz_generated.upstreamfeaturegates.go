@@ -20,6 +20,15 @@ var (
 						mustRegister()
 
 
+	FeatureGateAPIServerWebhookAuthenticationToken = newFeatureGate("APIServerWebhookAuthenticationToken").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateAPIServingWithRoutine = newFeatureGate("APIServingWithRoutine").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -52,7 +61,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -62,6 +71,15 @@ var (
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateAtomicWriteVolumeUserFields = newFeatureGate("AtomicWriteVolumeUserFields").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -196,7 +214,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -205,7 +223,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -227,12 +245,30 @@ var (
 						mustRegister()
 
 
+	FeatureGateCompositePodGroup = newFeatureGate("CompositePodGroup").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateConcurrentWatchObjectDecode = newFeatureGate("ConcurrentWatchObjectDecode").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateConsistentListFromCacheSkipTimeoutFallback = newFeatureGate("ConsistentListFromCacheSkipTimeoutFallback").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -308,6 +344,15 @@ var (
 						mustRegister()
 
 
+	FeatureGateDRADerivedAttributes = newFeatureGate("DRADerivedAttributes").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateDRADeviceBindingConditions = newFeatureGate("DRADeviceBindingConditions").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -317,12 +362,21 @@ var (
 						mustRegister()
 
 
+	FeatureGateDRADeviceCompatibilityGroups = newFeatureGate("DRADeviceCompatibilityGroups").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateDRADeviceTaintRules = newFeatureGate("DRADeviceTaintRules").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "resource.k8s.io", Kind: "DeviceTaintRule", Resource: "devicetaintrules"})).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "resource.k8s.io", Kind: "DeviceTaintRule", Resource: "devicetaintrules"})).
 						mustRegister()
 
 
@@ -331,11 +385,11 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
-	FeatureGateDRAExtendedResource = newFeatureGate("DRAExtendedResource").
+	FeatureGateDRAFractionalCapacityRange = newFeatureGate("DRAFractionalCapacityRange").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -362,6 +416,15 @@ var (
 						mustRegister()
 
 
+	FeatureGateDRAOptionalNodeOperations = newFeatureGate("DRAOptionalNodeOperations").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateDRAPartitionableDevices = newFeatureGate("DRAPartitionableDevices").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -371,21 +434,12 @@ var (
 						mustRegister()
 
 
-	FeatureGateDRAPrioritizedList = newFeatureGate("DRAPrioritizedList").
+	FeatureGateDRAPartitionableDevicesType = newFeatureGate("DRAPartitionableDevicesType").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
-	FeatureGateDRAResourceClaimDeviceStatus = newFeatureGate("DRAResourceClaimDeviceStatus").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -421,7 +475,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -431,6 +485,15 @@ var (
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateDefaultPodSysctls = newFeatureGate("DefaultPodSysctls").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -452,7 +515,25 @@ var (
 						mustRegister()
 
 
+	FeatureGateEmptyDirVolumeMode = newFeatureGate("EmptyDirVolumeMode").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateEnvFiles = newFeatureGate("EnvFiles").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateEtcdRangeStream = newFeatureGate("EtcdRangeStream").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -470,6 +551,24 @@ var (
 						mustRegister()
 
 
+	FeatureGateEvictionRequestAPI = newFeatureGate("EvictionRequestAPI").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateExcludeAdmissionWebhookVirtualResources = newFeatureGate("ExcludeAdmissionWebhookVirtualResources").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateExtendWebSocketsToKubelet = newFeatureGate("ExtendWebSocketsToKubelet").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -479,7 +578,7 @@ var (
 						mustRegister()
 
 
-	FeatureGateGangScheduling = newFeatureGate("GangScheduling").
+	FeatureGateGRPCContainerProbeTLS = newFeatureGate("GRPCContainerProbeTLS").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -493,7 +592,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -515,7 +614,25 @@ var (
 						mustRegister()
 
 
-	FeatureGateHPAConfigurableTolerance = newFeatureGate("HPAConfigurableTolerance").
+	FeatureGateH2CContainerProbe = newFeatureGate("H2CContainerProbe").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateHPAGeneration = newFeatureGate("HPAGeneration").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateHPAOptimizedSelectorStore = newFeatureGate("HPAOptimizedSelectorStore").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -529,11 +646,11 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
-	FeatureGateHostnameOverride = newFeatureGate("HostnameOverride").
+	FeatureGateHugepageAwareEviction = newFeatureGate("HugepageAwareEviction").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -587,12 +704,21 @@ var (
 						mustRegister()
 
 
-	FeatureGateInPlacePodVerticalScalingInitContainers = newFeatureGate("InPlacePodVerticalScalingInitContainers").
+	FeatureGateInPlacePodVerticalScalingMemoryBackedVolumes = newFeatureGate("InPlacePodVerticalScalingMemoryBackedVolumes").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateInPlacePodVerticalScalingSchedulerPreemption = newFeatureGate("InPlacePodVerticalScalingSchedulerPreemption").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -605,12 +731,39 @@ var (
 						mustRegister()
 
 
+	FeatureGateInterPodAffinityHostnameFastPath = newFeatureGate("InterPodAffinityHostnameFastPath").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateKMSv1 = newFeatureGate("KMSv1").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("dgrisonnet").
 						productScope(kubernetes).
 						enhancementPR(legacyFeatureGateWithoutEnhancement).
 						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateKubeProxyNFTablesLocalhostNodePorts = newFeatureGate("KubeProxyNFTablesLocalhostNodePorts").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateKubeletAllocatedPodsEndpoint = newFeatureGate("KubeletAllocatedPodsEndpoint").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -637,7 +790,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -682,7 +835,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -718,7 +871,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -758,12 +911,30 @@ var (
 						mustRegister()
 
 
-	FeatureGateNodeDeclaredFeatures = newFeatureGate("NodeDeclaredFeatures").
+	FeatureGateNFTablesNetlink = newFeatureGate("NFTablesNetlink").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateNodeControllerLeaseCircuitBreaker = newFeatureGate("NodeControllerLeaseCircuitBreaker").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateNodeLifecycleConditions = newFeatureGate("NodeLifecycleConditions").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -794,7 +965,7 @@ var (
 						mustRegister()
 
 
-	FeatureGatePLEGOnDemandRelist = newFeatureGate("PLEGOnDemandRelist").
+	FeatureGatePersistentVolumeClaimUnusedSinceTime = newFeatureGate("PersistentVolumeClaimUnusedSinceTime").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -803,21 +974,12 @@ var (
 						mustRegister()
 
 
-	FeatureGatePersistentVolumeClaimUnusedSinceTime = newFeatureGate("PersistentVolumeClaimUnusedSinceTime").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
 	FeatureGatePodAndContainerStatsFromCRI = newFeatureGate("PodAndContainerStatsFromCRI").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -826,7 +988,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "certificates.k8s.io", Kind: "PodCertificateRequest", Resource: "podcertificaterequests"})).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "certificates.k8s.io", Kind: "PodCertificateRequest", Resource: "podcertificaterequests"})).
 						mustRegister()
 
 
@@ -839,7 +1001,7 @@ var (
 						mustRegister()
 
 
-	FeatureGatePodLevelResourceManagers = newFeatureGate("PodLevelResourceManagers").
+	FeatureGatePodGroupPreemptionPolicy = newFeatureGate("PodGroupPreemptionPolicy").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -848,7 +1010,34 @@ var (
 						mustRegister()
 
 
+	FeatureGatePodLevelResourceManagers = newFeatureGate("PodLevelResourceManagers").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGatePodLevelResources = newFeatureGate("PodLevelResources").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGatePodLevelResourcesFixDefaulting = newFeatureGate("PodLevelResourcesFixDefaulting").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGatePodLevelResourcesFixKubeletQOSClass = newFeatureGate("PodLevelResourcesFixKubeletQOSClass").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -866,15 +1055,6 @@ var (
 						mustRegister()
 
 
-	FeatureGatePodReadyToStartContainersCondition = newFeatureGate("PodReadyToStartContainersCondition").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
 	FeatureGatePodTopologyLabelsAdmission = newFeatureGate("PodTopologyLabelsAdmission").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -889,20 +1069,11 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
-	FeatureGatePortForwardWebsockets = newFeatureGate("PortForwardWebsockets").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
-	FeatureGatePreventStaticPodAPIReferences = newFeatureGate("PreventStaticPodAPIReferences").
+	FeatureGatePortForwardWebsockets = newFeatureGate("PortForwardWebsockets").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -926,15 +1097,6 @@ var (
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
-	FeatureGateRelaxedServiceNameValidation = newFeatureGate("RelaxedServiceNameValidation").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -992,15 +1154,6 @@ var (
 						mustRegister()
 
 
-	FeatureGateRotateKubeletServerCertificate = newFeatureGate("RotateKubeletServerCertificate").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
 	FeatureGateRuntimeClassInImageCriApi = newFeatureGate("RuntimeClassInImageCriApi").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -1015,7 +1168,7 @@ var (
 						contactPerson("jsafrane").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/kubernetes/enhancements/issues/1710").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -1043,6 +1196,15 @@ var (
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateSchedulerPreQueueingHints = newFeatureGate("SchedulerPreQueueingHints").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -1082,6 +1244,15 @@ var (
 						mustRegister()
 
 
+	FeatureGateStaleControllerConsistencyHPA = newFeatureGate("StaleControllerConsistencyHPA").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateStaleControllerConsistencyJob = newFeatureGate("StaleControllerConsistencyJob").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -1109,6 +1280,15 @@ var (
 						mustRegister()
 
 
+	FeatureGateStatefulSetRecreateStrategy = newFeatureGate("StatefulSetRecreateStrategy").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateStatefulSetSemanticRevisionComparison = newFeatureGate("StatefulSetSemanticRevisionComparison").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -1123,7 +1303,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -1150,7 +1330,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
 						mustRegister()
 
 
@@ -1271,7 +1451,7 @@ var (
 						mustRegister()
 
 
-	FeatureGateVolumeLimitScaling = newFeatureGate("VolumeLimitScaling").
+	FeatureGateVolumeBindMountOptions = newFeatureGate("VolumeBindMountOptions").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -1280,7 +1460,7 @@ var (
 						mustRegister()
 
 
-	FeatureGateWatchCacheInitializationPostStartHook = newFeatureGate("WatchCacheInitializationPostStartHook").
+	FeatureGateVolumeLimitScaling = newFeatureGate("VolumeLimitScaling").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
 						productScope(kubernetes).
@@ -1307,6 +1487,24 @@ var (
 						mustRegister()
 
 
+	FeatureGateWatchListCompression = newFeatureGate("WatchListCompression").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
+	FeatureGateWebhookRoundTripLoadBalancing = newFeatureGate("WebhookRoundTripLoadBalancing").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(kubernetes).
+						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
+						mustRegister()
+
+
 	FeatureGateWindowsCPUAndMemoryAffinity = newFeatureGate("WindowsCPUAndMemoryAffinity").
 						reportProblemsToJiraComponent("kube-apiserver").
 						contactPerson("bpalmer").
@@ -1322,15 +1520,6 @@ var (
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
 						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade()).
-						mustRegister()
-
-
-	FeatureGateWorkloadAwarePreemption = newFeatureGate("WorkloadAwarePreemption").
-						reportProblemsToJiraComponent("kube-apiserver").
-						contactPerson("bpalmer").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
 

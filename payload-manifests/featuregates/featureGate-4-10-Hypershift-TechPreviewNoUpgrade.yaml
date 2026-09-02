@@ -17,6 +17,15 @@
             {
                 "disabled": [
                     {
+                        "name": "APIServerWebhookAuthenticationToken"
+                    },
+                    {
+                        "name": "APIServingWithRoutine"
+                    },
+                    {
+                        "name": "AtomicWriteVolumeUserFields"
+                    },
+                    {
                         "name": "AuthenticationComponentProxy"
                     },
                     {
@@ -32,10 +41,31 @@
                         "name": "BareMetalHostV1Beta1"
                     },
                     {
+                        "name": "CBORServingAndStorage"
+                    },
+                    {
+                        "name": "CPUManagerPolicyAlphaOptions"
+                    },
+                    {
+                        "name": "CRIListStreaming"
+                    },
+                    {
                         "name": "CRIOCredentialProviderConfig"
                     },
                     {
+                        "name": "CSIVolumeHealth"
+                    },
+                    {
                         "name": "ClientsAllowCBOR"
+                    },
+                    {
+                        "name": "ClientsPreferCBOR"
+                    },
+                    {
+                        "name": "CloudControllerManagerWatchBasedRoutesReconciliation"
+                    },
+                    {
+                        "name": "CloudControllerManagerWebhook"
                     },
                     {
                         "name": "ClusterAPIComputeInstall"
@@ -59,19 +89,88 @@
                         "name": "ConfidentialCluster"
                     },
                     {
+                        "name": "ConsistentListFromCacheSkipTimeoutFallback"
+                    },
+                    {
+                        "name": "ContainerStopSignals"
+                    },
+                    {
                         "name": "ControllerManagerConfig"
+                    },
+                    {
+                        "name": "CrossNamespaceVolumeDataSource"
+                    },
+                    {
+                        "name": "DRADerivedAttributes"
+                    },
+                    {
+                        "name": "DRADeviceCompatibilityGroups"
+                    },
+                    {
+                        "name": "DRAListTypeAttributes"
+                    },
+                    {
+                        "name": "DRANodeAllocatableResources"
+                    },
+                    {
+                        "name": "DRAOptionalNodeOperations"
+                    },
+                    {
+                        "name": "DRAPartitionableDevicesType"
+                    },
+                    {
+                        "name": "DRAResourcePoolStatus"
+                    },
+                    {
+                        "name": "DefaultPodSysctls"
+                    },
+                    {
+                        "name": "EmptyDirVolumeMode"
                     },
                     {
                         "name": "EventedPLEG"
                     },
                     {
+                        "name": "EvictionRequestAPI"
+                    },
+                    {
                         "name": "Example2"
+                    },
+                    {
+                        "name": "GRPCContainerProbeTLS"
+                    },
+                    {
+                        "name": "H2CContainerProbe"
+                    },
+                    {
+                        "name": "ImageVolumeWithDigest"
+                    },
+                    {
+                        "name": "InPlacePodVerticalScalingExclusiveCPUs"
+                    },
+                    {
+                        "name": "InPlacePodVerticalScalingExclusiveMemory"
+                    },
+                    {
+                        "name": "InPlacePodVerticalScalingMemoryBackedVolumes"
+                    },
+                    {
+                        "name": "InPlacePodVerticalScalingSchedulerPreemption"
                     },
                     {
                         "name": "IngressControllerResourceConfiguration"
                     },
                     {
+                        "name": "InterPodAffinityHostnameFastPath"
+                    },
+                    {
                         "name": "KarpenterOperator"
+                    },
+                    {
+                        "name": "KubeProxyNFTablesLocalhostNodePorts"
+                    },
+                    {
+                        "name": "KubeletAllocatedPodsEndpoint"
                     },
                     {
                         "name": "MachineAPIMigrationAzure"
@@ -101,6 +200,9 @@
                         "name": "MultiArchInstallAzure"
                     },
                     {
+                        "name": "MutablePVNodeAffinity"
+                    },
+                    {
                         "name": "MutableTopology"
                     },
                     {
@@ -125,28 +227,85 @@
                         "name": "NoRegistryClusterInstall"
                     },
                     {
+                        "name": "NodeLifecycleConditions"
+                    },
+                    {
                         "name": "OLMLifecycleAndCompatibility"
                     },
                     {
                         "name": "OVNKubernetesUplinkMode"
                     },
                     {
+                        "name": "PodGroupPreemptionPolicy"
+                    },
+                    {
+                        "name": "PodLogsQuerySplitStreams"
+                    },
+                    {
                         "name": "ProvisioningRequestAvailable"
+                    },
+                    {
+                        "name": "QOSReserved"
+                    },
+                    {
+                        "name": "ReduceDefaultCrashLoopBackOffDecay"
+                    },
+                    {
+                        "name": "RuntimeClassInImageCriApi"
+                    },
+                    {
+                        "name": "SchedulerPreQueueingHints"
+                    },
+                    {
+                        "name": "ShardedListAndWatch"
                     },
                     {
                         "name": "ShortCertRotation"
                     },
                     {
+                        "name": "StatefulSetRecreateStrategy"
+                    },
+                    {
+                        "name": "StorageVersionAPI"
+                    },
+                    {
                         "name": "TNFObservability"
+                    },
+                    {
+                        "name": "TaintTolerationComparisonOperators"
+                    },
+                    {
+                        "name": "TopologyAwareWorkloadScheduling"
+                    },
+                    {
+                        "name": "TopologyManagerPolicyAlphaOptions"
                     },
                     {
                         "name": "UnifiedClusterManagedDNSAndLB"
                     },
                     {
+                        "name": "UserNamespacesHostNetworkSupport"
+                    },
+                    {
                         "name": "VSpherePerComponentScopedCredsInstall"
+                    },
+                    {
+                        "name": "VolumeBindMountOptions"
+                    },
+                    {
+                        "name": "WindowsCPUAndMemoryAffinity"
+                    },
+                    {
+                        "name": "WorkloadWithJob"
                     }
                 ],
                 "enabled": [
+                    {
+                        "name": "APIResponseCompression"
+                    },
+                    {
+                        "name": "APIServerIdentity"
+                    },
                     {
                         "name": "AWSClusterHostedDNS"
                     },
@@ -166,6 +325,21 @@
                         "name": "AdditionalStorageConfig"
                     },
                     {
+                        "name": "AllowParsingUserUIDFromCertAuth"
+                    },
+                    {
+                        "name": "AllowServiceExternalIPs"
+                    },
+                    {
+                        "name": "AllowUnsafeMalformedObjectDeletion"
+                    },
+                    {
+                        "name": "AtomicFIFO"
+                    },
+                    {
+                        "name": "AuthorizePodWebsocketUpgradeCreatePermission"
+                    },
+                    {
                         "name": "AzureDedicatedHosts"
                     },
                     {
@@ -181,13 +355,22 @@
                         "name": "BuildCSIVolumes"
                     },
                     {
-                        "name": "CBORServingAndStorage"
+                        "name": "CPUManagerPolicyBetaOptions"
                     },
                     {
                         "name": "CRDCompatibilityRequirementOperator"
                     },
                     {
-                        "name": "ClientsPreferCBOR"
+                        "name": "CRDObservedGenerationTracking"
+                    },
+                    {
+                        "name": "ClearingNominatedNodeNameAfterBinding"
+                    },
+                    {
+                        "name": "ClientsAllowCARotation"
+                    },
+                    {
+                        "name": "ClientsAllowTLSCacheGC"
                     },
                     {
                         "name": "ClusterAPIInstallIBMCloud"
@@ -223,19 +406,85 @@
                         "name": "ClusterMonitoringConfig"
                     },
                     {
+                        "name": "ClusterTrustBundle"
+                    },
+                    {
+                        "name": "ClusterTrustBundleProjection"
+                    },
+                    {
                         "name": "ClusterUpdateAcceptRisks"
                     },
                     {
                         "name": "ClusterVersionOperatorConfiguration"
                     },
                     {
+                        "name": "ComponentFlagz"
+                    },
+                    {
+                        "name": "ComponentStatusz"
+                    },
+                    {
+                        "name": "ConcurrentWatchObjectDecode"
+                    },
+                    {
                         "name": "ConfigurablePKI"
+                    },
+                    {
+                        "name": "ConstrainedImpersonation"
+                    },
+                    {
+                        "name": "ContainerCheckpoint"
+                    },
+                    {
+                        "name": "ContainerRestartRules"
+                    },
+                    {
+                        "name": "CoordinatedLeaderElection"
+                    },
+                    {
+                        "name": "CustomCPUCFSQuotaPeriod"
                     },
                     {
                         "name": "DNSNameResolver"
                     },
                     {
+                        "name": "DRAConsumableCapacity"
+                    },
+                    {
+                        "name": "DRADeviceBindingConditions"
+                    },
+                    {
+                        "name": "DRADeviceTaintRules"
+                    },
+                    {
+                        "name": "DRADeviceTaints"
+                    },
+                    {
+                        "name": "DRAFractionalCapacityRange"
+                    },
+                    {
+                        "name": "DRAPartitionableDevices"
+                    },
+                    {
+                        "name": "DRAResourceClaimGranularStatusAuthorization"
+                    },
+                    {
+                        "name": "DRASchedulerFilterTimeout"
+                    },
+                    {
                         "name": "DRAWorkloadResourceClaims"
+                    },
+                    {
+                        "name": "DeclarativeValidationBeta"
+                    },
+                    {
+                        "name": "DeploymentReplicaSetTerminatingReplicas"
+                    },
+                    {
+                        "name": "DetectCacheInconsistency"
+                    },
+                    {
+                        "name": "DualReplica"
                     },
                     {
                         "name": "DyanmicServiceEndpointIBMCloud"
@@ -244,13 +493,25 @@
                         "name": "EgressIPNodeSelector"
                     },
                     {
+                        "name": "EnvFiles"
+                    },
+                    {
                         "name": "EtcdBackendQuota"
+                    },
+                    {
+                        "name": "EtcdRangeStream"
                     },
                     {
                         "name": "EventTTL"
                     },
                     {
                         "name": "Example"
+                    },
+                    {
+                        "name": "ExcludeAdmissionWebhookVirtualResources"
+                    },
+                    {
+                        "name": "ExtendWebSocketsToKubelet"
                     },
                     {
                         "name": "ExternalOIDC"
@@ -295,10 +556,37 @@
                         "name": "GomaxprocsInjection"
                     },
                     {
+                        "name": "GracefulNodeShutdown"
+                    },
+                    {
+                        "name": "GracefulNodeShutdownBasedOnPodPriority"
+                    },
+                    {
+                        "name": "HPAGeneration"
+                    },
+                    {
+                        "name": "HPAOptimizedSelectorStore"
+                    },
+                    {
+                        "name": "HPAScaleToZero"
+                    },
+                    {
+                        "name": "HugepageAwareEviction"
+                    },
+                    {
                         "name": "HyperShiftOnlyDynamicResourceAllocation"
                     },
                     {
                         "name": "ImageModeStatusReporting"
+                    },
+                    {
+                        "name": "InOrderInformersBatchProcess"
+                    },
+                    {
+                        "name": "InPlacePodLevelResourcesVerticalScaling"
+                    },
+                    {
+                        "name": "InformerResourceVersion"
                     },
                     {
                         "name": "IngressCanaryNodePlacement"
@@ -331,6 +619,27 @@
                         "name": "KMSv1"
                     },
                     {
+                        "name": "KubeletCrashLoopBackOffMax"
+                    },
+                    {
+                        "name": "KubeletEnsureSecretPulledImages"
+                    },
+                    {
+                        "name": "KubeletInUserNamespace"
+                    },
+                    {
+                        "name": "KubeletSeparateDiskGC"
+                    },
+                    {
+                        "name": "KubeletServiceAccountTokenForCredentialProviders"
+                    },
+                    {
+                        "name": "ListFromCacheSnapshot"
+                    },
+                    {
+                        "name": "LocalStorageCapacityIsolationFSQuotaMonitoring"
+                    },
+                    {
                         "name": "MACSecurity"
                     },
                     {
@@ -352,7 +661,19 @@
                         "name": "ManagedBootImagesCPMS"
                     },
                     {
+                        "name": "ManifestBasedAdmissionControlConfig"
+                    },
+                    {
+                        "name": "MatchLabelKeysInPodTopologySpread"
+                    },
+                    {
+                        "name": "MatchLabelKeysInPodTopologySpreadSelectorMerge"
+                    },
+                    {
                         "name": "MaxUnavailableStatefulSet"
+                    },
+                    {
+                        "name": "MemoryQoS"
                     },
                     {
                         "name": "MetricsCollectionProfiles"
@@ -367,16 +688,28 @@
                         "name": "MultiDiskSetup"
                     },
                     {
-                        "name": "MutableCSINodeAllocatableCount"
+                        "name": "MutablePodResourcesForSuspendedJobs"
+                    },
+                    {
+                        "name": "MutableSchedulingDirectivesForSuspendedJobs"
                     },
                     {
                         "name": "MutatingAdmissionPolicy"
+                    },
+                    {
+                        "name": "NFTablesNetlink"
                     },
                     {
                         "name": "NetworkObservabilityInstall"
                     },
                     {
                         "name": "NoOverlayMode"
+                    },
+                    {
+                        "name": "NodeControllerLeaseCircuitBreaker"
+                    },
+                    {
+                        "name": "NominatedNodeNameForExpectation"
                     },
                     {
                         "name": "NutanixMultiSubnets"
@@ -391,19 +724,109 @@
                         "name": "OnPremDNSRecords"
                     },
                     {
+                        "name": "OpenAPIEnums"
+                    },
+                    {
                         "name": "OpenShiftPodSecurityAdmission"
                     },
                     {
                         "name": "OpenStackMaxAllowedAddressPairs"
                     },
                     {
+                        "name": "OpportunisticBatching"
+                    },
+                    {
+                        "name": "PersistentVolumeClaimUnusedSinceTime"
+                    },
+                    {
+                        "name": "PodAndContainerStatsFromCRI"
+                    },
+                    {
+                        "name": "PodCertificateRequest"
+                    },
+                    {
+                        "name": "PodDeletionCost"
+                    },
+                    {
+                        "name": "PodLevelResourceManagers"
+                    },
+                    {
+                        "name": "PodLevelResources"
+                    },
+                    {
+                        "name": "PodLevelResourcesFixDefaulting"
+                    },
+                    {
+                        "name": "PodLevelResourcesFixKubeletQOSClass"
+                    },
+                    {
+                        "name": "PodTopologyLabelsAdmission"
+                    },
+                    {
+                        "name": "PodsAPI"
+                    },
+                    {
+                        "name": "PortForwardWebsockets"
+                    },
+                    {
+                        "name": "ReloadKubeletClientCAFile"
+                    },
+                    {
+                        "name": "ReloadKubeletServerCertificateFile"
+                    },
+                    {
+                        "name": "RemoteRequestHeaderUID"
+                    },
+                    {
+                        "name": "ResourceHealthStatus"
+                    },
+                    {
+                        "name": "ResourceHealthStatusMessage"
+                    },
+                    {
+                        "name": "RestartAllContainersOnContainerExits"
+                    },
+                    {
                         "name": "SELinuxMount"
                     },
                     {
-                        "name": "ServiceAccountTokenNodeBinding"
+                        "name": "SchedulerAsyncAPICalls"
+                    },
+                    {
+                        "name": "SchedulerAsyncPreemption"
+                    },
+                    {
+                        "name": "SchedulerPopFromBackoffQ"
+                    },
+                    {
+                        "name": "ServiceAccountNodeAudienceRestriction"
                     },
                     {
                         "name": "SignatureStores"
+                    },
+                    {
+                        "name": "SizeBasedListCostEstimate"
+                    },
+                    {
+                        "name": "StaleControllerConsistencyDaemonSet"
+                    },
+                    {
+                        "name": "StaleControllerConsistencyHPA"
+                    },
+                    {
+                        "name": "StaleControllerConsistencyJob"
+                    },
+                    {
+                        "name": "StaleControllerConsistencyReplicaSet"
+                    },
+                    {
+                        "name": "StaleControllerConsistencyStatefulSet"
+                    },
+                    {
+                        "name": "StatefulSetSemanticRevisionComparison"
+                    },
+                    {
+                        "name": "StorageCapacityScoring"
                     },
                     {
                         "name": "StoragePathAlert"
@@ -412,13 +835,43 @@
                         "name": "StoragePerformantSecurityPolicy"
                     },
                     {
+                        "name": "StorageVersionHash"
+                    },
+                    {
+                        "name": "StorageVersionMigrator"
+                    },
+                    {
+                        "name": "StrictIPCIDRValidation"
+                    },
+                    {
+                        "name": "StructuredAuthenticationConfigurationEgressSelector"
+                    },
+                    {
+                        "name": "StructuredAuthenticationConfigurationJWKSMetrics"
+                    },
+                    {
                         "name": "TLSAdherence"
                     },
                     {
                         "name": "TLSGroupPreferences"
                     },
                     {
-                        "name": "TopologyAwareWorkloadScheduling"
+                        "name": "TokenRequestServiceAccountUIDValidation"
+                    },
+                    {
+                        "name": "TopologyManagerPolicyBetaOptions"
+                    },
+                    {
+                        "name": "TranslateStreamCloseWebsocketRequests"
+                    },
+                    {
+                        "name": "UnauthenticatedHTTP2DOSMitigation"
+                    },
+                    {
+                        "name": "UnknownVersionInteroperabilityProxy"
+                    },
+                    {
+                        "name": "UnlockWhileProcessingFIFO"
                     },
                     {
                         "name": "VSphereConfigurableMaxAllowedBlockVolumesPerNode"
@@ -431,6 +884,24 @@
                     },
                     {
                         "name": "VSphereMultiVCenterDay2"
+                    },
+                    {
+                        "name": "VolumeLimitScaling"
+                    },
+                    {
+                        "name": "WatchList"
+                    },
+                    {
+                        "name": "WatchListClient"
+                    },
+                    {
+                        "name": "WatchListCompression"
+                    },
+                    {
+                        "name": "WebhookRoundTripLoadBalancing"
+                    },
+                    {
+                        "name": "WindowsGracefulNodeShutdown"
                     }
                 ],
                 "version": ""

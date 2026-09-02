@@ -1054,37 +1054,6 @@ var (
 						enable(inClusterProfile(SelfManaged), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 						mustRegister()
 
-	FeatureGateGenericWorkload = newFeatureGate("GenericWorkload").
-					reportProblemsToJiraComponent("node").
-					contactPerson("sairameshv").
-					productScope(kubernetes).
-					enhancementPR("https://github.com/kubernetes/enhancements/issues/4671").
-					enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-					mustRegister()
-
-	FeatureGateCompositePodGroup = newFeatureGate("CompositePodGroup").
-					reportProblemsToJiraComponent("node").
-					contactPerson("sairameshv").
-					productScope(kubernetes).
-					enhancementPR("https://github.com/kubernetes/enhancements/issues/6012").
-					mustRegister()
-
-	FeatureGateTopologyAwareWorkloadScheduling = newFeatureGate("TopologyAwareWorkloadScheduling").
-							reportProblemsToJiraComponent("node").
-							contactPerson("sairameshv").
-							productScope(kubernetes).
-							enhancementPR("https://github.com/kubernetes/enhancements/issues/5732").
-							enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-							mustRegister()
-
-	FeatureGateDRAWorkloadResourceClaims = newFeatureGate("DRAWorkloadResourceClaims").
-						reportProblemsToJiraComponent("node").
-						contactPerson("sairameshv").
-						productScope(kubernetes).
-						enhancementPR("https://github.com/kubernetes/enhancements/issues/5729").
-						enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-						mustRegister()
-
 	FeatureGateStoragePathAlert = newFeatureGate("StoragePathAlert").
 					reportProblemsToJiraComponent("Storage / Operators").
 					contactPerson("jsafrane").

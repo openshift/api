@@ -232,6 +232,9 @@
                         "name": "DNSNameResolver"
                     },
                     {
+                        "name": "DNSTemplatePlugin"
+                    },
+                    {
                         "name": "DRAWorkloadResourceClaims"
                     },
                     {

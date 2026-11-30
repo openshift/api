@@ -109,13 +109,16 @@ linters:
         - kubeapilinter
         # ConsoleSpec.Ingress is intentionally a value struct in the stable API; changing
         # it to a pointer would break existing Go consumers.
+        # The ConsoleSpec. prefix is optional because the kube-api-linter version vendored on
+        # release-4.21 reports this field as "field Ingress" without the struct name.
         path: '^operator/v1/types_console\.go$'
-        text: '^optionalfields: field ConsoleSpec\.Ingress has a valid zero value \(\{"consoleURL": "", "clientDownloadsURL": ""\}\) and should be a pointer\.$'
+        text: '^optionalfields: field (ConsoleSpec\.)?Ingress has a valid zero value \(\{"consoleURL": "", "clientDownloadsURL": ""\}\) and should be a pointer\.$'
       - linters:
         - kubeapilinter
         # Preserve the legacy JSON serialization of ConsoleSpec.Ingress.
+        # The ConsoleSpec. prefix is optional for the same release-4.21 kube-api-linter reason as above.
         path: '^operator/v1/types_console\.go$'
-        text: '^optionalfields: field ConsoleSpec\.Ingress should have the omitempty tag\.$'
+        text: '^optionalfields: field (ConsoleSpec\.)?Ingress should have the omitempty tag\.$'
 issues:
   # We have a lot of existing issues.
   # Want to make sure that those adding new fields have an

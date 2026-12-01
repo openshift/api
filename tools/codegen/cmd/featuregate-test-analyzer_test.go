@@ -1,1010 +1,641 @@
 package main
 
 import (
-	"encoding/json"
+	"bytes"
+	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
-	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"k8s.io/apimachinery/pkg/util/sets"
 
 	"github.com/openshift/api/tools/codegen/pkg/sippy"
+	"github.com/openshift/api/tools/codegen/pkg/utils"
 )
 
-func Test_listTestResultFor(t *testing.T) {
-	type args struct {
-		clusterProfile string
-		featureGate    string
-	}
+func Test_classifyPromotion(t *testing.T) {
 	tests := []struct {
-		name    string
-		args    args
-		want    map[JobVariant]*TestingResults
-		wantErr bool
+		name   string
+		report *sippy.FeatureGateReport
+		want   promotionVerdict
 	}{
 		{
-			name: "test example",
-			args: args{
-				clusterProfile: "SelfManagedHA",
-				featureGate:    "Example",
+			name: "nil promotion is insufficient",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
 			},
-			want:    nil,
-			wantErr: false,
+			want: promotionVerdict{
+				Sufficient: false,
+				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
+				BlockingErrors: []error{
+					fmt.Errorf("TestGate: sippy returned no promotion analysis for release \"4.19\""),
+				},
+			},
 		},
 		{
-			name: "platform example",
-			args: args{
-				clusterProfile: "VSphereGate",
-				featureGate:    "Example",
+			name: "sufficient with no warnings",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+				},
 			},
-			want:    nil,
-			wantErr: false,
+			want: promotionVerdict{
+				Sufficient: true,
+				Message:    "Sufficient CI testing for \"TestGate\".",
+			},
 		},
 		{
-			name: "optional platform example",
-			args: args{
-				featureGate:    "NutanixGate",
-				clusterProfile: "SelfManagedHA",
+			name: "sufficient with warnings is never blocking",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+					Warnings:   []string{"candidate-tier warning"},
+				},
 			},
-			want:    nil,
-			wantErr: false,
+			want: promotionVerdict{
+				Sufficient: true,
+				Message:    "CI testing issues found for \"TestGate\" (non-blocking warnings).",
+				Warnings:   []string{"candidate-tier warning"},
+			},
 		},
 		{
-			name: "install example",
-			args: args{
-				featureGate:    "FooBarInstall",
-				clusterProfile: "Example",
+			name: "insufficient with errors",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64", "only 3 tests found, need at least 5 on ha/azure/amd64"},
+					Warnings:   []string{"candidate-tier warning"},
+				},
 			},
-			want:    nil,
-			wantErr: false,
+			want: promotionVerdict{
+				Sufficient: false,
+				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
+				BlockingErrors: []error{
+					fmt.Errorf("TestGate: only 0 tests found, need at least 5 on ha/aws/amd64"),
+					fmt.Errorf("TestGate: only 3 tests found, need at least 5 on ha/azure/amd64"),
+				},
+				Warnings: []string{"candidate-tier warning"},
+			},
+		},
+		{
+			name: "insufficient with empty errors still fails",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+				},
+			},
+			want: promotionVerdict{
+				Sufficient: false,
+				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
+				BlockingErrors: []error{
+					fmt.Errorf("TestGate: promotion analysis marked insufficient with no error details"),
+				},
+			},
 		},
 	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Skip("this is for ease of manual testing")
+			got := classifyPromotion(tt.report)
 
-			got, err := listTestResultFor(tt.args.featureGate, sets.New[string](tt.args.clusterProfile))
-			if (err != nil) != tt.wantErr {
-				t.Errorf("listTestResultFor() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
 			if !reflect.DeepEqual(got, tt.want) {
-				for _, jobVariantResult := range got {
-					result, serializationErr := json.MarshalIndent(jobVariantResult, "", "  ")
-					if serializationErr != nil {
-						t.Log(serializationErr.Error())
-					}
-					t.Log(string(result))
-				}
-				t.Errorf("listTestResultFor() got = %v, want %v", got, tt.want)
+				t.Errorf("classifyPromotion() =\n  %+v\nwant\n  %+v", got, tt.want)
 			}
 		})
 	}
 }
 
-func Test_validateJobTiers_candidate(t *testing.T) {
+func Test_writePromotionMarkdown(t *testing.T) {
 	tests := []struct {
-		name    string
-		variant JobVariant
-		wantErr bool
+		name            string
+		report          *sippy.FeatureGateReport
+		clusterProfiles sets.Set[string]
+		wantMarkdown    string
+		wantOut         string
 	}{
 		{
-			name:    "candidate is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "candidate"},
-			wantErr: false,
+			name: "insufficient with warnings and errors",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+					Warnings:   []string{"variant ha/aws/amd64 includes candidate-tier data"},
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TestGate",
+				},
+			},
+			clusterProfiles: sets.New[string]("SelfManagedHA"),
+			wantMarkdown: `# TestGate
+Promoted to Default in: SelfManagedHA
+
+INSUFFICIENT CI testing for "TestGate".
+
+Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/TestGate
+
+**Non-blocking warnings:**
+
+  - variant ha/aws/amd64 includes candidate-tier data
+
+**Blocking errors:**
+
+  - TestGate: only 0 tests found, need at least 5 on ha/aws/amd64
+
+`,
+			wantOut: "INSUFFICIENT CI testing for \"TestGate\".\n",
 		},
 		{
-			name:    "candidate with standard is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "standard,candidate"},
-			wantErr: false,
+			name: "sufficient with warnings",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "WarnedGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+					Warnings:   []string{"candidate-tier warning"},
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate",
+				},
+			},
+			clusterProfiles: sets.New[string]("SelfManagedHA"),
+			wantMarkdown: `# WarnedGate
+Promoted to Default in: SelfManagedHA
+
+CI testing issues found for "WarnedGate" (non-blocking warnings).
+
+Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate
+
+**Non-blocking warnings:**
+
+  - candidate-tier warning
+
+`,
+			wantOut: "CI testing issues found for \"WarnedGate\" (non-blocking warnings).\n",
 		},
 		{
-			name:    "invalid tier still rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "bogus"},
-			wantErr: true,
+			name: "sufficient without warnings or errors omits the sections",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "GoodGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate",
+				},
+			},
+			clusterProfiles: sets.New[string]("SelfManagedHA", "Hypershift"),
+			wantMarkdown: `# GoodGate
+Promoted to Default in: Hypershift, SelfManagedHA
+
+Sufficient CI testing for "GoodGate".
+
+Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate
+
+`,
+			wantOut: "Sufficient CI testing for \"GoodGate\".\n",
 		},
 		{
-			name:    "candidate with invalid tier rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "candidate,bogus"},
-			wantErr: true,
+			name: "no cluster profiles or link omits the context lines",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "NoLinkGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+				},
+			},
+			clusterProfiles: nil,
+			wantMarkdown: `# NoLinkGate
+INSUFFICIENT CI testing for "NoLinkGate".
+
+**Blocking errors:**
+
+  - NoLinkGate: only 0 tests found, need at least 5 on ha/aws/amd64
+
+`,
+			wantOut: "INSUFFICIENT CI testing for \"NoLinkGate\".\n",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := validateJobTiers(tt.variant)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("validateJobTiers() error = %v, wantErr %v", err, tt.wantErr)
+			md := utils.NewMarkdown("test")
+			out := &bytes.Buffer{}
+
+			writePromotionMarkdown(md, out, tt.report, classifyPromotion(tt.report), tt.clusterProfiles)
+
+			if got := string(md.ExactBytes()); got != tt.wantMarkdown {
+				t.Errorf("markdown mismatch:\ngot:\n%s\nwant:\n%s", got, tt.wantMarkdown)
+			}
+			if got := out.String(); got != tt.wantOut {
+				t.Errorf("stdout mismatch: got %q, want %q", got, tt.wantOut)
 			}
 		})
 	}
 }
 
-func Test_checkIfTestingIsSufficient_CandidateVariants(t *testing.T) {
-	sufficientTests := []TestResults{
-		{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-		{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-		{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-		{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-		{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-	}
-	insufficientTests := []TestResults{
-		{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-		{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-		// Only 2 tests, need 5
-	}
+// The rendered report is a full HTML document. The boilerplate around the
+// per-gate markup is shared between tests; each golden pins the exact bytes
+// rendered for its content, including html/template escaping.
+const htmlReportPrefix = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>FeatureGate Promotion Summary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.1/css/bootstrap.min.css"
+          integrity="sha512-T584yQ/tdRR5QwOpfvDfVQUidzfgc2339Lc8uBDtcp/wYu80d7jwBgAxbyMh0a9YM9F8N3tdErpFI8iaGx6x5g=="
+          crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <style>
+        body { padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .container-fluid { padding-bottom: 20px; }
+        .alert { padding: 12px 20px; margin-bottom: 20px; border-radius: 4px; }
+        .alert-success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .alert-warning { background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; }
+        .alert-danger { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        h1 { margin-bottom: 24px; }
+        h2 { margin-top: 32px; margin-bottom: 12px; }
+        h4 { margin-top: 16px; margin-bottom: 8px; }
+        ul { margin-bottom: 16px; }
+        iframe.sippy-frame { width: 100%; height: 900px; border: 1px solid #dee2e6; }
+        p.open-in-sippy { margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <h1>FeatureGate Promotion Summary</h1>
+`
 
-	tests := []struct {
-		name               string
-		featureGate        string
-		testingResults     map[JobVariant]*TestingResults
-		wantBlockingErrors int
-		wantWarnings       int
-	}{
-		{
-			name:        "candidate tier returned results with sufficient tests - warning about component readiness",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults:             sufficientTests,
-					HasCandidateTierResults: true,
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       1, // component readiness warning
-		},
-		{
-			name:        "candidate tier returned results with insufficient tests - blocking error plus warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults:             insufficientTests,
-					HasCandidateTierResults: true,
-				},
-			},
-			wantBlockingErrors: 1, // insufficient tests is still blocking
-			wantWarnings:       1, // component readiness warning
-		},
-		{
-			name:        "no candidate tier results - no warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults:             sufficientTests,
-					HasCandidateTierResults: false,
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       0,
-		},
-		{
-			name:        "candidate tier returned results with low pass rate - blocking error plus warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 20, SuccessfulRuns: 18}, // 90%
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-					},
-					HasCandidateTierResults: true,
-				},
-			},
-			wantBlockingErrors: 1, // low pass rate is still blocking
-			wantWarnings:       1, // component readiness warning
-		},
-		{
-			name:        "mix of variants - one with candidate results one without",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults:             sufficientTests,
-					HasCandidateTierResults: false,
-				},
-				{
-					Cloud:        "gcp",
-					Architecture: "amd64",
-					Topology:     "ha",
-				}: {
-					TestResults:             sufficientTests,
-					HasCandidateTierResults: true,
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       1, // only gcp variant has candidate warning
-		},
-	}
+const htmlReportSuffix = `
+</div>
+</body>
+</html>
+`
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			results := checkIfTestingIsSufficient(tt.featureGate, tt.testingResults)
-
-			blockingErrors := 0
-			warnings := 0
-			for _, result := range results {
-				if result.IsWarning {
-					warnings++
-				} else {
-					blockingErrors++
-				}
-			}
-
-			if blockingErrors != tt.wantBlockingErrors {
-				t.Errorf("got %d blocking errors, want %d", blockingErrors, tt.wantBlockingErrors)
-				for _, result := range results {
-					if !result.IsWarning {
-						t.Logf("  Blocking error: %v", result.Error)
-					}
-				}
-			}
-			if warnings != tt.wantWarnings {
-				t.Errorf("got %d warnings, want %d", warnings, tt.wantWarnings)
-				for _, result := range results {
-					if result.IsWarning {
-						t.Logf("  Warning: %v", result.Error)
-					}
-				}
-			}
-		})
-	}
-}
-
-func Test_checkIfTestingIsSufficient_OptionalVariants(t *testing.T) {
-	tests := []struct {
-		name               string
-		featureGate        string
-		testingResults     map[JobVariant]*TestingResults
-		wantBlockingErrors int
-		wantWarnings       int
-	}{
-		{
-			name:        "required variant with insufficient tests - should be blocking error",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					Optional:     false,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						// Only 2 tests, need 5
-					},
-				},
-			},
-			wantBlockingErrors: 1,
-			wantWarnings:       0,
-		},
-		{
-			name:        "optional variant with insufficient tests - should be warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					OS:           "rhel10",
-					Optional:     true,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						// Only 2 tests, need 5
-					},
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       1,
-		},
-		{
-			name:        "required variant with insufficient runs - should be blocking error",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					Optional:     false,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 10, SuccessfulRuns: 10}, // Only 10 runs, need 14
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-					},
-				},
-			},
-			wantBlockingErrors: 1,
-			wantWarnings:       0,
-		},
-		{
-			name:        "optional variant with insufficient runs - should be warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					OS:           "rhel10",
-					Optional:     true,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 10, SuccessfulRuns: 10}, // Only 10 runs, need 14
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-					},
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       1,
-		},
-		{
-			name:        "required variant with low pass rate - should be blocking error",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					Optional:     false,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 20, SuccessfulRuns: 18}, // 90% pass rate, need 95%
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-					},
-				},
-			},
-			wantBlockingErrors: 1,
-			wantWarnings:       0,
-		},
-		{
-			name:        "optional variant with low pass rate - should be warning",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					OS:           "rhel10",
-					Optional:     true,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 20, SuccessfulRuns: 18}, // 90% pass rate, need 95%
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test3", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test4", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test5", TotalRuns: 15, SuccessfulRuns: 15},
-					},
-				},
-			},
-			wantBlockingErrors: 0,
-			wantWarnings:       1,
-		},
-		{
-			name:        "mix of required and optional variants - both have issues",
-			featureGate: "TestFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					Optional:     false,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						// Only 2 tests, need 5
-					},
-				},
-				{
-					Cloud:        "aws",
-					Architecture: "amd64",
-					Topology:     "ha",
-					OS:           "rhel10",
-					Optional:     true,
-				}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-						// Only 2 tests, need 5
-					},
-				},
-			},
-			wantBlockingErrors: 1,
-			wantWarnings:       1,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			results := checkIfTestingIsSufficient(tt.featureGate, tt.testingResults)
-
-			blockingErrors := 0
-			warnings := 0
-			for _, result := range results {
-				if result.IsWarning {
-					warnings++
-				} else {
-					blockingErrors++
-				}
-			}
-
-			if blockingErrors != tt.wantBlockingErrors {
-				t.Errorf("checkIfTestingIsSufficient() got %d blocking errors, want %d", blockingErrors, tt.wantBlockingErrors)
-				for _, result := range results {
-					if !result.IsWarning {
-						t.Logf("  Blocking error: %v", result.Error)
-					}
-				}
-			}
-			if warnings != tt.wantWarnings {
-				t.Errorf("checkIfTestingIsSufficient() got %d warnings, want %d", warnings, tt.wantWarnings)
-				for _, result := range results {
-					if result.IsWarning {
-						t.Logf("  Warning: %v", result.Error)
-					}
-				}
-			}
-		})
-	}
-}
-
-func Test_defaultQueriesIncludeCandidateTier(t *testing.T) {
-	// When JobTiers is empty, QueriesFor should generate queries for all tiers
-	// including candidate. This test is added to prevent regressions for candidate-tier
-	// jobs being excluded, which is used by some TP jobs.
-	queries := sippy.QueriesFor("vsphere", "amd64", "ha", "", "", "", "FeatureGate:TestGate]")
-
-	tierNames := sets.New[string]()
-	for _, q := range queries {
-		tierNames.Insert(q.TierName)
-	}
-
-	expectedTiers := []string{"standard", "informing", "blocking", "candidate"}
-	for _, tier := range expectedTiers {
-		if !tierNames.Has(tier) {
-			t.Errorf("default queries missing tier %q - got tiers: %v", tier, sets.List(tierNames))
-		}
-	}
-}
-
-func Test_allRequiredVariantsQueryCandidateTier(t *testing.T) {
-	// Verify that all required variant definitions will query for the candidate
-	// tier, either explicitly via JobTiers or via the default.
-	allVariants := append(append([]JobVariant{}, requiredSelfManagedJobVariants...), requiredHypershiftJobVariants...)
-
-	for _, variant := range allVariants {
-		queries := sippy.QueriesFor(variant.Cloud, variant.Architecture, variant.Topology, variant.NetworkStack, variant.OS, variant.JobTiers, "FeatureGate:Test]")
-		hasCandidateQuery := false
-		for _, q := range queries {
-			if q.TierName == "candidate" {
-				hasCandidateQuery = true
-				break
-			}
-		}
-		if !hasCandidateQuery {
-			t.Errorf("variant %+v does not query candidate tier - some platforms only run TechPreview tests in candidate-tier jobs", variant)
-		}
-	}
-}
-
-func Test_requiredHypershiftJobVariants_TopologyIsExternal(t *testing.T) {
-	// Sippy classifies hypershift jobs with Topology:"external", not "hypershift".
-	// Using the wrong value causes the verify-feature-promotion tool to find 0
-	// tests when querying Sippy for hypershift variants.
-	for i, variant := range requiredHypershiftJobVariants {
-		if variant.Topology != "external" {
-			t.Errorf("requiredHypershiftJobVariants[%d] has Topology=%q, want %q - Sippy classifies hypershift jobs as Topology:external",
-				i, variant.Topology, "external")
-		}
-	}
-}
-
-func Test_requiredHypershiftJobVariants_SippyQueriesUseExternalTopology(t *testing.T) {
-	for _, variant := range requiredHypershiftJobVariants {
-		queries := sippy.QueriesFor(variant.Cloud, variant.Architecture, variant.Topology, variant.NetworkStack, variant.OS, variant.JobTiers, "FeatureGate:Test]")
-		for _, query := range queries {
-			hasExternalTopology := false
-			for _, item := range query.Items {
-				if item.ColumnField == "variants" && item.Value == "Topology:external" {
-					hasExternalTopology = true
-					break
-				}
-			}
-			if !hasExternalTopology {
-				t.Errorf("Sippy query for hypershift variant %+v (tier=%s) does not contain Topology:external filter",
-					variant, query.TierName)
-			}
-		}
-	}
-}
-
-func Test_topologyDisplayName(t *testing.T) {
-	tests := []struct {
-		input string
-		want  string
-	}{
-		{"external", "hypershift"},
-		{"ha", "ha"},
-		{"single", "single"},
-		{"two-node-fencing", "two-node-fencing"},
-		{"two-node-arbiter", "two-node-arbiter"},
-		{"", ""},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.input, func(t *testing.T) {
-			got := topologyDisplayName(tt.input)
-			if got != tt.want {
-				t.Errorf("topologyDisplayName(%q) = %q, want %q", tt.input, got, tt.want)
-			}
-		})
-	}
-}
-
-func Test_nonHypershiftPlatforms(t *testing.T) {
-	tests := []struct {
-		input string
-		want  bool
-	}{
-		{"NutanixFeature", true},
-		{"nutanixfeature", true},
-		{"MetalFeature", true},
-		{"VSphereFeature", true},
-		{"OpenStackFeature", true},
-		{"AzureFeature", true},
-		{"GCPFeature", true},
-		{"AWSFeature", false},
-		{"GenericFeature", false},
-		{"HypershiftFeature", false},
-		{"ExternalFeature", false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.input, func(t *testing.T) {
-			got := nonHypershiftPlatforms.MatchString(tt.input)
-			if got != tt.want {
-				t.Errorf("nonHypershiftPlatforms.MatchString(%q) = %v, want %v", tt.input, got, tt.want)
-			}
-		})
-	}
-}
-
-func Test_filterVariants(t *testing.T) {
-	tests := []struct {
-		name        string
-		featureGate string
-		variants    [][]JobVariant
-		want        []JobVariant
-	}{
-		{
-			name:        "AWS feature gate matches aws hypershift variant with external topology",
-			featureGate: "AWSServiceLBNetworkSecurityGroup",
-			variants: [][]JobVariant{
-				requiredHypershiftJobVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "aws", Architecture: "amd64", Topology: "external"},
-			},
-		},
-		{
-			name:        "generic feature gate matches no hypershift variants",
-			featureGate: "GenericFeature",
-			variants: [][]JobVariant{
-				requiredHypershiftJobVariants,
-			},
-			want: nil,
-		},
-		{
-			name:        "VSphere feature gate matches vsphere self-managed variant",
-			featureGate: "VSphereControlPlaneMachineSet",
-			variants: [][]JobVariant{
-				requiredSelfManagedJobVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "vsphere", Architecture: "amd64", Topology: "ha"},
-			},
-		},
-		{
-			name:        "Nutanix feature gate matches optional nutanix variant",
-			featureGate: "NutanixGate",
-			variants: [][]JobVariant{
-				optionalSelfManagedPlatformVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "nutanix", Architecture: "amd64", Topology: "ha"},
-			},
-		},
-		{
-			name:        "Metal feature gate matches metal variants with network stacks",
-			featureGate: "MetalFeature",
-			variants: [][]JobVariant{
-				requiredSelfManagedJobVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv4"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "dual"},
-			},
-		},
-		{
-			name:        "feature gate with multiple variant lists",
-			featureGate: "MetalFeature",
-			variants: [][]JobVariant{
-				optionalSelfManagedPlatformVariants,
-				requiredSelfManagedJobVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-arbiter", NetworkStack: "ipv4"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-arbiter", NetworkStack: "ipv6"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-arbiter", NetworkStack: "dual"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv4", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv6", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "dual", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv4"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "dual"},
-			},
-		},
-		{
-			name:        "DualReplica feature gate matches fencing topology variants",
-			featureGate: "DualReplicaFeature",
-			variants: [][]JobVariant{
-				optionalSelfManagedPlatformVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv4", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv6", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "dual", JobTiers: "candidate,standard,informing,blocking"},
-			},
-		},
-		{
-			name:        "Fencing feature gate matches fencing topology variants",
-			featureGate: "FencingFeature",
-			variants: [][]JobVariant{
-				optionalSelfManagedPlatformVariants,
-			},
-			want: []JobVariant{
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv4", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "ipv6", JobTiers: "candidate,standard,informing,blocking"},
-				{Cloud: "metal", Architecture: "amd64", Topology: "two-node-fencing", NetworkStack: "dual", JobTiers: "candidate,standard,informing,blocking"},
-			},
-		},
-		{
-			name:        "amd64 in feature gate name matches amd64 variants only",
-			featureGate: "Amd64SpecificFeature",
-			variants: [][]JobVariant{
-				{
-					{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
-					{Cloud: "aws", Architecture: "arm64", Topology: "ha"},
-				},
-			},
-			want: []JobVariant{
-				{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := filterVariants(tt.featureGate, tt.variants...)
-			if !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("filterVariants(%q) =\n  %+v\nwant:\n  %+v", tt.featureGate, got, tt.want)
-			}
-		})
-	}
-}
-
-func Test_matchTwoNodeFeatureGates(t *testing.T) {
-	tests := []struct {
-		featureGate string
-		topology    string
-		want        bool
-	}{
-		{"dualreplicafeature", "two-node-fencing", true},
-		{"fencingfeature", "two-node-fencing", true},
-		{"dualreplicafeature", "ha", false},
-		{"fencingfeature", "ha", false},
-		{"genericfeature", "two-node-fencing", false},
-		{"genericfeature", "ha", false},
-		{"dualreplicafeature", "two-node-arbiter", false},
-	}
-
-	for _, tt := range tests {
-		name := fmt.Sprintf("%s/%s", tt.featureGate, tt.topology)
-		t.Run(name, func(t *testing.T) {
-			got := matchTwoNodeFeatureGates(tt.featureGate, tt.topology)
-			if got != tt.want {
-				t.Errorf("matchTwoNodeFeatureGates(%q, %q) = %v, want %v",
-					tt.featureGate, tt.topology, got, tt.want)
-			}
-		})
-	}
-}
-
-func Test_testResultByName(t *testing.T) {
-	results := []TestResults{
-		{TestName: "test-alpha", TotalRuns: 10, SuccessfulRuns: 9},
-		{TestName: "test-beta", TotalRuns: 20, SuccessfulRuns: 20},
-		{TestName: "test-gamma", TotalRuns: 5, SuccessfulRuns: 3},
-	}
-
-	tests := []struct {
-		name     string
-		testName string
-		wantNil  bool
-		wantName string
-	}{
-		{"found first", "test-alpha", false, "test-alpha"},
-		{"found middle", "test-beta", false, "test-beta"},
-		{"found last", "test-gamma", false, "test-gamma"},
-		{"not found", "test-delta", true, ""},
-		{"empty name", "", true, ""},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := testResultByName(results, tt.testName)
-			if tt.wantNil {
-				if got != nil {
-					t.Errorf("testResultByName(%q) = %+v, want nil", tt.testName, got)
-				}
-			} else {
-				if got == nil {
-					t.Fatalf("testResultByName(%q) = nil, want non-nil", tt.testName)
-				}
-				if got.TestName != tt.wantName {
-					t.Errorf("testResultByName(%q).TestName = %q, want %q",
-						tt.testName, got.TestName, tt.wantName)
-				}
-			}
-		})
-	}
-}
-
-func Test_OrderedJobVariants(t *testing.T) {
-	input := []JobVariant{
-		{Cloud: "gcp", Architecture: "amd64", Topology: "ha"},
-		{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
-		{Cloud: "aws", Architecture: "amd64", Topology: "external"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "dual"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv4"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6"},
-		{Cloud: "aws", Architecture: "amd64", Topology: "single"},
-	}
-
-	want := []JobVariant{
-		{Cloud: "aws", Architecture: "amd64", Topology: "external"},
-		{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
-		{Cloud: "gcp", Architecture: "amd64", Topology: "ha"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv4"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6"},
-		{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "dual"},
-		{Cloud: "aws", Architecture: "amd64", Topology: "single"},
-	}
-
-	sorted := make([]JobVariant, len(input))
-	copy(sorted, input)
-	sort.Sort(OrderedJobVariants(sorted))
-
-	if !reflect.DeepEqual(sorted, want) {
-		t.Errorf("OrderedJobVariants sort:\ngot:  %+v\nwant: %+v", sorted, want)
-	}
-}
-
-func Test_validateJobTiers_comprehensive(t *testing.T) {
-	tests := []struct {
-		name    string
-		variant JobVariant
-		wantErr bool
-	}{
-		{
-			name:    "empty job tiers is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
-			wantErr: false,
-		},
-		{
-			name:    "standard is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "standard"},
-			wantErr: false,
-		},
-		{
-			name:    "informing is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "informing"},
-			wantErr: false,
-		},
-		{
-			name:    "blocking is valid",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "blocking"},
-			wantErr: false,
-		},
-		{
-			name:    "all valid tiers combined",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "standard,informing,blocking,candidate"},
-			wantErr: false,
-		},
-		{
-			name:    "invalid tier rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "invalid"},
-			wantErr: true,
-		},
-		{
-			name:    "valid tier with invalid tier rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: "standard,invalid"},
-			wantErr: true,
-		},
-		{
-			name:    "only commas rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: ",,,"},
-			wantErr: true,
-		},
-		{
-			name:    "whitespace only tiers rejected",
-			variant: JobVariant{Cloud: "aws", Architecture: "amd64", Topology: "ha", JobTiers: " , , "},
-			wantErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validateJobTiers(tt.variant)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("validateJobTiers(%+v) error = %v, wantErr %v", tt.variant, err, tt.wantErr)
-			}
-		})
-	}
-}
-
-func Test_allDefinedVariantsHaveValidJobTiers(t *testing.T) {
-	allVariants := []struct {
-		name     string
-		variants []JobVariant
-	}{
-		{"requiredSelfManagedJobVariants", requiredSelfManagedJobVariants},
-		{"optionalSelfManagedPlatformVariants", optionalSelfManagedPlatformVariants},
-		{"requiredHypershiftJobVariants", requiredHypershiftJobVariants},
-	}
-
-	for _, group := range allVariants {
-		for i, variant := range group.variants {
-			name := fmt.Sprintf("%s[%d]-%s-%s-%s", group.name, i, variant.Cloud, variant.Architecture, variant.Topology)
-			t.Run(name, func(t *testing.T) {
-				if err := validateJobTiers(variant); err != nil {
-					t.Errorf("variant %+v has invalid JobTiers: %v", variant, err)
-				}
-			})
-		}
-	}
-}
-
-func Test_buildHTMLFeatureGateData(t *testing.T) {
+func Test_buildHTMLFeatureGate(t *testing.T) {
 	tests := []struct {
 		name           string
-		featureGate    string
-		testingResults map[JobVariant]*TestingResults
-		blockingErrors []error
-		release        string
-		wantSufficient bool
-		wantVariants   int
-		wantTests      int
+		report         *sippy.FeatureGateReport
+		wantAlertClass string
+		wantBody       string
 	}{
 		{
-			name:        "sufficient testing with external topology hypershift variant",
-			featureGate: "AWSFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{Cloud: "aws", Architecture: "amd64", Topology: "external"}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-						{TestName: "test2", TotalRuns: 15, SuccessfulRuns: 15},
-					},
+			name: "insufficient gate renders danger banner, warnings, errors and the sippy iframe",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "BadGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64", "bad <tag>"},
+					Warnings:   []string{"candidate-tier data"},
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate",
 				},
 			},
-			blockingErrors: nil,
-			release:        "4.18",
-			wantSufficient: true,
-			wantVariants:   1,
-			wantTests:      2,
+			wantAlertClass: "alert-danger",
+			wantBody: `    <h2>BadGate</h2>
+    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;BadGate&#34;.</div>
+    <h4>Non-blocking warnings</h4>
+    <ul>
+        <li>candidate-tier data</li>
+    </ul>
+    <h4>Blocking errors</h4>
+    <ul>
+        <li>BadGate: only 0 tests found, need at least 5 on ha/aws/amd64</li>
+        <li>BadGate: bad &lt;tag&gt;</li>
+    </ul>
+    <h4>Sippy analysis</h4>
+    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" class="sippy-frame" title="Sippy analysis for BadGate"></iframe>
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
 		},
 		{
-			name:        "multiple variants including external topology",
-			featureGate: "AWSFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{Cloud: "aws", Architecture: "amd64", Topology: "ha"}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-					},
+			name: "sufficient gate with warnings renders warning banner",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "WarnedGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+					Warnings:   []string{"candidate-tier data"},
 				},
-				{Cloud: "aws", Architecture: "amd64", Topology: "external"}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 15, SuccessfulRuns: 15},
-					},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate",
 				},
 			},
-			blockingErrors: nil,
-			release:        "4.18",
-			wantSufficient: true,
-			wantVariants:   2,
-			wantTests:      1,
+			wantAlertClass: "alert-warning",
+			wantBody: `    <h2>WarnedGate</h2>
+    <div class="alert alert-warning">CI testing issues found for &#34;WarnedGate&#34; (non-blocking warnings).</div>
+    <h4>Non-blocking warnings</h4>
+    <ul>
+        <li>candidate-tier data</li>
+    </ul>
+    <h4>Sippy analysis</h4>
+    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" class="sippy-frame" title="Sippy analysis for WarnedGate"></iframe>
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
 		},
 		{
-			name:        "with blocking errors",
-			featureGate: "AWSFeature",
-			testingResults: map[JobVariant]*TestingResults{
-				{Cloud: "aws", Architecture: "amd64", Topology: "external"}: {
-					TestResults: []TestResults{
-						{TestName: "test1", TotalRuns: 5, SuccessfulRuns: 5},
-					},
+			name: "sufficient gate without warnings renders success banner only",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "GoodGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: true,
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate",
 				},
 			},
-			blockingErrors: []error{fmt.Errorf("insufficient tests")},
-			release:        "4.18",
-			wantSufficient: false,
-			wantVariants:   1,
-			wantTests:      1,
+			wantAlertClass: "alert-success",
+			wantBody: `    <h2>GoodGate</h2>
+    <div class="alert alert-success">Sufficient CI testing for &#34;GoodGate&#34;.</div>
+    <h4>Sippy analysis</h4>
+    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" class="sippy-frame" title="Sippy analysis for GoodGate"></iframe>
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := buildHTMLFeatureGateData(tt.featureGate, tt.testingResults, tt.blockingErrors, tt.release)
+			gate := buildHTMLFeatureGate(tt.report, classifyPromotion(tt.report))
 
-			if result.Name != tt.featureGate {
-				t.Errorf("Name = %q, want %q", result.Name, tt.featureGate)
+			if gate.Name != tt.report.FeatureGate {
+				t.Errorf("Name = %q, want %q", gate.Name, tt.report.FeatureGate)
 			}
-			if result.Sufficient != tt.wantSufficient {
-				t.Errorf("Sufficient = %v, want %v", result.Sufficient, tt.wantSufficient)
-			}
-			if len(result.Variants) != tt.wantVariants {
-				t.Errorf("got %d variants, want %d", len(result.Variants), tt.wantVariants)
-			}
-			if len(result.Tests) != tt.wantTests {
-				t.Errorf("got %d tests, want %d", len(result.Tests), tt.wantTests)
+			if gate.AlertClass != tt.wantAlertClass {
+				t.Errorf("AlertClass = %q, want %q", gate.AlertClass, tt.wantAlertClass)
 			}
 
-			for _, v := range result.Variants {
-				if v.Topology == "hypershift" {
-					for _, test := range result.Tests {
-						cell := test.Cells[v.ColIndex-1]
-						if !strings.Contains(cell.SippyURL, "Topology%3Aexternal") && !strings.Contains(cell.SippyURL, "Topology:external") {
-							t.Errorf("Sippy URL for hypershift variant should query Topology:external but got: %s", cell.SippyURL)
-						}
-					}
+			filename := filepath.Join(t.TempDir(), "report.html")
+			if err := writeHTMLFromTemplate(filename, []utils.HTMLFeatureGate{gate}); err != nil {
+				t.Fatalf("writeHTMLFromTemplate() error = %v", err)
+			}
+			content, err := os.ReadFile(filename)
+			if err != nil {
+				t.Fatalf("failed to read rendered report: %v", err)
+			}
+
+			if want := htmlReportPrefix + tt.wantBody + htmlReportSuffix; string(content) != want {
+				t.Errorf("rendered HTML mismatch:\ngot:  %q\nwant: %q", string(content), want)
+			}
+		})
+	}
+}
+
+func Test_writeHTMLFromTemplate_noFeatureGates(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "report.html")
+	if err := writeHTMLFromTemplate(filename, nil); err != nil {
+		t.Fatalf("writeHTMLFromTemplate() error = %v", err)
+	}
+	content, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatalf("failed to read rendered report: %v", err)
+	}
+
+	want := htmlReportPrefix + "    <p>No new Default FeatureGates found.</p>" + htmlReportSuffix
+	if string(content) != want {
+		t.Errorf("rendered HTML mismatch:\ngot:  %q\nwant: %q", string(content), want)
+	}
+}
+
+// newFeatureGateInfo builds a featureGateInfo as readFeatureGate would produce
+// it: allFeatureGates carries the enabled/disabled state of every gate the
+// manifest knows about.
+func newFeatureGateInfo(enabledGates, disabledGates []string) *featureGateInfo {
+	info := &featureGateInfo{
+		enabled:         sets.NewString(),
+		disabled:        sets.NewString(),
+		allFeatureGates: map[string]bool{},
+	}
+	for _, gate := range enabledGates {
+		info.enabled.Insert(gate)
+		info.allFeatureGates[gate] = true
+	}
+	for _, gate := range disabledGates {
+		info.disabled.Insert(gate)
+		info.allFeatureGates[gate] = false
+	}
+	return info
+}
+
+func Test_diffRecentlyEnabledFeatureGates(t *testing.T) {
+	tests := []struct {
+		name        string
+		allProfiles []string
+		current     map[string]map[string]*featureGateInfo
+		previous    map[string]map[string]*featureGateInfo
+		want        map[string]sets.Set[string]
+	}{
+		{
+			name:        "newly enabled, previously enabled and still disabled gates",
+			allProfiles: []string{"SelfManagedHA", "Hypershift"},
+			current: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {
+					"Default": newFeatureGateInfo([]string{"NewGate", "ExistingGate"}, []string{"StillDisabledGate"}),
+				},
+				"Hypershift": {
+					"Default": newFeatureGateInfo([]string{"SharedGate"}, nil),
+				},
+			},
+			previous: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {
+					"Default": newFeatureGateInfo([]string{"ExistingGate"}, nil),
+				},
+				"Hypershift": {
+					"Default": newFeatureGateInfo([]string{"SharedGate"}, nil),
+				},
+			},
+			want: map[string]sets.Set[string]{
+				"NewGate": sets.New[string]("SelfManagedHA"),
+			},
+		},
+		{
+			name:        "gate enabled in both profiles",
+			allProfiles: []string{"SelfManagedHA", "Hypershift"},
+			current: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"Default": newFeatureGateInfo([]string{"SharedGate"}, nil)},
+				"Hypershift":    {"Default": newFeatureGateInfo([]string{"SharedGate"}, nil)},
+			},
+			previous: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"Default": newFeatureGateInfo(nil, []string{"SharedGate"})},
+				"Hypershift":    {"Default": newFeatureGateInfo(nil, []string{"SharedGate"})},
+			},
+			want: map[string]sets.Set[string]{
+				"SharedGate": sets.New[string]("SelfManagedHA", "Hypershift"),
+			},
+		},
+		{
+			name:        "missing previous profile counts as newly enabled",
+			allProfiles: []string{"Hypershift"},
+			current: map[string]map[string]*featureGateInfo{
+				"Hypershift": {"Default": newFeatureGateInfo([]string{"SharedGate"}, nil)},
+			},
+			previous: map[string]map[string]*featureGateInfo{},
+			want: map[string]sets.Set[string]{
+				"SharedGate": sets.New[string]("Hypershift"),
+			},
+		},
+		{
+			name:        "previous profile without Default entry counts as newly enabled",
+			allProfiles: []string{"SelfManagedHA"},
+			current: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"Default": newFeatureGateInfo([]string{"NewGate"}, nil)},
+			},
+			previous: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"TechPreviewNoUpgrade": newFeatureGateInfo(nil, []string{"NewGate"})},
+			},
+			want: map[string]sets.Set[string]{
+				"NewGate": sets.New[string]("SelfManagedHA"),
+			},
+		},
+		{
+			name:        "no changes yields an empty map",
+			allProfiles: []string{"SelfManagedHA"},
+			current: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"Default": newFeatureGateInfo([]string{"ExistingGate"}, nil)},
+			},
+			previous: map[string]map[string]*featureGateInfo{
+				"SelfManagedHA": {"Default": newFeatureGateInfo([]string{"ExistingGate"}, nil)},
+			},
+			want: map[string]sets.Set[string]{},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := diffRecentlyEnabledFeatureGates(sets.NewString(tt.allProfiles...), tt.current, tt.previous)
+
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("diffRecentlyEnabledFeatureGates() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func Test_getRelease(t *testing.T) {
+	tests := []struct {
+		name        string
+		pullBaseRef string
+		want        string
+	}{
+		{
+			name:        "release branch 4.19",
+			pullBaseRef: "release-4.19",
+			want:        "4.19",
+		},
+		{
+			name:        "release branch 4.23",
+			pullBaseRef: "release-4.23",
+			want:        "4.23",
+		},
+		{
+			name:        "release branch 5.1",
+			pullBaseRef: "release-5.1",
+			want:        "5.1",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("PULL_BASE_REF", tt.pullBaseRef)
+
+			got, err := getRelease(context.Background(), nil)
+			if err != nil {
+				t.Fatalf("getRelease() error = %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("getRelease() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func Test_getLatestRelease(t *testing.T) {
+	past := time.Now().Add(-30 * 24 * time.Hour)
+	older := time.Now().Add(-300 * 24 * time.Hour)
+	future := time.Now().Add(30 * 24 * time.Hour)
+
+	tests := []struct {
+		name           string
+		responseBody   string
+		responseStatus int
+		want           string
+		wantErrSubstr  string
+	}{
+		{
+			name: "picks the latest OCP release that started development across date layouts",
+			responseBody: fmt.Sprintf(`{"release_attrs": {
+				"4.17": {"development_start": %q, "product": "OCP"},
+				"4.18": {"development_start": %q, "product": "OCP"},
+				"4.99": {"development_start": %q, "product": "OCP"},
+				"okd-latest": {"development_start": %q, "product": "OKD"}
+			}}`,
+				older.Format(time.RFC3339),  // RFC 3339 layout
+				past.Format("2006-01-02"),   // date-only layout
+				future.Format(time.RFC3339), // not yet started: excluded
+				past.Format("2006-01-02")),  // non-OCP product: excluded
+			want: "4.18",
+		},
+		{
+			name:          "no valid releases yields an error",
+			responseBody:  `{}`,
+			wantErrSubstr: "no valid development releases found",
+		},
+		{
+			name:           "non-200 status yields an error",
+			responseBody:   "boom",
+			responseStatus: http.StatusInternalServerError,
+			wantErrSubstr:  "unexpected status code: 500",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/api/releases" {
+					t.Errorf("request path = %q, want %q", r.URL.Path, "/api/releases")
 				}
-				if v.Topology == "external" {
-					t.Errorf("HTML variant column should display %q not %q for hypershift variants", "hypershift", "external")
+				status := tt.responseStatus
+				if status == 0 {
+					status = http.StatusOK
 				}
+				w.WriteHeader(status)
+				_, _ = w.Write([]byte(tt.responseBody))
+			}))
+			defer server.Close()
+
+			got, err := getLatestRelease(context.Background(), server.Client(), server.URL)
+			if tt.wantErrSubstr != "" {
+				if err == nil {
+					t.Fatalf("getLatestRelease() error = nil, want error containing %q", tt.wantErrSubstr)
+				}
+				if !strings.Contains(err.Error(), tt.wantErrSubstr) {
+					t.Errorf("getLatestRelease() error = %q, want it to contain %q", err.Error(), tt.wantErrSubstr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("getLatestRelease() error = %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("getLatestRelease() = %q, want %q", got, tt.want)
 			}
 		})
 	}

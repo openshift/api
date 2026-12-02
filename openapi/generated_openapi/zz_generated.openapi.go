@@ -15152,6 +15152,14 @@ func schema_openshift_api_config_v1_GCPPlatformStatus(ref common.ReferenceCallba
 							Format:      "",
 						},
 					},
+					"ipFamily": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ipFamily specifies the IP protocol family that should be used for GCP network resources. This controls whether GCP resources are created with IPv4-only, or dual-stack networking with IPv4 or IPv6 as the primary protocol family.\n\nValid values are: * \"IPv4\" (default): Cloud platform resources use IPv4 addressing only. * \"DualStackIPv6Primary\": Cloud platform resources use dual-stack networking with IPv6 as the primary protocol family. * \"DualStackIPv4Primary\": Cloud platform resources use dual-stack networking with IPv4 as the primary protocol family.\n\nWhen omitted, this field defaults to \"IPv4\".\n\nThis field is immutable and cannot be changed once set.",
+							Default:     "IPv4",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 				},
 				Required: []string{"projectID", "region"},
 			},
@@ -17392,7 +17400,7 @@ func schema_openshift_api_config_v1_InfrastructureStatus(ref common.ReferenceCal
 					},
 					"platformStatus": {
 						SchemaProps: spec.SchemaProps{
-							Description: "platformStatus holds status information specific to the underlying infrastructure provider.",
+							Description: "platformStatus holds status information specific to the underlying infrastructure provider. When omitted, no provider specific status information is available. Once set, platformStatus may not be removed, as the provider specific status it holds records facts about the cluster that are fixed at installation time.",
 							Ref:         ref(configv1.PlatformStatus{}.OpenAPIModelName()),
 						},
 					},
@@ -20871,19 +20879,19 @@ func schema_openshift_api_config_v1_PlatformStatus(ref common.ReferenceCallback)
 					},
 					"aws": {
 						SchemaProps: spec.SchemaProps{
-							Description: "aws contains settings specific to the Amazon Web Services infrastructure provider.",
+							Description: "aws contains settings specific to the Amazon Web Services infrastructure provider. When omitted, the cluster is not running on Amazon Web Services. Once set, aws may not be removed, as it records facts about the cluster that are fixed at installation time.",
 							Ref:         ref(configv1.AWSPlatformStatus{}.OpenAPIModelName()),
 						},
 					},
 					"azure": {
 						SchemaProps: spec.SchemaProps{
-							Description: "azure contains settings specific to the Azure infrastructure provider.",
+							Description: "azure contains settings specific to the Azure infrastructure provider. When omitted, the cluster is not running on Azure. Once set, azure may not be removed, as it records facts about the cluster that are fixed at installation time.",
 							Ref:         ref(configv1.AzurePlatformStatus{}.OpenAPIModelName()),
 						},
 					},
 					"gcp": {
 						SchemaProps: spec.SchemaProps{
-							Description: "gcp contains settings specific to the Google Cloud Platform infrastructure provider.",
+							Description: "gcp contains settings specific to the Google Cloud Platform infrastructure provider. When omitted, the cluster is not running on Google Cloud Platform. Once set, gcp may not be removed, as it records facts about the cluster that are fixed at installation time.",
 							Ref:         ref(configv1.GCPPlatformStatus{}.OpenAPIModelName()),
 						},
 					},

@@ -12,6 +12,10 @@ const FeatureGateBuilderTemplate =`
 
 const FeatureGateFileTemplate = `package features
 
+import (
+	configv1 "github.com/openshift/api/config/v1"
+)
+
 var (
 %s
 )

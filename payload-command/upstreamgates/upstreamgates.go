@@ -15,7 +15,6 @@ import (
 
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/payload-command/upstreamgates/overrides"
-	"github.com/openshift/api/payload-command/upstreamgates/overrides/registry"
 )
 
 type UpstreamGatesOptions struct {
@@ -74,11 +73,31 @@ func getMostRecentUpstreamGateStates() map[featuregate.Feature]featuregate.Featu
 	return gateStateMap
 }
 
+const (
+	defaultEnhancement   = "https://github.com/openshift/enhancements/pull/2084"
+	defaultContactPerson = "bpalmer"
+	defaultJiraComponent = "kube-apiserver"
+)
+
+// fieldsForGate returns the override fields for a gate, falling back to the tooling defaults
+// for upstream gates that have no explicit override.
+func fieldsForGate(gate featuregate.Feature) overrides.OpenShiftGateFields {
+	if fields, ok := overrides.Overrides[gate]; ok {
+		return fields
+	}
+
+	return overrides.OpenShiftGateFields{
+		EnhancementPullRequest: defaultEnhancement,
+		ContactPerson:          defaultContactPerson,
+		JiraComponent:          defaultJiraComponent,
+	}
+}
+
 func getOpenShiftGateBuilderDefinitionsForUpstreamGates(upstreamGates map[featuregate.Feature]featuregate.FeatureSpec) []string {
 	builderDefinitions := []string{}
 	for gate, spec := range upstreamGates {
 		featureSets := getOpenShiftFeatureSetsForUpstreamGateSpec(spec)
-		gateFields := registry.FieldsForGate(gate)
+		gateFields := fieldsForGate(gate)
 
 		if gateFields.EnabledFeatureSets != nil {
 			featureSets = sets.New(gateFields.EnabledFeatureSets...)
@@ -129,7 +148,7 @@ func getOpenShiftFeatureSetsForUpstreamGateSpec(spec featuregate.FeatureSpec) se
 	return sets.New(configv1.DevPreviewNoUpgrade)
 }
 
-func createOpenShiftFeatureGateBuilderDefinition(name featuregate.Feature, featureSets sets.Set[configv1.FeatureSet], gateFields registry.OpenShiftGateFields) string {
+func createOpenShiftFeatureGateBuilderDefinition(name featuregate.Feature, featureSets sets.Set[configv1.FeatureSet], gateFields overrides.OpenShiftGateFields) string {
 	enableStrings := []string{}
 
 	if featureSets.Has(overrides.NoOpinion) {
@@ -149,13 +168,13 @@ func createOpenShiftFeatureGateBuilderDefinition(name featuregate.Feature, featu
 		enableStrings = append(enableStrings, "inDevPreviewNoUpgrade()")
 	}
 
-	if len(gateFields.GroupKindResources) > 0 {
-		template := "withGroupKindResources(%s)"
-		gkrStrings := []string{}
-		for _, gkr := range gateFields.GroupKindResources {
-			gkrStrings = append(gkrStrings, fmt.Sprintf("groupKindResource{Group: %q, Kind: %q, Resource: %q}", gkr.Group, gkr.Kind, gkr.Resource))
+	if len(gateFields.GroupVersionResources) > 0 {
+		template := "withGroupVersionResources(%s)"
+		gvrStrings := []string{}
+		for _, gvr := range gateFields.GroupVersionResources {
+			gvrStrings = append(gvrStrings, fmt.Sprintf("configv1.GroupVersionResource{Group: %q, Version: %q, Resource: %q}", gvr.Group, gvr.Version, gvr.Resource))
 		}
-		enableStrings = append(enableStrings, fmt.Sprintf(template, strings.Join(gkrStrings, ",")))
+		enableStrings = append(enableStrings, fmt.Sprintf(template, strings.Join(gvrStrings, ",")))
 	}
 
 	enhancement := gateFields.EnhancementPullRequest

@@ -54,21 +54,30 @@ func featureGateContentEqual(a, b *features.FeatureGateEnabledDisabled) bool {
 		return false
 	}
 
-	// Create sorted slices of feature gate names for comparison
-	aEnabledNames := sets.New(a.Enabled...)
-	bEnabledNames := sets.New(b.Enabled...)
+	// Create sets of feature gate names for comparison
+	aEnabledNames := featureGateNames(a.Enabled)
+	bEnabledNames := featureGateNames(b.Enabled)
 
 	if !aEnabledNames.Equal(bEnabledNames) {
 		return false
 	}
 
-	aDisabledNames := sets.New(a.Disabled...)
-	bDisabledNames := sets.New(b.Disabled...)
+	aDisabledNames := featureGateNames(a.Disabled)
+	bDisabledNames := featureGateNames(b.Disabled)
 	if !aDisabledNames.Equal(bDisabledNames) {
 		return false
 	}
 
 	return true
+}
+
+// featureGateNames returns the set of feature gate names for the given descriptions.
+func featureGateNames(descriptions []features.FeatureGateDescription) sets.Set[configv1.FeatureGateName] {
+	names := sets.New[configv1.FeatureGateName]()
+	for _, curr := range descriptions {
+		names.Insert(curr.FeatureGateAttributes.Name)
+	}
+	return names
 }
 
 // consolidateVersions groups consecutive versions with identical content

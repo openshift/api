@@ -5,5 +5,4 @@ package upstreamgates
 
 import (
 	_ "k8s.io/kubernetes/pkg/features"
-	_ "github.com/openshift/api/payload-command/upstreamgates/overrides"
 )

@@ -102,3 +102,71 @@ func replaceFeatureGate(in []configv1.FeatureGateAttributes, remove, add configv
 	sort.Sort(byName(out))
 	return out
 }
+
+// TestFeaturesGateDetailsFromFeatureSetsCarriesGroupVersionResources verifies that the
+// group-version-resources attached to feature gate descriptions flow into the FeatureGate
+// status details unchanged.
+func TestFeaturesGateDetailsFromFeatureSetsCarriesGroupVersionResources(t *testing.T) {
+	expected := []configv1.GroupVersionResource{
+		{Group: "coordination.k8s.io", Version: "v1beta1", Resource: "leasecandidates"},
+	}
+
+	featureGateStatus := &features.FeatureGateEnabledDisabled{
+		Enabled: []features.FeatureGateDescription{
+			{
+				FeatureGateAttributes: configv1.FeatureGateAttributes{
+					Name:                  "CoordinatedLeaderElection",
+					GroupVersionResources: expected,
+				},
+			},
+		},
+	}
+
+	details := FeaturesGateDetailsFromFeatureSets(featureGateStatus, "test-version")
+	if len(details.Enabled) != 1 {
+		t.Fatalf("expected exactly one enabled feature gate, got %d", len(details.Enabled))
+	}
+	if got := details.Enabled[0].GroupVersionResources; len(got) != 1 || got[0] != expected[0] {
+		t.Errorf("expected enabled entry to carry %v, got %v", expected, got)
+	}
+}
+
+// TestRenderCustomNoUpgradeFeatureGatePopulatesGroupVersionResources verifies that gates that
+// are force-enabled via CustomNoUpgrade carry their explicitly defined group-version-resources
+// in the rendered status.
+func TestRenderCustomNoUpgradeFeatureGatePopulatesGroupVersionResources(t *testing.T) {
+	in := &configv1.FeatureGate{
+		Spec: configv1.FeatureGateSpec{
+			FeatureGateSelection: configv1.FeatureGateSelection{
+				FeatureSet: configv1.CustomNoUpgrade,
+				CustomNoUpgrade: &configv1.CustomFeatureGates{
+					Enabled: []configv1.FeatureGateName{"CoordinatedLeaderElection"},
+				},
+			},
+		},
+	}
+
+	out, err := renderCustomNoUpgradeFeatureGate(in, features.SelfManaged, "test-version", 4)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(out.Status.FeatureGates) != 1 {
+		t.Fatalf("expected exactly one FeatureGateDetails entry, got %d", len(out.Status.FeatureGates))
+	}
+
+	details := out.Status.FeatureGates[0]
+	found := false
+	for _, attributes := range details.Enabled {
+		if attributes.Name != "CoordinatedLeaderElection" {
+			continue
+		}
+		found = true
+		if len(attributes.GroupVersionResources) == 0 {
+			t.Errorf("expected force-enabled CoordinatedLeaderElection to carry groupVersionResources")
+		}
+	}
+	if !found {
+		t.Errorf("expected force-enabled CoordinatedLeaderElection to be present in the enabled list")
+	}
+}

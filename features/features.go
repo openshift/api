@@ -16,25 +16,30 @@ func FeatureSets(version uint64, clusterProfile ClusterProfileName, featureSet c
 
 	for name, statuses := range allFeatureGates {
 		enabled := false
+		gateGroupVersionResources := sets.New[configv1.GroupVersionResource]()
 
+		// aggregate the explicitly defined group-version-resources across all statuses of
+		// the gate before short-circuiting on enablement
 		for _, status := range statuses {
+			gateGroupVersionResources.Insert(status.groupVersionResources.UnsortedList()...)
+
 			if status.isEnabled(version, clusterProfile, featureSet) {
 				enabled = true
-				break
 			}
+		}
+
+		attributes := configv1.FeatureGateAttributes{
+			Name:                  name,
+			GroupVersionResources: sortGroupVersionResources(gateGroupVersionResources),
 		}
 
 		if enabled {
 			enabledDisabled.Enabled = append(enabledDisabled.Enabled, FeatureGateDescription{
-				FeatureGateAttributes: configv1.FeatureGateAttributes{
-					Name: name,
-				},
+				FeatureGateAttributes: attributes,
 			})
 		} else {
 			enabledDisabled.Disabled = append(enabledDisabled.Disabled, FeatureGateDescription{
-				FeatureGateAttributes: configv1.FeatureGateAttributes{
-					Name: name,
-				},
+				FeatureGateAttributes: attributes,
 			})
 		}
 	}

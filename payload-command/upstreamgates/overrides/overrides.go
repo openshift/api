@@ -1,26 +1,33 @@
 package overrides
 
 import (
-	"github.com/openshift/api/payload-command/upstreamgates/overrides/registry"
-	apiserverfeatures "k8s.io/apiserver/pkg/features"
 	"k8s.io/component-base/featuregate"
+
+	apiserverfeatures "k8s.io/apiserver/pkg/features"
 	genericfeatures "k8s.io/kubernetes/pkg/features"
 
 	configv1 "github.com/openshift/api/config/v1"
 )
-
-func init() {
-	for gate, override := range overrides {
-		registry.RegisterGateOverride(gate, override)
-	}
-}
 
 // NoOpinion signals that an upstream feature gate should not have an equivalent OpenShift feature gate created for it.
 // This is not a real OpenShift FeatureSet and is a utility constant specifically for the tooling used to generate
 // OpenShift-specific feature gates that represent upstream feature gates.
 const NoOpinion configv1.FeatureSet = "NoOpinion"
 
-var overrides = map[featuregate.Feature]registry.OpenShiftGateFields{
+// OpenShiftGateFields carries per-gate fields that are applied on top of the default derivation
+// when generating OpenShift feature gate definitions for upstream Kubernetes feature gates.
+type OpenShiftGateFields struct {
+	EnhancementPullRequest string
+	ContactPerson          string
+	JiraComponent          string
+	EnabledFeatureSets     []configv1.FeatureSet
+	GroupVersionResources  []configv1.GroupVersionResource
+}
+
+// Overrides maps an upstream Kubernetes feature gate to the fields that should be used when
+// generating its OpenShift equivalent. Upstream gates that are absent from this map are
+// generated using the tooling defaults.
+var Overrides = map[featuregate.Feature]OpenShiftGateFields{
 	genericfeatures.ServiceAccountTokenNodeBinding: {
 		EnhancementPullRequest: "https://github.com/kubernetes/enhancements/issues/4193",
 		JiraComponent:          "apiserver-auth",
@@ -80,10 +87,10 @@ var overrides = map[featuregate.Feature]registry.OpenShiftGateFields{
 		EnhancementPullRequest: "https://github.com/openshift/enhancements/pull/2084",
 		JiraComponent:          "kube-apiserver",
 		ContactPerson:          "bpalmer",
-		GroupKindResources: []registry.GroupKindResource{
+		GroupVersionResources: []configv1.GroupVersionResource{
 			{
 				Group:    "resource.k8s.io",
-				Kind:     "DeviceTaintRule",
+				Version:  "v1beta2",
 				Resource: "devicetaintrules",
 			},
 		},
@@ -93,10 +100,10 @@ var overrides = map[featuregate.Feature]registry.OpenShiftGateFields{
 		EnhancementPullRequest: "https://github.com/openshift/enhancements/pull/2084",
 		JiraComponent:          "kube-apiserver",
 		ContactPerson:          "bpalmer",
-		GroupKindResources: []registry.GroupKindResource{
+		GroupVersionResources: []configv1.GroupVersionResource{
 			{
 				Group:    "certificates.k8s.io",
-				Kind:     "PodCertificateRequest",
+				Version:  "v1beta1",
 				Resource: "podcertificaterequests",
 			},
 		},
@@ -106,10 +113,10 @@ var overrides = map[featuregate.Feature]registry.OpenShiftGateFields{
 		EnhancementPullRequest: "https://github.com/openshift/enhancements/pull/2084",
 		JiraComponent:          "kube-apiserver",
 		ContactPerson:          "bpalmer",
-		GroupKindResources: []registry.GroupKindResource{
+		GroupVersionResources: []configv1.GroupVersionResource{
 			{
 				Group:    "coordination.k8s.io",
-				Kind:     "LeaseCandidate",
+				Version:  "v1beta1",
 				Resource: "leasecandidates",
 			},
 		},

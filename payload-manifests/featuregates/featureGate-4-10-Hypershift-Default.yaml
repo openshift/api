@@ -204,6 +204,13 @@
                         "name": "ControllerManagerConfig"
                     },
                     {
+                        "groupVersionResources": [
+                            {
+                                "group": "coordination.k8s.io",
+                                "resource": "leasecandidates",
+                                "version": "v1beta1"
+                            }
+                        ],
                         "name": "CoordinatedLeaderElection"
                     },
                     {
@@ -794,6 +801,13 @@
                         "name": "CustomCPUCFSQuotaPeriod"
                     },
                     {
+                        "groupVersionResources": [
+                            {
+                                "group": "resource.k8s.io",
+                                "resource": "devicetaintrules",
+                                "version": "v1beta2"
+                            }
+                        ],
                         "name": "DRADeviceTaintRules"
                     },
                     {
@@ -875,6 +889,13 @@
                         "name": "OSStreams"
                     },
                     {
+                        "groupVersionResources": [
+                            {
+                                "group": "certificates.k8s.io",
+                                "resource": "podcertificaterequests",
+                                "version": "v1beta1"
+                            }
+                        ],
                         "name": "PodCertificateRequest"
                     },
                     {

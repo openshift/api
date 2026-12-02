@@ -175,7 +175,10 @@ func renderCustomNoUpgradeFeatureGate(in *configv1.FeatureGate, clusterProfile f
 	if in.Spec.CustomNoUpgrade != nil {
 		enabled = []configv1.FeatureGateAttributes{}
 		for _, forceEnabled := range in.Spec.CustomNoUpgrade.Enabled {
-			enabled = append(enabled, configv1.FeatureGateAttributes{Name: forceEnabled})
+			enabled = append(enabled, configv1.FeatureGateAttributes{
+				Name:                  forceEnabled,
+				GroupVersionResources: features.GroupVersionResourcesForFeatureGate(forceEnabled),
+			})
 		}
 		for _, defaultEnabled := range defaultFeatureGates.Enabled {
 			if !inListOfNames(in.Spec.CustomNoUpgrade.Disabled, defaultEnabled.FeatureGateAttributes.Name) {
@@ -185,7 +188,10 @@ func renderCustomNoUpgradeFeatureGate(in *configv1.FeatureGate, clusterProfile f
 
 		disabled = []configv1.FeatureGateAttributes{}
 		for _, forceDisabled := range in.Spec.CustomNoUpgrade.Disabled {
-			disabled = append(disabled, configv1.FeatureGateAttributes{Name: forceDisabled})
+			disabled = append(disabled, configv1.FeatureGateAttributes{
+				Name:                  forceDisabled,
+				GroupVersionResources: features.GroupVersionResourcesForFeatureGate(forceDisabled),
+			})
 		}
 		for _, defaultDisabled := range defaultFeatureGates.Disabled {
 			if !inListOfNames(in.Spec.CustomNoUpgrade.Enabled, defaultDisabled.FeatureGateAttributes.Name) {

@@ -356,6 +356,7 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		configv1.GitHubIdentityProvider{}.OpenAPIModelName():                                   schema_openshift_api_config_v1_GitHubIdentityProvider(ref),
 		configv1.GitLabIdentityProvider{}.OpenAPIModelName():                                   schema_openshift_api_config_v1_GitLabIdentityProvider(ref),
 		configv1.GoogleIdentityProvider{}.OpenAPIModelName():                                   schema_openshift_api_config_v1_GoogleIdentityProvider(ref),
+		configv1.GroupVersionResource{}.OpenAPIModelName():                                     schema_openshift_api_config_v1_GroupVersionResource(ref),
 		configv1.HTPasswdIdentityProvider{}.OpenAPIModelName():                                 schema_openshift_api_config_v1_HTPasswdIdentityProvider(ref),
 		configv1.HTTPServingInfo{}.OpenAPIModelName():                                          schema_openshift_api_config_v1_HTTPServingInfo(ref),
 		configv1.HubSource{}.OpenAPIModelName():                                                schema_openshift_api_config_v1_HubSource(ref),
@@ -14789,10 +14790,25 @@ func schema_openshift_api_config_v1_FeatureGateAttributes(ref common.ReferenceCa
 							Format:      "",
 						},
 					},
+					"groupVersionResources": {
+						SchemaProps: spec.SchemaProps{
+							Description: "groupVersionResources is a list of group-version-resources that are only served by the kube-apiserver when this feature gate is enabled. Consumers that configure the kube-apiserver, for example via --runtime-config, should enable these resources when this gate is enabled. The version is set explicitly at gate definition time and is not resolved dynamically. When unset, enabling the gate requires no additional API server configuration.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(configv1.GroupVersionResource{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
 				},
 				Required: []string{"name"},
 			},
 		},
+		Dependencies: []string{
+			configv1.GroupVersionResource{}.OpenAPIModelName()},
 	}
 }
 
@@ -15628,6 +15644,44 @@ func schema_openshift_api_config_v1_GoogleIdentityProvider(ref common.ReferenceC
 		},
 		Dependencies: []string{
 			configv1.SecretNameReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_config_v1_GroupVersionResource(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "GroupVersionResource identifies a resource served by the API server.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"group": {
+						SchemaProps: spec.SchemaProps{
+							Description: "group is the API group of the resource, for example \"certificates.k8s.io\". It is required.",
+							Default:     "",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"version": {
+						SchemaProps: spec.SchemaProps{
+							Description: "version is the API version of the resource, for example \"v1beta1\". It is required.",
+							Default:     "",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"resource": {
+						SchemaProps: spec.SchemaProps{
+							Description: "resource is the plural, lowercase name of the resource, for example \"podcertificaterequests\". It is required.",
+							Default:     "",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"group", "version", "resource"},
+			},
+		},
 	}
 }
 

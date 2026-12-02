@@ -626,6 +626,11 @@ func (in GoogleIdentityProvider) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
+func (in GroupVersionResource) OpenAPIModelName() string {
+	return "com.github.openshift.api.config.v1.GroupVersionResource"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in HTPasswdIdentityProvider) OpenAPIModelName() string {
 	return "com.github.openshift.api.config.v1.HTPasswdIdentityProvider"
 }

@@ -7480,6 +7480,13 @@
         "name"
       ],
       "properties": {
+        "groupVersionResources": {
+          "description": "groupVersionResources is a list of group-version-resources that are only served by the kube-apiserver when this feature gate is enabled. Consumers that configure the kube-apiserver, for example via --runtime-config, should enable these resources when this gate is enabled. The version is set explicitly at gate definition time and is not resolved dynamically. When unset, enabling the gate requires no additional API server configuration.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.config.v1.GroupVersionResource"
+          }
+        },
         "name": {
           "description": "name is the name of the FeatureGate.",
           "type": "string",
@@ -7987,6 +7994,32 @@
         },
         "hostedDomain": {
           "description": "hostedDomain is the optional Google App domain (e.g. \"mycompany.com\") to restrict logins to",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.config.v1.GroupVersionResource": {
+      "description": "GroupVersionResource identifies a resource served by the API server.",
+      "type": "object",
+      "required": [
+        "group",
+        "version",
+        "resource"
+      ],
+      "properties": {
+        "group": {
+          "description": "group is the API group of the resource, for example \"certificates.k8s.io\". It is required.",
+          "type": "string",
+          "default": ""
+        },
+        "resource": {
+          "description": "resource is the plural, lowercase name of the resource, for example \"podcertificaterequests\". It is required.",
+          "type": "string",
+          "default": ""
+        },
+        "version": {
+          "description": "version is the API version of the resource, for example \"v1beta1\". It is required.",
           "type": "string",
           "default": ""
         }

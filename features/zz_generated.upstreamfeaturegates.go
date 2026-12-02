@@ -1,5 +1,9 @@
 package features
 
+import (
+	configv1 "github.com/openshift/api/config/v1"
+)
+
 var (
 
 	FeatureGateAPIResponseCompression = newFeatureGate("APIResponseCompression").
@@ -313,7 +317,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "coordination.k8s.io", Kind: "LeaseCandidate", Resource: "leasecandidates"})).
+						enable(inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupVersionResources(configv1.GroupVersionResource{Group: "coordination.k8s.io", Version: "v1beta1", Resource: "leasecandidates"})).
 						mustRegister()
 
 
@@ -376,7 +380,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "resource.k8s.io", Kind: "DeviceTaintRule", Resource: "devicetaintrules"})).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupVersionResources(configv1.GroupVersionResource{Group: "resource.k8s.io", Version: "v1beta2", Resource: "devicetaintrules"})).
 						mustRegister()
 
 
@@ -988,7 +992,7 @@ var (
 						contactPerson("bpalmer").
 						productScope(kubernetes).
 						enhancementPR("https://github.com/openshift/enhancements/pull/2084").
-						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupKindResources(groupKindResource{Group: "certificates.k8s.io", Kind: "PodCertificateRequest", Resource: "podcertificaterequests"})).
+						enable(inDefault(),inOKD(),inTechPreviewNoUpgrade(),inDevPreviewNoUpgrade(),withGroupVersionResources(configv1.GroupVersionResource{Group: "certificates.k8s.io", Version: "v1beta1", Resource: "podcertificaterequests"})).
 						mustRegister()
 
 

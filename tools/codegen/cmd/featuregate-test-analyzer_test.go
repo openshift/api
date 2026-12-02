@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -125,6 +126,7 @@ func Test_writePromotionMarkdown(t *testing.T) {
 		name            string
 		report          *sippy.FeatureGateReport
 		clusterProfiles sets.Set[string]
+		table           promotionTable
 		wantMarkdown    string
 		wantOut         string
 	}{
@@ -233,6 +235,61 @@ INSUFFICIENT CI testing for "NoLinkGate".
 `,
 			wantOut: "INSUFFICIENT CI testing for \"NoLinkGate\".\n",
 		},
+		{
+			name: "with a snapshot table",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TableGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate",
+				},
+			},
+			clusterProfiles: sets.New[string]("SelfManagedHA"),
+			table: promotionTable{
+				Columns: []variantColumn{
+					{Cloud: "aws", Architecture: "amd64", Topology: "external"},
+					{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6", Optional: true},
+				},
+				Rows: []promotionTableRow{
+					{
+						TestName: "[OCPFeatureGate:TableGate] shared test",
+						Cells: []tableCell{
+							{PassPercent: 100, SuccessfulRuns: 20, TotalRuns: 20, FailedRuns: 0, Failed: false, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&variant=hypershift"},
+							{PassPercent: 93, SuccessfulRuns: 13, TotalRuns: 14, FailedRuns: 1, Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&variant=metal"},
+						},
+					},
+					{
+						TestName: "metal only test",
+						Cells: []tableCell{
+							{Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&variant=hypershift"},
+							{Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&variant=metal"},
+						},
+					},
+				},
+			},
+			wantMarkdown: `# TableGate
+Promoted to Default in: SelfManagedHA
+
+INSUFFICIENT CI testing for "TableGate".
+
+Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate
+
+**Blocking errors:**
+
+  - TableGate: only 2 tests found, need at least 5 on ha/metal/amd64
+
+| Test | hypershift <br/> aws <br/> amd64 | ha <br/> metal <br/> amd64 <br/> ipv6  |
+| :------ | :---: | :---:  |
+| [OCPFeatureGate:TableGate] shared test | 100% ( 20 / 20 ) | FAIL <br/> 93% ( 13 / 14 )  |
+| metal only test | FAIL <br/> 0% ( 0 / 0 ) | FAIL <br/> 0% ( 0 / 0 )  |
+
+`,
+			wantOut: "INSUFFICIENT CI testing for \"TableGate\".\n",
+		},
 	}
 
 	for _, tt := range tests {
@@ -240,7 +297,7 @@ INSUFFICIENT CI testing for "NoLinkGate".
 			md := utils.NewMarkdown("test")
 			out := &bytes.Buffer{}
 
-			writePromotionMarkdown(md, out, tt.report, classifyPromotion(tt.report), tt.clusterProfiles)
+			writePromotionMarkdown(md, out, tt.report, classifyPromotion(tt.report), tt.clusterProfiles, tt.table)
 
 			if got := string(md.ExactBytes()); got != tt.wantMarkdown {
 				t.Errorf("markdown mismatch:\ngot:\n%s\nwant:\n%s", got, tt.wantMarkdown)
@@ -275,8 +332,22 @@ const htmlReportPrefix = `<!DOCTYPE html>
         h2 { margin-top: 32px; margin-bottom: 12px; }
         h4 { margin-top: 16px; margin-bottom: 8px; }
         ul { margin-bottom: 16px; }
-        iframe.sippy-frame { width: 100%; height: 900px; border: 1px solid #dee2e6; }
         p.open-in-sippy { margin-top: 8px; }
+        .sortable { cursor: pointer; user-select: none; }
+        .sortable:hover { background-color: #e9ecef; }
+        .sort-indicator::after { content: ' \2195'; opacity: 0.3; font-size: 0.8em; }
+        .sort-asc::after { content: ' \2191'; opacity: 1; font-size: 0.8em; }
+        .sort-desc::after { content: ' \2193'; opacity: 1; font-size: 0.8em; }
+        .fail-cell { background-color: #f8d7da; }
+        .pass-cell { background-color: #d4edda; }
+        .test-name { max-width: 500px; word-wrap: break-word; font-size: 0.85em; text-align: left; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 2em; }
+        th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; vertical-align: middle; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background-color: #f8f9fa; }
+        .network-stack { font-weight: bold; color: #0056b3; }
+        a.cell-link { color: inherit; text-decoration: none; display: block; }
+        a.cell-link:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -286,6 +357,55 @@ const htmlReportPrefix = `<!DOCTYPE html>
 
 const htmlReportSuffix = `
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('th.sortable').forEach(function(th) {
+        th.addEventListener('click', function() {
+            sortTable(this.dataset.table, parseInt(this.dataset.col), this.dataset.sort, this);
+        });
+    });
+});
+
+var sortStates = {};
+
+function sortTable(tableIdx, colIdx, sortType, header) {
+    var table = document.getElementById('table-' + tableIdx);
+    if (!table) return;
+    var tbody = table.querySelector('tbody');
+    var rows = Array.from(tbody.querySelectorAll('tr'));
+    var headers = table.querySelectorAll('th');
+
+    var key = tableIdx + '-' + colIdx;
+    if (sortStates[key] === 'asc') {
+        sortStates[key] = 'desc';
+    } else {
+        sortStates[key] = 'asc';
+    }
+    var ascending = sortStates[key] === 'asc';
+
+    headers.forEach(function(h) {
+        h.classList.remove('sort-asc', 'sort-desc');
+        h.classList.add('sort-indicator');
+    });
+    header.classList.remove('sort-indicator');
+    header.classList.add(ascending ? 'sort-asc' : 'sort-desc');
+
+    rows.sort(function(a, b) {
+        var valA, valB;
+        if (sortType === 'text') {
+            valA = a.cells[colIdx].textContent.trim().toLowerCase();
+            valB = b.cells[colIdx].textContent.trim().toLowerCase();
+            return ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        } else {
+            valA = parseInt(a.cells[colIdx].getAttribute('data-pass-percent') || '0', 10);
+            valB = parseInt(b.cells[colIdx].getAttribute('data-pass-percent') || '0', 10);
+            return ascending ? valA - valB : valB - valA;
+        }
+    });
+
+    rows.forEach(function(row) { tbody.appendChild(row); });
+}
+</script>
 </body>
 </html>
 `
@@ -294,11 +414,12 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 	tests := []struct {
 		name           string
 		report         *sippy.FeatureGateReport
+		table          promotionTable
 		wantAlertClass string
 		wantBody       string
 	}{
 		{
-			name: "insufficient gate renders danger banner, warnings, errors and the sippy iframe",
+			name: "insufficient gate renders danger banner, warnings and errors",
 			report: &sippy.FeatureGateReport{
 				FeatureGate: "BadGate",
 				Release:     "4.19",
@@ -323,9 +444,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
         <li>BadGate: only 0 tests found, need at least 5 on ha/aws/amd64</li>
         <li>BadGate: bad &lt;tag&gt;</li>
     </ul>
-    <h4>Sippy analysis</h4>
-    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" class="sippy-frame" title="Sippy analysis for BadGate"></iframe>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
 			name: "sufficient gate with warnings renders warning banner",
@@ -347,9 +466,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
     <ul>
         <li>candidate-tier data</li>
     </ul>
-    <h4>Sippy analysis</h4>
-    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" class="sippy-frame" title="Sippy analysis for WarnedGate"></iframe>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
 			name: "sufficient gate without warnings renders success banner only",
@@ -366,15 +483,86 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			wantAlertClass: "alert-success",
 			wantBody: `    <h2>GoodGate</h2>
     <div class="alert alert-success">Sufficient CI testing for &#34;GoodGate&#34;.</div>
-    <h4>Sippy analysis</h4>
-    <iframe src="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" class="sippy-frame" title="Sippy analysis for GoodGate"></iframe>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">Open in Sippy</a></p>`,
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
+		},
+		{
+			name: "gate with a snapshot table renders the sortable matrix",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TableGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors:     []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+				},
+				Links: sippy.FeatureGateLinks{
+					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate",
+				},
+			},
+			table: promotionTable{
+				Columns: []variantColumn{
+					{Cloud: "aws", Architecture: "amd64", Topology: "external"},
+					{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6", Optional: true},
+				},
+				Rows: []promotionTableRow{
+					{
+						TestName: "[OCPFeatureGate:TableGate] shared test",
+						Cells: []tableCell{
+							{PassPercent: 100, SuccessfulRuns: 20, TotalRuns: 20, FailedRuns: 0, Failed: false, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&variant=hypershift"},
+							{PassPercent: 93, SuccessfulRuns: 13, TotalRuns: 14, FailedRuns: 1, Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&variant=metal"},
+						},
+					},
+					{
+						TestName: "metal only test",
+						Cells: []tableCell{
+							{Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&variant=hypershift"},
+							{Failed: true, SippyURL: "https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&variant=metal"},
+						},
+					},
+				},
+			},
+			wantAlertClass: "alert-danger",
+			wantBody: `    <h2>TableGate</h2>
+    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;TableGate&#34;.</div>
+    <h4>Blocking errors</h4>
+    <ul>
+        <li>TableGate: only 2 tests found, need at least 5 on ha/metal/amd64</li>
+    </ul>
+    <table id="table-0">
+        <thead>
+            <tr>
+                <th class="sortable sort-indicator" data-table="0" data-col="0" data-sort="text">Test Name</th>
+                <th class="sortable sort-indicator" data-table="0" data-col="1" data-sort="percent">
+                    hypershift<br>aws<br>amd64
+                </th>
+                <th class="sortable sort-indicator" data-table="0" data-col="2" data-sort="percent">
+                    ha<br>metal<br>amd64<br><span class="network-stack">ipv6</span><br><em>(Optional)</em>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="test-name">[OCPFeatureGate:TableGate] shared test</td>
+                <td class="pass-cell" data-pass-percent="100"><a class="cell-link" href="https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&amp;variant=hypershift" target="_blank" rel="noopener">100% (20 / 20)</a>
+                </td>
+                <td class="fail-cell" data-pass-percent="93"><a class="cell-link" href="https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=shared&amp;variant=metal" target="_blank" rel="noopener"><strong>FAIL</strong><br>93% (13 / 14)<br><small>1 failed</small></a>
+                </td>
+            </tr>
+            <tr>
+                <td class="test-name">metal only test</td>
+                <td class="fail-cell" data-pass-percent="0"><a class="cell-link" href="https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&amp;variant=hypershift" target="_blank" rel="noopener"><strong>FAIL</strong><br>0% (0 / 0)</a>
+                </td>
+                <td class="fail-cell" data-pass-percent="0"><a class="cell-link" href="https://sippy.example.com/sippy-ng/tests/4.19/analysis?test=metal-only&amp;variant=metal" target="_blank" rel="noopener"><strong>FAIL</strong><br>0% (0 / 0)</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gate := buildHTMLFeatureGate(tt.report, classifyPromotion(tt.report))
+			gate := buildHTMLFeatureGate(tt.report, classifyPromotion(tt.report), tt.table)
 
 			if gate.Name != tt.report.FeatureGate {
 				t.Errorf("Name = %q, want %q", gate.Name, tt.report.FeatureGate)
@@ -412,6 +600,156 @@ func Test_writeHTMLFromTemplate_noFeatureGates(t *testing.T) {
 	want := htmlReportPrefix + "    <p>No new Default FeatureGates found.</p>" + htmlReportSuffix
 	if string(content) != want {
 		t.Errorf("rendered HTML mismatch:\ngot:  %q\nwant: %q", string(content), want)
+	}
+}
+
+func Test_buildPromotionTable(t *testing.T) {
+	tests := []struct {
+		name        string
+		report      *sippy.FeatureGateReport
+		wantColumns []variantColumn
+		wantRows    []promotionTableRow // compared with SippyURLs stripped
+	}{
+		{
+			name: "matrix from results_by_variant",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TableGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{
+								"Architecture": "amd64",
+								"Capability":   "TableGate",
+								"Platform":     "aws",
+								"Topology":     "external",
+							},
+							// no test results: every cell in this column fails with zero runs
+						},
+						{
+							Variants: map[string]string{
+								"Architecture": "amd64",
+								"Capability":   "TableGate",
+								"Platform":     "metal",
+								"NetworkStack": "ipv6",
+								"Topology":     "ha",
+							},
+							Optional: true,
+							TestResults: []sippy.PromotionTestResult{
+								{TestName: "[OCPFeatureGate:TableGate] shared test", TotalRuns: 20, SuccessfulRuns: 20, FailedRuns: 0, PassPercent: 1, Sufficient: true},
+								{TestName: "metal only test", TotalRuns: 2, SuccessfulRuns: 1, FailedRuns: 1, PassPercent: 0.5, Sufficient: false},
+							},
+						},
+						{
+							Variants: map[string]string{
+								"Architecture": "amd64",
+								"Capability":   "TableGate",
+								"Platform":     "aws",
+								"Topology":     "ha",
+							},
+							TestResults: []sippy.PromotionTestResult{
+								{TestName: "[OCPFeatureGate:TableGate] shared test", TotalRuns: 14, SuccessfulRuns: 13, FailedRuns: 1, PassPercent: 0.93, Sufficient: false},
+							},
+						},
+					},
+				},
+			},
+			wantColumns: []variantColumn{
+				{Cloud: "aws", Architecture: "amd64", Topology: "external"},
+				{Cloud: "aws", Architecture: "amd64", Topology: "ha"},
+				{Cloud: "metal", Architecture: "amd64", Topology: "ha", NetworkStack: "ipv6", Optional: true},
+			},
+			wantRows: []promotionTableRow{
+				{
+					TestName: "[OCPFeatureGate:TableGate] shared test",
+					Cells: []tableCell{
+						{Failed: true},
+						{PassPercent: 93, SuccessfulRuns: 13, TotalRuns: 14, FailedRuns: 1, Failed: true},
+						{PassPercent: 100, SuccessfulRuns: 20, TotalRuns: 20, FailedRuns: 0},
+					},
+				},
+				{
+					TestName: "metal only test",
+					Cells: []tableCell{
+						{Failed: true},
+						{Failed: true},
+						{PassPercent: 50, SuccessfulRuns: 1, TotalRuns: 2, FailedRuns: 1, Failed: true},
+					},
+				},
+			},
+		},
+		{
+			name:   "nil promotion yields an empty table",
+			report: &sippy.FeatureGateReport{FeatureGate: "NoAnalysisGate", Release: "4.19"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := buildPromotionTable(tt.report, "4.19")
+
+			if !reflect.DeepEqual(got.Columns, tt.wantColumns) {
+				t.Errorf("Columns =\n  %+v\nwant\n  %+v", got.Columns, tt.wantColumns)
+			}
+
+			var gotRows []promotionTableRow
+			if len(got.Rows) > 0 {
+				gotRows = make([]promotionTableRow, len(got.Rows))
+				for i, row := range got.Rows {
+					gotRows[i].TestName = row.TestName
+					gotRows[i].Cells = make([]tableCell, len(row.Cells))
+					for j, cell := range row.Cells {
+						if cell.SippyURL == "" {
+							t.Errorf("cell (%d,%d) has no SippyURL", i, j)
+						}
+						cell.SippyURL = ""
+						gotRows[i].Cells[j] = cell
+					}
+				}
+			}
+			if !reflect.DeepEqual(gotRows, tt.wantRows) {
+				t.Errorf("Rows =\n  %+v\nwant\n  %+v", gotRows, tt.wantRows)
+			}
+		})
+	}
+}
+
+func Test_buildPromotionTable_cellURLs(t *testing.T) {
+	report := &sippy.FeatureGateReport{
+		FeatureGate: "URLGate",
+		Release:     "4.19",
+		Promotion: &sippy.FeatureGatePromotion{
+			ResultsByVariant: []sippy.VariantPromotionResult{
+				{
+					Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "external"},
+					TestResults: []sippy.PromotionTestResult{
+						{TestName: "some test", TotalRuns: 14, SuccessfulRuns: 14, PassPercent: 1, Sufficient: true},
+					},
+				},
+			},
+		},
+	}
+
+	table := buildPromotionTable(report, "4.19")
+	if len(table.Rows) != 1 || len(table.Rows[0].Cells) != 1 {
+		t.Fatalf("table shape = %+v, want one row with one cell", table)
+	}
+
+	cellURL := table.Rows[0].Cells[0].SippyURL
+	u, err := url.Parse(cellURL)
+	if err != nil {
+		t.Fatalf("failed to parse cell URL %q: %v", cellURL, err)
+	}
+	if want := "/sippy-ng/tests/4.19/analysis"; u.Path != want {
+		t.Errorf("cell URL path = %q, want %q", u.Path, want)
+	}
+	if got := u.Query().Get("test"); got != "some test" {
+		t.Errorf("cell URL test param = %q, want %q", got, "some test")
+	}
+	// the drill-down must use the raw topology, not the display name
+	if !strings.Contains(u.Query().Get("filters"), "Topology:external") {
+		t.Errorf("cell URL filters should include the raw external topology, got %q", u.Query().Get("filters"))
 	}
 }
 

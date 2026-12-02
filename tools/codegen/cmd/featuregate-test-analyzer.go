@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -144,11 +145,13 @@ func (o *FeatureGateTestAnalyzerOptions) Run(ctx context.Context) error {
 
 		verdict := classifyPromotion(report)
 
-		writePromotionMarkdown(md, o.Out, report, verdict, clusterProfiles)
+		table := buildPromotionTable(report, release)
+
+		writePromotionMarkdown(md, o.Out, report, verdict, clusterProfiles, table)
 
 		// Only blocking errors fail the job; warnings never do.
 		errs = append(errs, verdict.BlockingErrors...)
-		featureGateHTMLData = append(featureGateHTMLData, buildHTMLFeatureGate(report, verdict))
+		featureGateHTMLData = append(featureGateHTMLData, buildHTMLFeatureGate(report, verdict, table))
 	}
 
 	if err := writeArtifacts(o.OutputDir, md.ExactBytes(), featureGateHTMLData); err != nil {
@@ -265,9 +268,9 @@ func classifyPromotion(report *sippy.FeatureGateReport) promotionVerdict {
 	}
 }
 
-// writePromotionMarkdown renders a feature gate's promotion verdict to the
-// summary markdown and prints the verdict message to out.
-func writePromotionMarkdown(md *utils.Markdown, out io.Writer, report *sippy.FeatureGateReport, verdict promotionVerdict, clusterProfiles sets.Set[string]) {
+// writePromotionMarkdown renders a feature gate's promotion verdict and
+// snapshot table to the summary markdown and prints the verdict message to out.
+func writePromotionMarkdown(md *utils.Markdown, out io.Writer, report *sippy.FeatureGateReport, verdict promotionVerdict, clusterProfiles sets.Set[string], table promotionTable) {
 	md.Title(1, report.FeatureGate)
 
 	if len(clusterProfiles) > 0 {
@@ -294,13 +297,219 @@ func writePromotionMarkdown(md *utils.Markdown, out io.Writer, report *sippy.Fea
 			md.Textf("  - %s\n", blockingError.Error())
 		}
 	}
+
+	writePromotionTableMarkdown(md, table)
 }
 
-// buildHTMLFeatureGate converts a promotion verdict into the data for the
-// HTML summary report. The verdict message is rendered verbatim; the alert
-// style reflects the outcome: danger when insufficient, warning when the only
-// issues are non-blocking warnings, success otherwise.
-func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerdict) utils.HTMLFeatureGate {
+// promotionTable is the snapshot matrix for one feature gate, shared by the
+// markdown and HTML writers.
+type promotionTable struct {
+	Columns []variantColumn
+	Rows    []promotionTableRow
+}
+
+// variantColumn is the display-oriented view of one results_by_variant entry.
+// Topology keeps the raw Sippy value (e.g. "external"); apply
+// topologyDisplayName only when rendering headers.
+type variantColumn struct {
+	Cloud        string
+	Architecture string
+	Topology     string
+	NetworkStack string
+	OS           string
+	Optional     bool
+}
+
+type promotionTableRow struct {
+	TestName string
+	Cells    []tableCell // aligned with Columns by index
+}
+
+type tableCell struct {
+	PassPercent    int // int(pass_percent * 100), straight from the API
+	SuccessfulRuns int
+	TotalRuns      int
+	FailedRuns     int
+	Failed         bool // !test_results[].sufficient; a test absent from a variant fails with zero runs
+	SippyURL       string
+}
+
+// variantResult pairs a display column with the variant analysis it was built
+// from, so cells can be filled while iterating columns in sorted order.
+type variantResult struct {
+	column variantColumn
+	result *sippy.VariantPromotionResult
+}
+
+type orderedVariantResults []variantResult
+
+func (a orderedVariantResults) Len() int      { return len(a) }
+func (a orderedVariantResults) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+
+func (a orderedVariantResults) Less(i, j int) bool {
+	left, right := a[i].column, a[j].column
+
+	if c := strings.Compare(left.Topology, right.Topology); c != 0 {
+		return c < 0
+	}
+	if c := strings.Compare(left.Cloud, right.Cloud); c != 0 {
+		return c < 0
+	}
+	if c := strings.Compare(left.Architecture, right.Architecture); c != 0 {
+		return c < 0
+	}
+
+	// Map network stacks to an ordered list of strings so that we can define
+	// the order rather than them being alphabetical.
+	networkStackOrder := map[string]string{
+		"":     "0",
+		"ipv4": "1",
+		"ipv6": "2",
+		"dual": "3",
+	}
+	if c := strings.Compare(networkStackOrder[left.NetworkStack], networkStackOrder[right.NetworkStack]); c != 0 {
+		return c < 0
+	}
+
+	return strings.Compare(left.OS, right.OS) < 0
+}
+
+// buildPromotionTable converts the API's results_by_variant into the ordered
+// snapshot matrix. It returns the zero value when there is no promotion
+// analysis, in which case both writers skip the table section.
+func buildPromotionTable(report *sippy.FeatureGateReport, release string) promotionTable {
+	if report.Promotion == nil {
+		return promotionTable{}
+	}
+
+	variantResults := make([]variantResult, 0, len(report.Promotion.ResultsByVariant))
+	for i := range report.Promotion.ResultsByVariant {
+		variant := &report.Promotion.ResultsByVariant[i]
+		variantResults = append(variantResults, variantResult{
+			column: variantColumn{
+				Cloud:        variant.Variants["Platform"],
+				Architecture: variant.Variants["Architecture"],
+				Topology:     variant.Variants["Topology"],
+				NetworkStack: variant.Variants["NetworkStack"],
+				OS:           variant.Variants["OS"],
+				Optional:     variant.Optional,
+			},
+			result: variant,
+		})
+	}
+	sort.Sort(orderedVariantResults(variantResults))
+
+	allTests := sets.New[string]()
+	for _, variant := range variantResults {
+		for _, test := range variant.result.TestResults {
+			allTests.Insert(test.TestName)
+		}
+	}
+
+	table := promotionTable{
+		Columns: make([]variantColumn, 0, len(variantResults)),
+		Rows:    make([]promotionTableRow, 0, allTests.Len()),
+	}
+	for _, variant := range variantResults {
+		table.Columns = append(table.Columns, variant.column)
+	}
+
+	for _, testName := range sets.List(allTests) {
+		row := promotionTableRow{
+			TestName: testName,
+			Cells:    make([]tableCell, len(variantResults)),
+		}
+		for i, variant := range variantResults {
+			cell := tableCell{
+				Failed: true, // absent from this variant
+				SippyURL: sippy.BuildSippyTestAnalysisURL(
+					sippy.DefaultBaseURL, release, testName,
+					variant.column.Topology, variant.column.Cloud, variant.column.Architecture,
+					variant.column.NetworkStack, variant.column.OS),
+			}
+			if test := testResultByName(variant.result.TestResults, testName); test != nil {
+				cell.PassPercent = int(test.PassPercent * 100)
+				cell.SuccessfulRuns = test.SuccessfulRuns
+				cell.TotalRuns = test.TotalRuns
+				cell.FailedRuns = test.FailedRuns
+				cell.Failed = !test.Sufficient
+			}
+			row.Cells[i] = cell
+		}
+		table.Rows = append(table.Rows, row)
+	}
+
+	return table
+}
+
+// topologyDisplayName maps Sippy topology names to their report display names.
+func topologyDisplayName(topology string) string {
+	if topology == "external" {
+		return "hypershift"
+	}
+	return topology
+}
+
+func testResultByName(results []sippy.PromotionTestResult, testName string) *sippy.PromotionTestResult {
+	for i := range results {
+		if results[i].TestName == testName {
+			return &results[i]
+		}
+	}
+	return nil
+}
+
+// writePromotionTableMarkdown renders the snapshot matrix as a markdown table.
+func writePromotionTableMarkdown(md *utils.Markdown, table promotionTable) {
+	if len(table.Columns) == 0 {
+		return
+	}
+
+	md.NextTableColumn()
+	md.Exact("Test ")
+	for _, column := range table.Columns {
+		md.NextTableColumn()
+		columnHeader := fmt.Sprintf("%v <br/> %v <br/> %v ", topologyDisplayName(column.Topology), column.Cloud, column.Architecture)
+		if column.NetworkStack != "" {
+			columnHeader = columnHeader + fmt.Sprintf("<br/> %v ", column.NetworkStack)
+		}
+		if column.OS != "" {
+			columnHeader = columnHeader + fmt.Sprintf("<br/> OS:%v ", column.OS)
+		}
+		md.Exact(columnHeader)
+	}
+	md.EndTableRow()
+
+	md.NextTableColumn()
+	md.Exact(":------ ")
+	for range table.Columns {
+		md.NextTableColumn()
+		md.Exact(":---: ")
+	}
+	md.EndTableRow()
+
+	for _, row := range table.Rows {
+		md.NextTableColumn()
+		md.Exact(fmt.Sprintf("%s ", row.TestName))
+
+		for _, cell := range row.Cells {
+			md.NextTableColumn()
+			failString := ""
+			if cell.Failed {
+				failString = "FAIL <br/> "
+			}
+			md.Exact(fmt.Sprintf("%s%d%% ( %d / %d ) ", failString, cell.PassPercent, cell.SuccessfulRuns, cell.TotalRuns))
+		}
+		md.EndTableRow()
+	}
+	md.Text("")
+}
+
+// buildHTMLFeatureGate converts a promotion verdict and snapshot table into
+// the data for the HTML summary report. The verdict message is rendered
+// verbatim; the alert style reflects the outcome: danger when insufficient,
+// warning when the only issues are non-blocking warnings, success otherwise.
+func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerdict, table promotionTable) utils.HTMLFeatureGate {
 	alertClass := "alert-success"
 	switch {
 	case !verdict.Sufficient:
@@ -314,12 +523,46 @@ func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerd
 		blockingErrors = append(blockingErrors, blockingError.Error())
 	}
 
+	variants := make([]utils.HTMLVariantColumn, 0, len(table.Columns))
+	for i, column := range table.Columns {
+		variants = append(variants, utils.HTMLVariantColumn{
+			Topology:     topologyDisplayName(column.Topology),
+			Cloud:        column.Cloud,
+			Architecture: column.Architecture,
+			NetworkStack: column.NetworkStack,
+			OS:           column.OS,
+			Optional:     column.Optional,
+			ColIndex:     i + 1,
+		})
+	}
+
+	tests := make([]utils.HTMLTestRow, 0, len(table.Rows))
+	for _, row := range table.Rows {
+		cells := make([]utils.HTMLTestCell, len(row.Cells))
+		for i, cell := range row.Cells {
+			cells[i] = utils.HTMLTestCell{
+				PassPercent:    cell.PassPercent,
+				SuccessfulRuns: cell.SuccessfulRuns,
+				TotalRuns:      cell.TotalRuns,
+				FailedRuns:     cell.FailedRuns,
+				Failed:         cell.Failed,
+				SippyURL:       cell.SippyURL,
+			}
+		}
+		tests = append(tests, utils.HTMLTestRow{
+			TestName: row.TestName,
+			Cells:    cells,
+		})
+	}
+
 	return utils.HTMLFeatureGate{
 		Name:        report.FeatureGate,
 		Message:     verdict.Message,
 		AlertClass:  alertClass,
 		Errors:      blockingErrors,
 		Warnings:    verdict.Warnings,
+		Variants:    variants,
+		Tests:       tests,
 		UIDetailURL: report.Links.UIDetail,
 	}
 }

@@ -10,7 +10,36 @@ type HTMLFeatureGate struct {
 	AlertClass  string
 	Errors      []string
 	Warnings    []string
+	Variants    []HTMLVariantColumn
+	Tests       []HTMLTestRow
 	UIDetailURL string
+}
+
+// HTMLVariantColumn describes one platform variant column of the snapshot table.
+type HTMLVariantColumn struct {
+	Topology     string
+	Cloud        string
+	Architecture string
+	NetworkStack string
+	OS           string
+	Optional     bool
+	ColIndex     int
+}
+
+// HTMLTestRow is one test row of the snapshot table.
+type HTMLTestRow struct {
+	TestName string
+	Cells    []HTMLTestCell
+}
+
+// HTMLTestCell is the run summary of one test on one variant.
+type HTMLTestCell struct {
+	PassPercent    int
+	SuccessfulRuns int
+	TotalRuns      int
+	FailedRuns     int
+	Failed         bool
+	SippyURL       string
 }
 
 // HTMLTemplateSrc renders the feature gate promotion summary report.
@@ -38,8 +67,22 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
         h2 { margin-top: 32px; margin-bottom: 12px; }
         h4 { margin-top: 16px; margin-bottom: 8px; }
         ul { margin-bottom: 16px; }
-        iframe.sippy-frame { width: 100%; height: 900px; border: 1px solid #dee2e6; }
         p.open-in-sippy { margin-top: 8px; }
+        .sortable { cursor: pointer; user-select: none; }
+        .sortable:hover { background-color: #e9ecef; }
+        .sort-indicator::after { content: ' \2195'; opacity: 0.3; font-size: 0.8em; }
+        .sort-asc::after { content: ' \2191'; opacity: 1; font-size: 0.8em; }
+        .sort-desc::after { content: ' \2193'; opacity: 1; font-size: 0.8em; }
+        .fail-cell { background-color: #f8d7da; }
+        .pass-cell { background-color: #d4edda; }
+        .test-name { max-width: 500px; word-wrap: break-word; font-size: 0.85em; text-align: left; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 2em; }
+        th, td { border: 1px solid #dee2e6; padding: 8px; text-align: center; vertical-align: middle; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background-color: #f8f9fa; }
+        .network-stack { font-weight: bold; color: #0056b3; }
+        a.cell-link { color: inherit; text-decoration: none; display: block; }
+        a.cell-link:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -48,7 +91,7 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
     {{- if not .FeatureGates}}
     <p>No new Default FeatureGates found.</p>
     {{- end}}
-    {{- range $fg := .FeatureGates}}
+    {{- range $fgIdx, $fg := .FeatureGates}}
     <h2>{{$fg.Name}}</h2>
     <div class="alert {{$fg.AlertClass}}">{{$fg.Message}}</div>
     {{- if $fg.Warnings}}
@@ -67,13 +110,86 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
         {{- end}}
     </ul>
     {{- end}}
+    {{- if $fg.Tests}}
+    <table id="table-{{$fgIdx}}">
+        <thead>
+            <tr>
+                <th class="sortable sort-indicator" data-table="{{$fgIdx}}" data-col="0" data-sort="text">Test Name</th>
+                {{- range $v := $fg.Variants}}
+                <th class="sortable sort-indicator" data-table="{{$fgIdx}}" data-col="{{$v.ColIndex}}" data-sort="percent">
+                    {{$v.Topology}}<br>{{$v.Cloud}}<br>{{$v.Architecture}}{{if $v.NetworkStack}}<br><span class="network-stack">{{$v.NetworkStack}}</span>{{end}}{{if $v.OS}}<br>OS: {{$v.OS}}{{end}}{{if $v.Optional}}<br><em>(Optional)</em>{{end}}
+                </th>
+                {{- end}}
+            </tr>
+        </thead>
+        <tbody>
+            {{- range $test := $fg.Tests}}
+            <tr>
+                <td class="test-name">{{$test.TestName}}</td>
+                {{- range $cell := $test.Cells}}
+                <td class="{{if $cell.Failed}}fail-cell{{else}}pass-cell{{end}}" data-pass-percent="{{$cell.PassPercent}}">
+                    {{- if $cell.SippyURL}}<a class="cell-link" href="{{$cell.SippyURL}}" target="_blank" rel="noopener">{{end}}{{if $cell.Failed}}<strong>FAIL</strong><br>{{end}}{{$cell.PassPercent}}% ({{$cell.SuccessfulRuns}} / {{$cell.TotalRuns}}){{if gt $cell.FailedRuns 0}}<br><small>{{$cell.FailedRuns}} failed</small>{{end}}{{if $cell.SippyURL}}</a>{{end}}
+                </td>
+                {{- end}}
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+    {{- end}}
     {{- if $fg.UIDetailURL}}
-    <h4>Sippy analysis</h4>
-    <iframe src="{{$fg.UIDetailURL}}" class="sippy-frame" title="Sippy analysis for {{$fg.Name}}"></iframe>
-    <p class="open-in-sippy"><a href="{{$fg.UIDetailURL}}" target="_blank" rel="noopener">Open in Sippy</a></p>
+    <p class="open-in-sippy"><a href="{{$fg.UIDetailURL}}" target="_blank" rel="noopener">View current results in Sippy</a></p>
     {{- end}}
     {{- end}}
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('th.sortable').forEach(function(th) {
+        th.addEventListener('click', function() {
+            sortTable(this.dataset.table, parseInt(this.dataset.col), this.dataset.sort, this);
+        });
+    });
+});
+
+var sortStates = {};
+
+function sortTable(tableIdx, colIdx, sortType, header) {
+    var table = document.getElementById('table-' + tableIdx);
+    if (!table) return;
+    var tbody = table.querySelector('tbody');
+    var rows = Array.from(tbody.querySelectorAll('tr'));
+    var headers = table.querySelectorAll('th');
+
+    var key = tableIdx + '-' + colIdx;
+    if (sortStates[key] === 'asc') {
+        sortStates[key] = 'desc';
+    } else {
+        sortStates[key] = 'asc';
+    }
+    var ascending = sortStates[key] === 'asc';
+
+    headers.forEach(function(h) {
+        h.classList.remove('sort-asc', 'sort-desc');
+        h.classList.add('sort-indicator');
+    });
+    header.classList.remove('sort-indicator');
+    header.classList.add(ascending ? 'sort-asc' : 'sort-desc');
+
+    rows.sort(function(a, b) {
+        var valA, valB;
+        if (sortType === 'text') {
+            valA = a.cells[colIdx].textContent.trim().toLowerCase();
+            valB = b.cells[colIdx].textContent.trim().toLowerCase();
+            return ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        } else {
+            valA = parseInt(a.cells[colIdx].getAttribute('data-pass-percent') || '0', 10);
+            valB = parseInt(b.cells[colIdx].getAttribute('data-pass-percent') || '0', 10);
+            return ascending ? valA - valB : valB - valA;
+        }
+    });
+
+    rows.forEach(function(row) { tbody.appendChild(row); });
+}
+</script>
 </body>
 </html>
 `

@@ -3,6 +3,7 @@ package sippy
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -68,6 +69,101 @@ func TestNewClient(t *testing.T) {
 	}
 	if client.Transport == nil {
 		t.Error("NewClient().Transport should not be nil")
+	}
+}
+
+func TestBuildSippyTestAnalysisURL(t *testing.T) {
+	tests := []struct {
+		name             string
+		release          string
+		testName         string
+		topology         string
+		cloud            string
+		architecture     string
+		networkStack     string
+		os               string
+		wantFilterValues []string
+	}{
+		{
+			name:             "hypershift variant uses the raw external topology",
+			release:          "4.19",
+			testName:         "some feature test",
+			topology:         "external",
+			cloud:            "aws",
+			architecture:     "amd64",
+			wantFilterValues: []string{"never-stable", "aggregated", "Topology:external", "Platform:aws", "Architecture:amd64"},
+		},
+		{
+			name:             "self-managed variant without network stack or os",
+			release:          "4.19",
+			testName:         "another test",
+			topology:         "ha",
+			cloud:            "vsphere",
+			architecture:     "amd64",
+			wantFilterValues: []string{"never-stable", "aggregated", "Topology:ha", "Platform:vsphere", "Architecture:amd64"},
+		},
+		{
+			name:             "metal variant with network stack and os",
+			release:          "5.1",
+			testName:         "metal test",
+			topology:         "ha",
+			cloud:            "metal",
+			architecture:     "amd64",
+			networkStack:     "ipv6",
+			os:               "rhel10",
+			wantFilterValues: []string{"never-stable", "aggregated", "Topology:ha", "Platform:metal", "Architecture:amd64", "NetworkStack:ipv6", "OS:rhel10"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := BuildSippyTestAnalysisURL("https://sippy.example.com", tt.release, tt.testName, tt.topology, tt.cloud, tt.architecture, tt.networkStack, tt.os)
+			if got == "" {
+				t.Fatal("BuildSippyTestAnalysisURL() returned an empty string")
+			}
+
+			u, err := url.Parse(got)
+			if err != nil {
+				t.Fatalf("failed to parse URL %q: %v", got, err)
+			}
+			if u.Scheme != "https" || u.Host != "sippy.example.com" {
+				t.Errorf("URL scheme/host = %s/%s, want https/sippy.example.com", u.Scheme, u.Host)
+			}
+			if want := fmt.Sprintf("/sippy-ng/tests/%s/analysis", tt.release); u.Path != want {
+				t.Errorf("URL path = %q, want %q", u.Path, want)
+			}
+			if gotTest := u.Query().Get("test"); gotTest != tt.testName {
+				t.Errorf("test query param = %q, want %q", gotTest, tt.testName)
+			}
+
+			var filter SippyQueryStruct
+			if err := json.Unmarshal([]byte(u.Query().Get("filters")), &filter); err != nil {
+				t.Fatalf("failed to unmarshal filters: %v", err)
+			}
+			if filter.LinkOperator != "and" {
+				t.Errorf("linkOperator = %q, want %q", filter.LinkOperator, "and")
+			}
+
+			// the first item pins the test name; the rest are variant filters
+			if len(filter.Items) == 0 || filter.Items[0].ColumnField != "name" || filter.Items[0].OperatorValue != "equals" || filter.Items[0].Value != tt.testName {
+				t.Errorf("first filter item = %+v, want name equals %q", filter.Items[0], tt.testName)
+			}
+			gotValues := make([]string, 0, len(filter.Items)-1)
+			for i, item := range filter.Items[1:] {
+				if item.ColumnField != "variants" || item.OperatorValue != "has entry" {
+					t.Errorf("variant filter item %+v should be a variants has-entry clause", item)
+				}
+				// never-stable and aggregated are negated
+				wantNot := i < 2
+				if item.Not != wantNot {
+					t.Errorf("filter item %q Not = %v, want %v", item.Value, item.Not, wantNot)
+				}
+				gotValues = append(gotValues, item.Value)
+			}
+			if !reflect.DeepEqual(gotValues, tt.wantFilterValues) {
+				t.Errorf("variant filter values = %v, want %v", gotValues, tt.wantFilterValues)
+			}
+		})
 	}
 }
 

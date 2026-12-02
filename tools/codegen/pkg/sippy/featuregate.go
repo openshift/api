@@ -107,6 +107,91 @@ func BuildFeatureGateURL(baseURL, release, featureGate string) string {
 		url.QueryEscape(release))
 }
 
+// SippyQueryStruct is a Sippy filter query, as accepted by the Sippy UI views.
+type SippyQueryStruct struct {
+	Items        []SippyQueryItem `json:"items"`
+	LinkOperator string           `json:"linkOperator"`
+}
+
+// SippyQueryItem is a single filter clause of a SippyQueryStruct.
+type SippyQueryItem struct {
+	ColumnField   string `json:"columnField"`
+	Not           bool   `json:"not"`
+	OperatorValue string `json:"operatorValue"`
+	Value         string `json:"value"`
+}
+
+// BuildSippyTestAnalysisURL builds a link to Sippy's test analysis view for a
+// single test on a specific platform variant, used for per-cell drill-downs
+// from the promotion report.
+func BuildSippyTestAnalysisURL(baseURL, release, testName, topology, cloud, architecture, networkStack, os string) string {
+	filterItems := []SippyQueryItem{
+		{
+			ColumnField:   "name",
+			OperatorValue: "equals",
+			Value:         testName,
+		},
+		{
+			ColumnField:   "variants",
+			Not:           true,
+			OperatorValue: "has entry",
+			Value:         "never-stable",
+		},
+		{
+			ColumnField:   "variants",
+			Not:           true,
+			OperatorValue: "has entry",
+			Value:         "aggregated",
+		},
+		{
+			ColumnField:   "variants",
+			OperatorValue: "has entry",
+			Value:         fmt.Sprintf("Topology:%s", topology),
+		},
+		{
+			ColumnField:   "variants",
+			OperatorValue: "has entry",
+			Value:         fmt.Sprintf("Platform:%s", cloud),
+		},
+		{
+			ColumnField:   "variants",
+			OperatorValue: "has entry",
+			Value:         fmt.Sprintf("Architecture:%s", architecture),
+		},
+	}
+	if networkStack != "" {
+		filterItems = append(filterItems, SippyQueryItem{
+			ColumnField:   "variants",
+			OperatorValue: "has entry",
+			Value:         fmt.Sprintf("NetworkStack:%s", networkStack),
+		})
+	}
+	if os != "" {
+		filterItems = append(filterItems, SippyQueryItem{
+			ColumnField:   "variants",
+			OperatorValue: "has entry",
+			Value:         fmt.Sprintf("OS:%s", os),
+		})
+	}
+
+	filterJSON, err := json.Marshal(SippyQueryStruct{Items: filterItems, LinkOperator: "and"})
+	if err != nil {
+		return ""
+	}
+
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		return ""
+	}
+	u.Path = fmt.Sprintf("sippy-ng/tests/%s/analysis", release)
+	q := u.Query()
+	q.Set("filters", string(filterJSON))
+	q.Set("test", testName)
+	u.RawQuery = q.Encode()
+
+	return u.String()
+}
+
 // FetchFeatureGateReport fetches Sippy's promotion analysis for the given
 // feature gate and release. It fails loudly on unexpected responses: a 404
 // yields a dedicated message for gates Sippy has no data for, and the

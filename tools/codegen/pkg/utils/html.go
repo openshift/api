@@ -65,8 +65,7 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
         .alert-danger { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
         h1 { margin-bottom: 24px; }
         h2 { margin-top: 32px; margin-bottom: 12px; }
-        h4 { margin-top: 16px; margin-bottom: 8px; }
-        ul { margin-bottom: 16px; }
+        .alert ul { margin: 8px 0 0 0; }
         p.open-in-sippy { margin-top: 8px; }
         .sortable { cursor: pointer; user-select: none; }
         .sortable:hover { background-color: #e9ecef; }
@@ -93,23 +92,24 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
     {{- end}}
     {{- range $fgIdx, $fg := .FeatureGates}}
     <h2>{{$fg.Name}}</h2>
-    <div class="alert {{$fg.AlertClass}}">{{$fg.Message}}</div>
-    {{- if $fg.Warnings}}
-    <h4>Non-blocking warnings</h4>
-    <ul>
-        {{- range $fg.Warnings}}
-        <li>{{.}}</li>
+    <div class="alert {{$fg.AlertClass}}">{{$fg.Message}}
+        {{- if $fg.Warnings}}
+        <br><strong>Non-blocking warnings:</strong>
+        <ul>
+            {{- range $fg.Warnings}}
+            <li>{{.}}</li>
+            {{- end}}
+        </ul>
         {{- end}}
-    </ul>
-    {{- end}}
-    {{- if $fg.Errors}}
-    <h4>Blocking errors</h4>
-    <ul>
-        {{- range $fg.Errors}}
-        <li>{{.}}</li>
+        {{- if $fg.Errors}}
+        <br><strong>Blocking errors:</strong>
+        <ul>
+            {{- range $fg.Errors}}
+            <li>{{.}}</li>
+            {{- end}}
+        </ul>
         {{- end}}
-    </ul>
-    {{- end}}
+    </div>
     {{- if $fg.Tests}}
     <table id="table-{{$fgIdx}}">
         <thead>

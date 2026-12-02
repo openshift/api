@@ -330,8 +330,7 @@ const htmlReportPrefix = `<!DOCTYPE html>
         .alert-danger { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
         h1 { margin-bottom: 24px; }
         h2 { margin-top: 32px; margin-bottom: 12px; }
-        h4 { margin-top: 16px; margin-bottom: 8px; }
-        ul { margin-bottom: 16px; }
+        .alert ul { margin: 8px 0 0 0; }
         p.open-in-sippy { margin-top: 8px; }
         .sortable { cursor: pointer; user-select: none; }
         .sortable:hover { background-color: #e9ecef; }
@@ -434,16 +433,17 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			},
 			wantAlertClass: "alert-danger",
 			wantBody: `    <h2>BadGate</h2>
-    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;BadGate&#34;.</div>
-    <h4>Non-blocking warnings</h4>
-    <ul>
-        <li>candidate-tier data</li>
-    </ul>
-    <h4>Blocking errors</h4>
-    <ul>
-        <li>BadGate: only 0 tests found, need at least 5 on ha/aws/amd64</li>
-        <li>BadGate: bad &lt;tag&gt;</li>
-    </ul>
+    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;BadGate&#34;.
+        <br><strong>Non-blocking warnings:</strong>
+        <ul>
+            <li>candidate-tier data</li>
+        </ul>
+        <br><strong>Blocking errors:</strong>
+        <ul>
+            <li>BadGate: only 0 tests found, need at least 5 on ha/aws/amd64</li>
+            <li>BadGate: bad &lt;tag&gt;</li>
+        </ul>
+    </div>
     <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
@@ -461,11 +461,12 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			},
 			wantAlertClass: "alert-warning",
 			wantBody: `    <h2>WarnedGate</h2>
-    <div class="alert alert-warning">CI testing issues found for &#34;WarnedGate&#34; (non-blocking warnings).</div>
-    <h4>Non-blocking warnings</h4>
-    <ul>
-        <li>candidate-tier data</li>
-    </ul>
+    <div class="alert alert-warning">CI testing issues found for &#34;WarnedGate&#34; (non-blocking warnings).
+        <br><strong>Non-blocking warnings:</strong>
+        <ul>
+            <li>candidate-tier data</li>
+        </ul>
+    </div>
     <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
@@ -482,7 +483,8 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			},
 			wantAlertClass: "alert-success",
 			wantBody: `    <h2>GoodGate</h2>
-    <div class="alert alert-success">Sufficient CI testing for &#34;GoodGate&#34;.</div>
+    <div class="alert alert-success">Sufficient CI testing for &#34;GoodGate&#34;.
+    </div>
     <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
@@ -522,11 +524,12 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			},
 			wantAlertClass: "alert-danger",
 			wantBody: `    <h2>TableGate</h2>
-    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;TableGate&#34;.</div>
-    <h4>Blocking errors</h4>
-    <ul>
-        <li>TableGate: only 2 tests found, need at least 5 on ha/metal/amd64</li>
-    </ul>
+    <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;TableGate&#34;.
+        <br><strong>Blocking errors:</strong>
+        <ul>
+            <li>TableGate: only 2 tests found, need at least 5 on ha/metal/amd64</li>
+        </ul>
+    </div>
     <table id="table-0">
         <thead>
             <tr>

@@ -137,7 +137,7 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
     </table>
     {{- end}}
     {{- if $fg.UIDetailURL}}
-    <p class="open-in-sippy"><a href="{{$fg.UIDetailURL}}" target="_blank" rel="noopener">View current results in Sippy</a></p>
+    <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="{{$fg.UIDetailURL}}" target="_blank" rel="noopener">View current results in Sippy</a></p>
     {{- end}}
     {{- end}}
 </div>

@@ -444,7 +444,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
             <li>BadGate: bad &lt;tag&gt;</li>
         </ul>
     </div>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
+    <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
 			name: "sufficient gate with warnings renders warning banner",
@@ -467,7 +467,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
             <li>candidate-tier data</li>
         </ul>
     </div>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
+    <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="https://sippy.example.com/sippy-ng/feature_gates/4.19/WarnedGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
 			name: "sufficient gate without warnings renders success banner only",
@@ -485,7 +485,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 			wantBody: `    <h2>GoodGate</h2>
     <div class="alert alert-success">Sufficient CI testing for &#34;GoodGate&#34;.
     </div>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
+    <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="https://sippy.example.com/sippy-ng/feature_gates/4.19/GoodGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 		{
 			name: "gate with a snapshot table renders the sortable matrix",
@@ -559,7 +559,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
             </tr>
         </tbody>
     </table>
-    <p class="open-in-sippy"><a href="https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
+    <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
 		},
 	}
 

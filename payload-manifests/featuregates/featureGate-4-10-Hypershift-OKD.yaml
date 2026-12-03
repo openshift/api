@@ -331,9 +331,6 @@
                         "name": "AzureMultiDisk"
                     },
                     {
-                        "name": "BuildCSIVolumes"
-                    },
-                    {
                         "name": "CRDCompatibilityRequirementOperator"
                     },
                     {

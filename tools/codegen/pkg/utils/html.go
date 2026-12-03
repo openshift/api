@@ -8,11 +8,18 @@ type HTMLFeatureGate struct {
 	Name        string
 	Message     string
 	AlertClass  string
-	Errors      []string
+	ErrorGroups []HTMLErrorGroup
 	Warnings    []string
 	Variants    []HTMLVariantColumn
 	Tests       []HTMLTestRow
 	UIDetailURL string
+}
+
+// HTMLErrorGroup is one group of blocking errors in the HTML report: the
+// errors outstanding for a single variant, or gate-wide when the label says so.
+type HTMLErrorGroup struct {
+	Label  string
+	Errors []string
 }
 
 // HTMLVariantColumn describes one platform variant column of the snapshot table.
@@ -66,6 +73,7 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
         h1 { margin-bottom: 24px; }
         h2 { margin-top: 32px; margin-bottom: 12px; }
         .alert ul { margin: 8px 0 0 0; }
+        .error-group { font-weight: bold; list-style-type: none; }
         p.open-in-sippy { margin-top: 8px; }
         .sortable { cursor: pointer; user-select: none; }
         .sortable:hover { background-color: #e9ecef; }
@@ -101,11 +109,17 @@ const HTMLTemplateSrc = `<!DOCTYPE html>
             {{- end}}
         </ul>
         {{- end}}
-        {{- if $fg.Errors}}
+        {{- if $fg.ErrorGroups}}
         <br><strong>Blocking errors:</strong>
         <ul>
-            {{- range $fg.Errors}}
-            <li>{{.}}</li>
+            {{- range $group := $fg.ErrorGroups}}
+            <li class="error-group">{{$group.Label}}
+                <ul>
+                    {{- range $group.Errors}}
+                    <li>{{.}}</li>
+                    {{- end}}
+                </ul>
+            </li>
             {{- end}}
         </ul>
         {{- end}}

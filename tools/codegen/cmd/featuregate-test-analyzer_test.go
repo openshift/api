@@ -35,8 +35,8 @@ func Test_classifyPromotion(t *testing.T) {
 			want: promotionVerdict{
 				Sufficient: false,
 				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
-				BlockingErrors: []error{
-					fmt.Errorf("TestGate: sippy returned no promotion analysis for release \"4.19\""),
+				ErrorGroups: []errorGroup{
+					{Errors: []string{"sippy returned no promotion analysis for release \"4.19\""}},
 				},
 			},
 		},
@@ -71,7 +71,7 @@ func Test_classifyPromotion(t *testing.T) {
 			},
 		},
 		{
-			name: "insufficient with errors",
+			name: "insufficient with unattributed errors",
 			report: &sippy.FeatureGateReport{
 				FeatureGate: "TestGate",
 				Release:     "4.19",
@@ -84,11 +84,44 @@ func Test_classifyPromotion(t *testing.T) {
 			want: promotionVerdict{
 				Sufficient: false,
 				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
-				BlockingErrors: []error{
-					fmt.Errorf("TestGate: only 0 tests found, need at least 5 on ha/aws/amd64"),
-					fmt.Errorf("TestGate: only 3 tests found, need at least 5 on ha/azure/amd64"),
+				ErrorGroups: []errorGroup{
+					{Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64", "only 3 tests found, need at least 5 on ha/azure/amd64"}},
 				},
 				Warnings: []string{"candidate-tier warning"},
+			},
+		},
+		{
+			name: "insufficient with variant-attributed errors",
+			report: &sippy.FeatureGateReport{
+				FeatureGate: "TestGate",
+				Release:     "4.19",
+				Promotion: &sippy.FeatureGatePromotion{
+					Sufficient: false,
+					Errors: []string{
+						"only 0 tests found, need at least 5 on hypershift/aws/amd64",
+						"only 0 tests found, need at least 5 on ha/aws/amd64",
+						"2 tests in jobs owned by this feature gate have a pass rate below 92%",
+					},
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "ha"},
+							Errors:   []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+						},
+						{
+							Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "external"},
+							Errors:   []string{"only 0 tests found, need at least 5 on hypershift/aws/amd64"},
+						},
+					},
+				},
+			},
+			want: promotionVerdict{
+				Sufficient: false,
+				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
+				ErrorGroups: []errorGroup{
+					{Variant: "hypershift/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on hypershift/aws/amd64"}},
+					{Variant: "ha/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64"}},
+					{Errors: []string{"2 tests in jobs owned by this feature gate have a pass rate below 92%"}},
+				},
 			},
 		},
 		{
@@ -103,8 +136,8 @@ func Test_classifyPromotion(t *testing.T) {
 			want: promotionVerdict{
 				Sufficient: false,
 				Message:    "INSUFFICIENT CI testing for \"TestGate\".",
-				BlockingErrors: []error{
-					fmt.Errorf("TestGate: promotion analysis marked insufficient with no error details"),
+				ErrorGroups: []errorGroup{
+					{Errors: []string{"promotion analysis marked insufficient with no error details"}},
 				},
 			},
 		},
@@ -121,6 +154,131 @@ func Test_classifyPromotion(t *testing.T) {
 	}
 }
 
+func Test_promotionVerdict_blockingErrors(t *testing.T) {
+	verdict := promotionVerdict{
+		ErrorGroups: []errorGroup{
+			{Variant: "ha/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64", "bad <tag>"}},
+			{Errors: []string{"2 tests in jobs owned by this feature gate have a pass rate below 92%"}},
+		},
+	}
+
+	got := verdict.blockingErrors("TestGate")
+
+	want := []string{
+		"TestGate: outstanding errors on variant ha/aws/amd64:\n  - only 0 tests found, need at least 5 on ha/aws/amd64\n  - bad <tag>",
+		"TestGate: outstanding gate-wide errors:\n  - 2 tests in jobs owned by this feature gate have a pass rate below 92%",
+	}
+	if len(got) != len(want) {
+		t.Fatalf("blockingErrors() returned %d errors, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if got[i].Error() != want[i] {
+			t.Errorf("blockingErrors()[%d] = %q, want %q", i, got[i].Error(), want[i])
+		}
+	}
+}
+
+func Test_groupPromotionErrors(t *testing.T) {
+	tests := []struct {
+		name      string
+		promotion *sippy.FeatureGatePromotion
+		want      []errorGroup
+	}{
+		{
+			name: "attributes errors to the variants that report them, in table order",
+			promotion: &sippy.FeatureGatePromotion{
+				Errors: []string{
+					"only 0 tests found, need at least 5 on ha/azure/amd64",
+					"only 0 tests found, need at least 5 on hypershift/aws/amd64",
+					"only 0 tests found, need at least 5 on ha/aws/amd64",
+				},
+				ResultsByVariant: []sippy.VariantPromotionResult{
+					{
+						Variants: map[string]string{"Architecture": "amd64", "Platform": "azure", "Topology": "ha"},
+						Errors:   []string{"only 0 tests found, need at least 5 on ha/azure/amd64"},
+					},
+					{
+						Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "ha"},
+						Errors:   []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+					},
+					{
+						Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "external"},
+						Errors:   []string{"only 0 tests found, need at least 5 on hypershift/aws/amd64"},
+					},
+				},
+			},
+			want: []errorGroup{
+				{Variant: "hypershift/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on hypershift/aws/amd64"}},
+				{Variant: "ha/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64"}},
+				{Variant: "ha/azure/amd64", Errors: []string{"only 0 tests found, need at least 5 on ha/azure/amd64"}},
+			},
+		},
+		{
+			name: "collects unattributed errors in a trailing gate-wide group",
+			promotion: &sippy.FeatureGatePromotion{
+				Errors: []string{
+					"only 0 tests found, need at least 5 on ha/aws/amd64",
+					"2 tests in jobs owned by this feature gate have a pass rate below 92%",
+				},
+				ResultsByVariant: []sippy.VariantPromotionResult{
+					{
+						Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "ha"},
+						Errors:   []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+					},
+				},
+			},
+			want: []errorGroup{
+				{Variant: "ha/aws/amd64", Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64"}},
+				{Errors: []string{"2 tests in jobs owned by this feature gate have a pass rate below 92%"}},
+			},
+		},
+		{
+			name: "variant names include network stack and os",
+			promotion: &sippy.FeatureGatePromotion{
+				Errors: []string{"only 0 tests found, need at least 5 on ha/metal/amd64/ipv6"},
+				ResultsByVariant: []sippy.VariantPromotionResult{
+					{
+						Variants: map[string]string{"Architecture": "amd64", "NetworkStack": "ipv6", "OS": "rhel10", "Platform": "metal", "Topology": "ha"},
+						Errors:   []string{"only 0 tests found, need at least 5 on ha/metal/amd64/ipv6"},
+					},
+				},
+			},
+			want: []errorGroup{
+				{Variant: "ha/metal/amd64/ipv6/rhel10", Errors: []string{"only 0 tests found, need at least 5 on ha/metal/amd64/ipv6"}},
+			},
+		},
+		{
+			name: "per-variant errors missing from the aggregated list produce no group",
+			promotion: &sippy.FeatureGatePromotion{
+				Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+				ResultsByVariant: []sippy.VariantPromotionResult{
+					{
+						Variants: map[string]string{"Architecture": "amd64", "Platform": "gcp", "Topology": "ha"},
+						Errors:   []string{"only 0 tests found, need at least 5 on ha/gcp/amd64"},
+					},
+				},
+			},
+			want: []errorGroup{
+				{Errors: []string{"only 0 tests found, need at least 5 on ha/aws/amd64"}},
+			},
+		},
+		{
+			name:      "no errors yields no groups",
+			promotion: &sippy.FeatureGatePromotion{},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := groupPromotionErrors(tt.promotion)
+
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("groupPromotionErrors() =\n  %+v\nwant\n  %+v", got, tt.want)
+			}
+		})
+	}
+}
+
 func Test_writePromotionMarkdown(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -131,7 +289,7 @@ func Test_writePromotionMarkdown(t *testing.T) {
 		wantOut         string
 	}{
 		{
-			name: "insufficient with warnings and errors",
+			name: "insufficient with warnings and variant-attributed errors",
 			report: &sippy.FeatureGateReport{
 				FeatureGate: "TestGate",
 				Release:     "4.19",
@@ -139,6 +297,12 @@ func Test_writePromotionMarkdown(t *testing.T) {
 					Sufficient: false,
 					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
 					Warnings:   []string{"variant ha/aws/amd64 includes candidate-tier data"},
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "ha"},
+							Errors:   []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+						},
+					},
 				},
 				Links: sippy.FeatureGateLinks{
 					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TestGate",
@@ -158,7 +322,9 @@ Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/
 
 **Blocking errors:**
 
-  - TestGate: only 0 tests found, need at least 5 on ha/aws/amd64
+  ha/aws/amd64:
+
+    - only 0 tests found, need at least 5 on ha/aws/amd64
 
 `,
 			wantOut: "INSUFFICIENT CI testing for \"TestGate\".\n",
@@ -230,7 +396,9 @@ INSUFFICIENT CI testing for "NoLinkGate".
 
 **Blocking errors:**
 
-  - NoLinkGate: only 0 tests found, need at least 5 on ha/aws/amd64
+  gate-wide:
+
+    - only 0 tests found, need at least 5 on ha/aws/amd64
 
 `,
 			wantOut: "INSUFFICIENT CI testing for \"NoLinkGate\".\n",
@@ -243,6 +411,12 @@ INSUFFICIENT CI testing for "NoLinkGate".
 				Promotion: &sippy.FeatureGatePromotion{
 					Sufficient: false,
 					Errors:     []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{"Architecture": "amd64", "NetworkStack": "ipv6", "Platform": "metal", "Topology": "ha"},
+							Errors:   []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+						},
+					},
 				},
 				Links: sippy.FeatureGateLinks{
 					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate",
@@ -280,7 +454,9 @@ Sippy promotion analysis: https://sippy.example.com/sippy-ng/feature_gates/4.19/
 
 **Blocking errors:**
 
-  - TableGate: only 2 tests found, need at least 5 on ha/metal/amd64
+  ha/metal/amd64/ipv6:
+
+    - only 2 tests found, need at least 5 on ha/metal/amd64
 
 | Test | hypershift <br/> aws <br/> amd64 | ha <br/> metal <br/> amd64 <br/> ipv6  |
 | :------ | :---: | :---:  |
@@ -331,6 +507,7 @@ const htmlReportPrefix = `<!DOCTYPE html>
         h1 { margin-bottom: 24px; }
         h2 { margin-top: 32px; margin-bottom: 12px; }
         .alert ul { margin: 8px 0 0 0; }
+        .error-group { font-weight: bold; list-style-type: none; }
         p.open-in-sippy { margin-top: 8px; }
         .sortable { cursor: pointer; user-select: none; }
         .sortable:hover { background-color: #e9ecef; }
@@ -418,7 +595,7 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 		wantBody       string
 	}{
 		{
-			name: "insufficient gate renders danger banner, warnings and errors",
+			name: "insufficient gate groups errors by variant in the danger banner",
 			report: &sippy.FeatureGateReport{
 				FeatureGate: "BadGate",
 				Release:     "4.19",
@@ -426,6 +603,12 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 					Sufficient: false,
 					Errors:     []string{"only 0 tests found, need at least 5 on ha/aws/amd64", "bad <tag>"},
 					Warnings:   []string{"candidate-tier data"},
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{"Architecture": "amd64", "Platform": "aws", "Topology": "ha"},
+							Errors:   []string{"only 0 tests found, need at least 5 on ha/aws/amd64"},
+						},
+					},
 				},
 				Links: sippy.FeatureGateLinks{
 					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate",
@@ -440,8 +623,16 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
         </ul>
         <br><strong>Blocking errors:</strong>
         <ul>
-            <li>BadGate: only 0 tests found, need at least 5 on ha/aws/amd64</li>
-            <li>BadGate: bad &lt;tag&gt;</li>
+            <li class="error-group">ha/aws/amd64
+                <ul>
+                    <li>only 0 tests found, need at least 5 on ha/aws/amd64</li>
+                </ul>
+            </li>
+            <li class="error-group">gate-wide
+                <ul>
+                    <li>bad &lt;tag&gt;</li>
+                </ul>
+            </li>
         </ul>
     </div>
     <p class="open-in-sippy"><a class="btn btn-primary btn-lg" href="https://sippy.example.com/sippy-ng/feature_gates/4.19/BadGate" target="_blank" rel="noopener">View current results in Sippy</a></p>`,
@@ -495,6 +686,12 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
 				Promotion: &sippy.FeatureGatePromotion{
 					Sufficient: false,
 					Errors:     []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+					ResultsByVariant: []sippy.VariantPromotionResult{
+						{
+							Variants: map[string]string{"Architecture": "amd64", "NetworkStack": "ipv6", "Platform": "metal", "Topology": "ha"},
+							Errors:   []string{"only 2 tests found, need at least 5 on ha/metal/amd64"},
+						},
+					},
 				},
 				Links: sippy.FeatureGateLinks{
 					UIDetail: "https://sippy.example.com/sippy-ng/feature_gates/4.19/TableGate",
@@ -527,7 +724,11 @@ func Test_buildHTMLFeatureGate(t *testing.T) {
     <div class="alert alert-danger">INSUFFICIENT CI testing for &#34;TableGate&#34;.
         <br><strong>Blocking errors:</strong>
         <ul>
-            <li>TableGate: only 2 tests found, need at least 5 on ha/metal/amd64</li>
+            <li class="error-group">ha/metal/amd64/ipv6
+                <ul>
+                    <li>only 2 tests found, need at least 5 on ha/metal/amd64</li>
+                </ul>
+            </li>
         </ul>
     </div>
     <table id="table-0">

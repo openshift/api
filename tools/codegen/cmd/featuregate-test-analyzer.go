@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -150,7 +151,7 @@ func (o *FeatureGateTestAnalyzerOptions) Run(ctx context.Context) error {
 		writePromotionMarkdown(md, o.Out, report, verdict, clusterProfiles, table)
 
 		// Only blocking errors fail the job; warnings never do.
-		errs = append(errs, verdict.BlockingErrors...)
+		errs = append(errs, verdict.blockingErrors(report.FeatureGate)...)
 		featureGateHTMLData = append(featureGateHTMLData, buildHTMLFeatureGate(report, verdict, table))
 	}
 
@@ -210,17 +211,101 @@ func diffRecentlyEnabledFeatureGates(
 
 // promotionVerdict is the outcome of evaluating a Sippy feature gate report:
 // whether the testing is sufficient, the message to surface, the blocking
-// errors that fail the job, and the non-blocking warnings that do not.
+// errors grouped by the variant they belong to, and the non-blocking warnings
+// that do not fail the job.
 type promotionVerdict struct {
-	Sufficient     bool
-	Message        string
-	BlockingErrors []error
-	Warnings       []string
+	Sufficient  bool
+	Message     string
+	ErrorGroups []errorGroup
+	Warnings    []string
+}
+
+// blockingErrors renders the verdict's error groups as one error per group,
+// prefixed with the feature gate name, so the job's failure output carries
+// the same per-variant grouping as the reports.
+func (v promotionVerdict) blockingErrors(featureGate string) []error {
+	errs := make([]error, 0, len(v.ErrorGroups))
+	for _, group := range v.ErrorGroups {
+		header := fmt.Sprintf("%s: outstanding gate-wide errors:", featureGate)
+		if group.Variant != "" {
+			header = fmt.Sprintf("%s: outstanding errors on variant %s:", featureGate, group.Variant)
+		}
+		lines := make([]string, 0, len(group.Errors))
+		for _, groupError := range group.Errors {
+			lines = append(lines, fmt.Sprintf("  - %s", groupError))
+		}
+		errs = append(errs, fmt.Errorf("%s\n%s", header, strings.Join(lines, "\n")))
+	}
+	return errs
+}
+
+// errorGroup collects the blocking errors that must be resolved for one
+// platform variant, or for the feature gate as a whole when Variant is empty.
+type errorGroup struct {
+	Variant string // slash-separated display name; empty means gate-wide errors
+	Errors  []string
+}
+
+// header returns the display label for the group.
+func (g errorGroup) header() string {
+	if g.Variant == "" {
+		return "gate-wide"
+	}
+	return g.Variant
+}
+
+// groupPromotionErrors partitions the promotion's aggregated blocking errors
+// into per-variant groups. Attribution uses the per-variant error lists Sippy
+// returns alongside the aggregated list: each aggregated error is placed in
+// the group of the variant that reports it, and errors no variant reports
+// (for example, regressions in jobs owned by the feature gate) are collected
+// in a trailing gate-wide group. Variants without attributed errors produce
+// no group. The aggregated list remains the authoritative blocking set.
+func groupPromotionErrors(promotion *sippy.FeatureGatePromotion) []errorGroup {
+	if len(promotion.Errors) == 0 {
+		return nil
+	}
+
+	variantResults := sortedVariantResults(promotion)
+	names := make([]string, len(variantResults))
+	reported := make(map[string][]string, len(variantResults))
+	for i, variant := range variantResults {
+		names[i] = variantDisplayName(variant.column)
+		reported[names[i]] = variant.result.Errors
+	}
+
+	attributed := make(map[string][]string, len(variantResults))
+	var gateWide []string
+	for _, promotionError := range promotion.Errors {
+		placed := false
+		for _, name := range names {
+			if slices.Contains(reported[name], promotionError) {
+				attributed[name] = append(attributed[name], promotionError)
+				placed = true
+				break
+			}
+		}
+		if !placed {
+			gateWide = append(gateWide, promotionError)
+		}
+	}
+
+	var groups []errorGroup
+	for _, name := range names {
+		if len(attributed[name]) > 0 {
+			groups = append(groups, errorGroup{Variant: name, Errors: attributed[name]})
+		}
+	}
+	if len(gateWide) > 0 {
+		groups = append(groups, errorGroup{Errors: gateWide})
+	}
+	return groups
 }
 
 // classifyPromotion turns Sippy's promotion analysis into a verdict. The
 // policy is deliberately thin: Sippy owns the analysis, so we trust its
-// sufficiency flag and surface its errors and warnings verbatim.
+// sufficiency flag, group its errors by the variant they belong to, and
+// surface its warnings verbatim.
 func classifyPromotion(report *sippy.FeatureGateReport) promotionVerdict {
 	featureGate := report.FeatureGate
 
@@ -228,8 +313,8 @@ func classifyPromotion(report *sippy.FeatureGateReport) promotionVerdict {
 		return promotionVerdict{
 			Sufficient: false,
 			Message:    fmt.Sprintf("INSUFFICIENT CI testing for %q.", featureGate),
-			BlockingErrors: []error{
-				fmt.Errorf("%s: sippy returned no promotion analysis for release %q", featureGate, report.Release),
+			ErrorGroups: []errorGroup{
+				{Errors: []string{fmt.Sprintf("sippy returned no promotion analysis for release %q", report.Release)}},
 			},
 		}
 	}
@@ -250,21 +335,20 @@ func classifyPromotion(report *sippy.FeatureGateReport) promotionVerdict {
 		}
 	}
 
-	blockingErrors := make([]error, 0, len(promotion.Errors))
-	for _, promotionError := range promotion.Errors {
-		blockingErrors = append(blockingErrors, fmt.Errorf("%s: %s", featureGate, promotionError))
-	}
-	if len(blockingErrors) == 0 {
+	errorGroups := groupPromotionErrors(promotion)
+	if len(errorGroups) == 0 {
 		// Defensive: Sippy marked the promotion insufficient without detailing
 		// why. Fail with a generic message rather than silently passing.
-		blockingErrors = append(blockingErrors, fmt.Errorf("%s: promotion analysis marked insufficient with no error details", featureGate))
+		errorGroups = append(errorGroups, errorGroup{
+			Errors: []string{"promotion analysis marked insufficient with no error details"},
+		})
 	}
 
 	return promotionVerdict{
-		Sufficient:     false,
-		Message:        fmt.Sprintf("INSUFFICIENT CI testing for %q.", featureGate),
-		BlockingErrors: blockingErrors,
-		Warnings:       promotion.Warnings,
+		Sufficient:  false,
+		Message:     fmt.Sprintf("INSUFFICIENT CI testing for %q.", featureGate),
+		ErrorGroups: errorGroups,
+		Warnings:    promotion.Warnings,
 	}
 }
 
@@ -291,10 +375,13 @@ func writePromotionMarkdown(md *utils.Markdown, out io.Writer, report *sippy.Fea
 		}
 	}
 
-	if len(verdict.BlockingErrors) > 0 {
+	if len(verdict.ErrorGroups) > 0 {
 		md.Textf("**Blocking errors:**\n")
-		for _, blockingError := range verdict.BlockingErrors {
-			md.Textf("  - %s\n", blockingError.Error())
+		for _, group := range verdict.ErrorGroups {
+			md.Textf("  %s:\n", group.header())
+			for _, groupError := range group.Errors {
+				md.Textf("    - %s\n", groupError)
+			}
 		}
 	}
 
@@ -374,17 +461,12 @@ func (a orderedVariantResults) Less(i, j int) bool {
 	return strings.Compare(left.OS, right.OS) < 0
 }
 
-// buildPromotionTable converts the API's results_by_variant into the ordered
-// snapshot matrix. It returns the zero value when there is no promotion
-// analysis, in which case both writers skip the table section.
-func buildPromotionTable(report *sippy.FeatureGateReport, release string) promotionTable {
-	if report.Promotion == nil {
-		return promotionTable{}
-	}
-
-	variantResults := make([]variantResult, 0, len(report.Promotion.ResultsByVariant))
-	for i := range report.Promotion.ResultsByVariant {
-		variant := &report.Promotion.ResultsByVariant[i]
+// sortedVariantResults pairs each results_by_variant entry with its display
+// column, ordered the same way as the report table columns.
+func sortedVariantResults(promotion *sippy.FeatureGatePromotion) []variantResult {
+	variantResults := make([]variantResult, 0, len(promotion.ResultsByVariant))
+	for i := range promotion.ResultsByVariant {
+		variant := &promotion.ResultsByVariant[i]
 		variantResults = append(variantResults, variantResult{
 			column: variantColumn{
 				Cloud:        variant.Variants["Platform"],
@@ -398,6 +480,32 @@ func buildPromotionTable(report *sippy.FeatureGateReport, release string) promot
 		})
 	}
 	sort.Sort(orderedVariantResults(variantResults))
+	return variantResults
+}
+
+// variantDisplayName returns the slash-separated display name of a variant
+// column, e.g. "hypershift/aws/amd64" or "ha/metal/amd64/ipv6", matching the
+// variant descriptions Sippy embeds in its error messages.
+func variantDisplayName(column variantColumn) string {
+	parts := []string{topologyDisplayName(column.Topology), column.Cloud, column.Architecture}
+	if column.NetworkStack != "" {
+		parts = append(parts, column.NetworkStack)
+	}
+	if column.OS != "" {
+		parts = append(parts, column.OS)
+	}
+	return strings.Join(parts, "/")
+}
+
+// buildPromotionTable converts the API's results_by_variant into the ordered
+// snapshot matrix. It returns the zero value when there is no promotion
+// analysis, in which case both writers skip the table section.
+func buildPromotionTable(report *sippy.FeatureGateReport, release string) promotionTable {
+	if report.Promotion == nil {
+		return promotionTable{}
+	}
+
+	variantResults := sortedVariantResults(report.Promotion)
 
 	allTests := sets.New[string]()
 	for _, variant := range variantResults {
@@ -518,9 +626,12 @@ func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerd
 		alertClass = "alert-warning"
 	}
 
-	blockingErrors := make([]string, 0, len(verdict.BlockingErrors))
-	for _, blockingError := range verdict.BlockingErrors {
-		blockingErrors = append(blockingErrors, blockingError.Error())
+	errorGroups := make([]utils.HTMLErrorGroup, 0, len(verdict.ErrorGroups))
+	for _, group := range verdict.ErrorGroups {
+		errorGroups = append(errorGroups, utils.HTMLErrorGroup{
+			Label:  group.header(),
+			Errors: group.Errors,
+		})
 	}
 
 	variants := make([]utils.HTMLVariantColumn, 0, len(table.Columns))
@@ -559,7 +670,7 @@ func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerd
 		Name:        report.FeatureGate,
 		Message:     verdict.Message,
 		AlertClass:  alertClass,
-		Errors:      blockingErrors,
+		ErrorGroups: errorGroups,
 		Warnings:    verdict.Warnings,
 		Variants:    variants,
 		Tests:       tests,

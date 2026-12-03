@@ -674,14 +674,6 @@ var (
 								enable(inDefault(), inOKD(), inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
 								mustRegister()
 
-	FeatureGateMinimumKubeletVersion = newFeatureGate("MinimumKubeletVersion").
-						reportProblemsToJiraComponent("Node").
-						contactPerson("haircommander").
-						productScope(ocpSpecific).
-						enable(inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
-						enhancementPR("https://github.com/openshift/enhancements/pull/1697").
-						mustRegister()
-
 	FeatureGateNutanixMultiSubnets = newFeatureGate("NutanixMultiSubnets").
 					reportProblemsToJiraComponent("Cloud Compute / Nutanix Provider").
 					contactPerson("yanhli").

@@ -62,9 +62,6 @@
                         "name": "ClusterAPIInstall"
                     },
                     {
-                        "name": "ClusterAPIInstallIBMCloud"
-                    },
-                    {
                         "name": "ClusterAPIMachineManagement"
                     },
                     {

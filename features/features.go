@@ -296,14 +296,6 @@ var (
 					enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 					mustRegister()
 
-	FeatureGateKMSv1 = newFeatureGate("KMSv1").
-				reportProblemsToJiraComponent("kube-apiserver").
-				contactPerson("dgrisonnet").
-				productScope(kubernetes).
-				enhancementPR(legacyFeatureGateWithoutEnhancement).
-				enable(inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-				mustRegister()
-
 	FeatureGateAdditionalStorageConfig = newFeatureGate("AdditionalStorageConfig").
 						reportProblemsToJiraComponent("node").
 						contactPerson("saschagrunert").

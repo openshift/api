@@ -45,8 +45,6 @@ var legacyFeatureGates = sets.New(
 	// never add to this list, if you think you have an exception ask @deads2k
 	"InsightsRuntimeExtractor",
 	// never add to this list, if you think you have an exception ask @deads2k
-	"KMSv1",
-	// never add to this list, if you think you have an exception ask @deads2k
 	"MachineAPIMigration",
 	// never add to this list, if you think you have an exception ask @deads2k
 	"MachineAPIOperatorDisableMachineHealthCheckController",

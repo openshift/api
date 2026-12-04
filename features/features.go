@@ -777,14 +777,6 @@ var (
 					enable(inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 					mustRegister()
 
-	FeatureGateStoragePerformantSecurityPolicy = newFeatureGate("StoragePerformantSecurityPolicy").
-							reportProblemsToJiraComponent("Storage / Kubernetes External Components").
-							contactPerson("hekumar").
-							productScope(ocpSpecific).
-							enhancementPR("https://github.com/openshift/enhancements/pull/1804").
-							enable(inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-							mustRegister()
-
 	FeatureGateMultiDiskSetup = newFeatureGate("MultiDiskSetup").
 					reportProblemsToJiraComponent("splat").
 					contactPerson("jcpowermac").

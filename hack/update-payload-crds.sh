@@ -38,6 +38,7 @@ crd_globs="\
     operator/v1/zz_generated.crd-manifests/0000_50_ingress_00_ingresscontrollers*.crd.yaml
     config/v1alpha1/zz_generated.crd-manifests/0000_10_config-operator_01_controllermanagers*.crd.yaml
     config/v1/zz_generated.crd-manifests/0000_03_marketplace_01_operatorhubs*.crd.yaml
+    operator/v1/zz_generated.crd-manifests/0000_10_operator-lifecycle-manager_01_olms*.crd.yaml
     "
 
 # To allow the crd_globs to be sourced in the verify script,

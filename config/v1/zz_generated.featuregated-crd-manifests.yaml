@@ -31,7 +31,6 @@ authentications.config.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - ExternalOIDC
   - ExternalOIDCExternalClaimsSourcing
   - ExternalOIDCWithUIDAndExtraClaimMappings
   - ExternalOIDCWithUpstreamParity

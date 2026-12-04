@@ -274,9 +274,6 @@
                         "name": "KMSEncryption"
                     },
                     {
-                        "name": "KMSv1"
-                    },
-                    {
                         "name": "KarpenterOperator"
                     },
                     {

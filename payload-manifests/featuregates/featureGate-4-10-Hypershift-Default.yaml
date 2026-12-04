@@ -344,9 +344,6 @@
                         "name": "ExternalOIDC"
                     },
                     {
-                        "name": "ExternalOIDCWithUIDAndExtraClaimMappings"
-                    },
-                    {
                         "name": "ExternalOIDCWithUpstreamParity"
                     },
                     {

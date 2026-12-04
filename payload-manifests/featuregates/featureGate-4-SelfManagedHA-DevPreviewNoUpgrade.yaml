@@ -211,9 +211,6 @@
                         "name": "ExternalOIDCExternalClaimsSourcing"
                     },
                     {
-                        "name": "ExternalOIDCWithUIDAndExtraClaimMappings"
-                    },
-                    {
                         "name": "ExternalOIDCWithUpstreamParity"
                     },
                     {

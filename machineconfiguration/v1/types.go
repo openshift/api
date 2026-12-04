@@ -947,7 +947,6 @@ type ContainerRuntimeConfiguration struct {
 	// When omitted, only the default layer location is used.
 	// When specified, at least one store must be provided.
 	//
-	// +openshift:enable:FeatureGate=AdditionalStorageConfig
 	// +optional
 	// +listType=atomic
 	// +kubebuilder:validation:MinItems=1
@@ -965,7 +964,6 @@ type ContainerRuntimeConfiguration struct {
 	// When omitted, only the default image location is used.
 	// When specified, at least one store must be provided.
 	//
-	// +openshift:enable:FeatureGate=AdditionalStorageConfig
 	// +optional
 	// +listType=atomic
 	// +kubebuilder:validation:MinItems=1
@@ -983,7 +981,6 @@ type ContainerRuntimeConfiguration struct {
 	// When omitted, only the default artifact location is used.
 	// When specified, at least one store must be provided.
 	//
-	// +openshift:enable:FeatureGate=AdditionalStorageConfig
 	// +optional
 	// +listType=atomic
 	// +kubebuilder:validation:MinItems=1

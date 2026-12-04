@@ -138,9 +138,34 @@ type FeatureGateAttributes struct {
 	// +required
 	Name FeatureGateName `json:"name"`
 
+	// groupVersionResources is a list of group-version-resources that are only served by the
+	// kube-apiserver when this feature gate is enabled. Consumers that configure the
+	// kube-apiserver, for example via --runtime-config, should enable these resources when
+	// this gate is enabled. The version is set explicitly at gate definition time and is not
+	// resolved dynamically. When unset, enabling the gate requires no additional API server
+	// configuration.
+	// +optional
+	GroupVersionResources []GroupVersionResource `json:"groupVersionResources,omitempty"`
+
 	// possible (probable?) future additions include
 	// 1. support level (Stable, ServiceDeliveryOnly, TechPreview, DevPreview)
 	// 2. description
+}
+
+// GroupVersionResource identifies a resource served by the API server.
+type GroupVersionResource struct {
+	// group is the API group of the resource, for example "certificates.k8s.io". It is required.
+	// +required
+	Group string `json:"group"`
+
+	// version is the API version of the resource, for example "v1beta1". It is required.
+	// +required
+	Version string `json:"version"`
+
+	// resource is the plural, lowercase name of the resource, for example
+	// "podcertificaterequests". It is required.
+	// +required
+	Resource string `json:"resource"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

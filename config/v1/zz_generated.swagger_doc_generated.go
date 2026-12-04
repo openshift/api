@@ -1199,7 +1199,8 @@ func (FeatureGate) SwaggerDoc() map[string]string {
 }
 
 var map_FeatureGateAttributes = map[string]string{
-	"name": "name is the name of the FeatureGate.",
+	"name":                  "name is the name of the FeatureGate.",
+	"groupVersionResources": "groupVersionResources is a list of group-version-resources that are only served by the kube-apiserver when this feature gate is enabled. Consumers that configure the kube-apiserver, for example via --runtime-config, should enable these resources when this gate is enabled. The version is set explicitly at gate definition time and is not resolved dynamically. When unset, enabling the gate requires no additional API server configuration.",
 }
 
 func (FeatureGateAttributes) SwaggerDoc() map[string]string {
@@ -1241,6 +1242,17 @@ var map_FeatureGateStatus = map[string]string{
 
 func (FeatureGateStatus) SwaggerDoc() map[string]string {
 	return map_FeatureGateStatus
+}
+
+var map_GroupVersionResource = map[string]string{
+	"":         "GroupVersionResource identifies a resource served by the API server.",
+	"group":    "group is the API group of the resource, for example \"certificates.k8s.io\". It is required.",
+	"version":  "version is the API version of the resource, for example \"v1beta1\". It is required.",
+	"resource": "resource is the plural, lowercase name of the resource, for example \"podcertificaterequests\". It is required.",
+}
+
+func (GroupVersionResource) SwaggerDoc() map[string]string {
+	return map_GroupVersionResource
 }
 
 var map_Image = map[string]string{

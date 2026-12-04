@@ -182,6 +182,37 @@ spec:
                         disabled in the cluster for the named version.
                       items:
                         properties:
+                          groupVersionResources:
+                            description: |-
+                              groupVersionResources is a list of group-version-resources that are only served by the
+                              kube-apiserver when this feature gate is enabled. Consumers that configure the
+                              kube-apiserver, for example via --runtime-config, should enable these resources when
+                              this gate is enabled. The version is set explicitly at gate definition time and is not
+                              resolved dynamically. When unset, enabling the gate requires no additional API server
+                              configuration.
+                            items:
+                              description: GroupVersionResource identifies a resource
+                                served by the API server.
+                              properties:
+                                group:
+                                  description: group is the API group of the resource,
+                                    for example "certificates.k8s.io". It is required.
+                                  type: string
+                                resource:
+                                  description: |-
+                                    resource is the plural, lowercase name of the resource, for example
+                                    "podcertificaterequests". It is required.
+                                  type: string
+                                version:
+                                  description: version is the API version of the resource,
+                                    for example "v1beta1". It is required.
+                                  type: string
+                              required:
+                              - group
+                              - resource
+                              - version
+                              type: object
+                            type: array
                           name:
                             description: name is the name of the FeatureGate.
                             pattern: ^([A-Za-z0-9-]+\.)*[A-Za-z0-9-]+\.?$
@@ -195,6 +226,37 @@ spec:
                         enabled in the cluster for the named version.
                       items:
                         properties:
+                          groupVersionResources:
+                            description: |-
+                              groupVersionResources is a list of group-version-resources that are only served by the
+                              kube-apiserver when this feature gate is enabled. Consumers that configure the
+                              kube-apiserver, for example via --runtime-config, should enable these resources when
+                              this gate is enabled. The version is set explicitly at gate definition time and is not
+                              resolved dynamically. When unset, enabling the gate requires no additional API server
+                              configuration.
+                            items:
+                              description: GroupVersionResource identifies a resource
+                                served by the API server.
+                              properties:
+                                group:
+                                  description: group is the API group of the resource,
+                                    for example "certificates.k8s.io". It is required.
+                                  type: string
+                                resource:
+                                  description: |-
+                                    resource is the plural, lowercase name of the resource, for example
+                                    "podcertificaterequests". It is required.
+                                  type: string
+                                version:
+                                  description: version is the API version of the resource,
+                                    for example "v1beta1". It is required.
+                                  type: string
+                              required:
+                              - group
+                              - resource
+                              - version
+                              type: object
+                            type: array
                           name:
                             description: name is the name of the FeatureGate.
                             pattern: ^([A-Za-z0-9-]+\.)*[A-Za-z0-9-]+\.?$

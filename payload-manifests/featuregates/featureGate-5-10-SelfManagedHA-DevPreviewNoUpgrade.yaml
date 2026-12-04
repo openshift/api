@@ -121,9 +121,6 @@
                         "name": "ClusterAPIControlPlaneInstall"
                     },
                     {
-                        "name": "ClusterAPIInstallIBMCloud"
-                    },
-                    {
                         "name": "ClusterAPIMachineManagement"
                     },
                     {

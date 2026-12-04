@@ -163,9 +163,6 @@
                         "name": "ClientsPreferCBOR"
                     },
                     {
-                        "name": "ClusterAPIInstallIBMCloud"
-                    },
-                    {
                         "name": "ClusterAPIMachineManagement"
                     },
                     {

@@ -3,6 +3,7 @@ name: "GCPSovereignCloudInstall ControllerConfig"
 crdName: controllerconfigs.machineconfiguration.openshift.io
 featureGates:
 - GCPSovereignCloudInstall
+- -GCPDualStackInstall
 tests:
   onCreate:
     - name: Should be able to create a minimal ControllerConfig

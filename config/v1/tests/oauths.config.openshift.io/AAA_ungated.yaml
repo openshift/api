@@ -12,3 +12,287 @@ tests:
         apiVersion: config.openshift.io/v1
         kind: OAuth
         spec: {}
+    - name: Should be able to create an identity provider with a valid annotation-key name
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should be able to create an identity provider named AIF-Keycloak
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: AIF-Keycloak
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: AIF-Keycloak
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should not be able to create an identity provider whose name contains spaces
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        metadata:
+          name: cluster
+        spec:
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: OpenID
+            openID:
+              clientID: example
+              clientSecret:
+                name: microsoft-entra-id-secret
+              issuer: https://login.microsoftonline.com/example/v2.0
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+    - name: Should not be able to create an identity provider named AIF - Keycloak
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        metadata:
+          name: cluster
+        spec:
+          identityProviders:
+          - name: AIF - Keycloak
+            mappingMethod: claim
+            type: OpenID
+            openID:
+              clientID: example
+              clientSecret:
+                name: aif-keycloak-secret
+              issuer: https://keycloak.example.com/realms/example
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+  onUpdate:
+    - name: Should allow updating other fields of a valid identity provider
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret-updated
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret-updated
+    - name: Should not be able to add a new identity provider whose name contains spaces
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: htpasswd
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: htpasswd
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+          - name: AIF - Keycloak
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+    - name: Should allow renaming an identity provider to another valid annotation-key name
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: MicrosoftEntraID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should allow changing other fields when a persisted identity provider name is no longer valid
+      initialCRDPatches:
+      - op: remove
+        path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/identityProviders/items/properties/name/pattern
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          tokenConfig:
+            accessTokenMaxAgeSeconds: 86400
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          tokenConfig:
+            accessTokenMaxAgeSeconds: 86400
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should allow updating a persisted identity provider name that is no longer valid to a valid value
+      initialCRDPatches:
+      - op: remove
+        path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/identityProviders/items/properties/name/pattern
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft-Entra-ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should not allow updating a persisted identity provider name that is no longer valid to a still invalid value
+      initialCRDPatches:
+      - op: remove
+        path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/identityProviders/items/properties/name/pattern
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: Microsoft Entra ID
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: AIF - Keycloak
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"

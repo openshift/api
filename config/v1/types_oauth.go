@@ -38,6 +38,7 @@ type OAuth struct {
 type OAuthSpec struct {
 	// identityProviders is an ordered list of ways for a user to identify themselves.
 	// When this list is empty, no identities are provisioned for users.
+	//
 	// +optional
 	// +listType=atomic
 	IdentityProviders []IdentityProvider `json:"identityProviders,omitempty"`
@@ -139,6 +140,13 @@ type IdentityProvider struct {
 	// - It MUST be unique and not shared by any other identity provider used
 	// - It MUST be a valid path segment: name cannot equal "." or ".." or contain "/" or "%" or ":"
 	//   Ref: https://godoc.org/github.com/openshift/origin/pkg/user/apis/user/validation#ValidateIdentityProviderName
+	// - It MUST also be a valid Kubernetes annotation name-part (alphanumeric characters,
+	//   '-', '_' or '.', starting and ending with an alphanumeric character, at most 59 characters)
+	//   because oauth-server writes oauth.openshift.io/idp.<name> onto Group objects during group sync.
+	//   Existing names that predate this restriction are preserved on updates that leave
+	//   identityProviders unchanged. Changing the list requires every name to satisfy this rule.
+	// +kubebuilder:validation:MaxLength=59
+	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$`
 	Name string `json:"name"`
 
 	// mappingMethod determines how identities from this provider are mapped to users

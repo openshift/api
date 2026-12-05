@@ -196,9 +196,6 @@
                         "name": "Example2"
                     },
                     {
-                        "name": "ExternalOIDC"
-                    },
-                    {
                         "name": "ExternalOIDCAsWebhook"
                     },
                     {

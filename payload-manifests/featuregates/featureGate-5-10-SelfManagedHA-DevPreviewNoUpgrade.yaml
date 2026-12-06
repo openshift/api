@@ -100,9 +100,6 @@
                         "name": "BootcNodeManagement"
                     },
                     {
-                        "name": "BuildCSIVolumes"
-                    },
-                    {
                         "name": "CBORServingAndStorage"
                     },
                     {

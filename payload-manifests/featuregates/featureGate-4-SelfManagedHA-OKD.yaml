@@ -373,9 +373,6 @@
                         "name": "KMSEncryption"
                     },
                     {
-                        "name": "KMSv1"
-                    },
-                    {
                         "name": "MACSecurity"
                     },
                     {

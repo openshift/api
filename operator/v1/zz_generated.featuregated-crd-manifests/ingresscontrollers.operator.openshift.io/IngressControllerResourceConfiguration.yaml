@@ -2404,7 +2404,7 @@ spec:
 
                       The supported groups list includes by default the following groups
                       in suggested preference order (ordering may not be honored by all implementations):
-                      X25519MLKEM768, X25519, secp256r1, secp384r1.
+                      X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
 
                       This profile is equivalent to a Custom profile specified as:
                         minTLSVersion: VersionTLS12
@@ -2426,7 +2426,7 @@ spec:
                       do not need backward compatibility for older clients.
                       The supported groups list includes by default the following groups
                       in suggested preference order (ordering may not be honored by all implementations):
-                      X25519MLKEM768, X25519, secp256r1, secp384r1.
+                      X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
                       This profile is equivalent to a Custom profile specified as:
                         minTLSVersion: VersionTLS13
                         ciphers:
@@ -2442,7 +2442,7 @@ spec:
 
                       The supported groups list includes by default the following groups
                       in suggested preference order (ordering may not be honored by all implementations):
-                      X25519MLKEM768, X25519, secp256r1, secp384r1.
+                      X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
 
                       This profile is equivalent to a Custom profile specified as:
                         minTLSVersion: VersionTLS10
@@ -2478,9 +2478,14 @@ spec:
                       type is one of Old, Intermediate, Modern or Custom. Custom provides the
                       ability to specify individual TLS security profile parameters.
 
-                      The cipher and groups lists in these profiles are based on version 5.8 of the
+                      The cipher lists in these profiles are based on version 5.8 of the
                       Mozilla Server Side TLS configuration guidelines.
                       See: https://ssl-config.mozilla.org/guidelines/5.8.json
+
+                      The groups lists deliberately differ from those guidelines: the classical-only
+                      256-bit groups X25519 and secp256r1 are not included. The post-quantum hybrid
+                      groups are listed first, and the classical groups secp384r1 and secp521r1 are
+                      kept only as a fallback for peers that do not support a hybrid group.
 
                       The groups are listed in suggested preference order, with the most preferred group first.
                       Note that not all platform components honor the ordering: Go-based components use Go's

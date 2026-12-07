@@ -7,9 +7,14 @@ type TLSSecurityProfile struct {
 	// type is one of Old, Intermediate, Modern or Custom. Custom provides the
 	// ability to specify individual TLS security profile parameters.
 	//
-	// The cipher and groups lists in these profiles are based on version 5.8 of the
+	// The cipher lists in these profiles are based on version 5.8 of the
 	// Mozilla Server Side TLS configuration guidelines.
 	// See: https://ssl-config.mozilla.org/guidelines/5.8.json
+	//
+	// The groups lists deliberately differ from those guidelines: the classical-only
+	// 256-bit groups X25519 and secp256r1 are not included. The post-quantum hybrid
+	// groups are listed first, and the classical groups secp384r1 and secp521r1 are
+	// kept only as a fallback for peers that do not support a hybrid group.
 	//
 	// The groups are listed in suggested preference order, with the most preferred group first.
 	// Note that not all platform components honor the ordering: Go-based components use Go's
@@ -31,7 +36,7 @@ type TLSSecurityProfile struct {
 	//
 	// The supported groups list includes by default the following groups
 	// in suggested preference order (ordering may not be honored by all implementations):
-	// X25519MLKEM768, X25519, secp256r1, secp384r1.
+	// X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
 	//
 	// This profile is equivalent to a Custom profile specified as:
 	//   minTLSVersion: VersionTLS10
@@ -71,7 +76,7 @@ type TLSSecurityProfile struct {
 	//
 	// The supported groups list includes by default the following groups
 	// in suggested preference order (ordering may not be honored by all implementations):
-	// X25519MLKEM768, X25519, secp256r1, secp384r1.
+	// X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
 	//
 	// This profile is equivalent to a Custom profile specified as:
 	//   minTLSVersion: VersionTLS12
@@ -94,7 +99,7 @@ type TLSSecurityProfile struct {
 	// do not need backward compatibility for older clients.
 	// The supported groups list includes by default the following groups
 	// in suggested preference order (ordering may not be honored by all implementations):
-	// X25519MLKEM768, X25519, secp256r1, secp384r1.
+	// X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1.
 	// This profile is equivalent to a Custom profile specified as:
 	//   minTLSVersion: VersionTLS13
 	//   ciphers:
@@ -216,11 +221,11 @@ type TLSProfileSpec struct {
 	// libraries they use. If specified, the list must contain at least one and at most 7 groups,
 	// and each group must be unique.
 	//
-	// For example, to use X25519 and secp256r1 (yaml):
+	// For example, to use X25519MLKEM768 and secp384r1 (yaml):
 	//
 	//   groups:
-	//     - X25519
-	//     - secp256r1
+	//     - X25519MLKEM768
+	//     - secp384r1
 	//
 	// +optional
 	// +listType=set
@@ -260,7 +265,7 @@ const (
 
 // TLSProfiles contains a map of TLSProfileType names to TLSProfileSpec.
 //
-// The cipher and groups lists in these profiles are based on version 5.8 of the
+// The cipher lists in these profiles are based on version 5.8 of the
 // Mozilla Server Side TLS configuration guidelines.
 // See: https://ssl-config.mozilla.org/guidelines/5.8.json
 //
@@ -269,7 +274,12 @@ const (
 //
 // Groups are listed in suggested preference order, though Go-based components may use
 // their own internal ordering. TLSProfiles Old, Intermediate, Modern include by default
-// the following groups: X25519MLKEM768, X25519, secp256r1, secp384r1
+// the following groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1
+//
+// The groups lists deliberately differ from the Mozilla guidelines: the classical-only
+// 256-bit groups X25519 and secp256r1 are not included. The post-quantum hybrid groups
+// come first, and the classical groups secp384r1 and secp521r1 are kept only as a
+// fallback for peers that do not support a hybrid group.
 //
 // NOTE: The caller needs to make sure to check that these constants are valid
 // for their binary. Not all entries map to values for all binaries. In the case
@@ -306,9 +316,10 @@ var TLSProfiles = map[TLSProfileType]*TLSProfileSpec{
 		},
 		Groups: []TLSGroup{
 			TLSGroupX25519MLKEM768,
-			TLSGroupX25519,
-			TLSGroupSecP256r1,
+			TLSGroupSecP256r1MLKEM768,
+			TLSGroupSecP384r1MLKEM1024,
 			TLSGroupSecP384r1,
+			TLSGroupSecP521r1,
 		},
 		MinTLSVersion: VersionTLS10,
 	},
@@ -326,9 +337,10 @@ var TLSProfiles = map[TLSProfileType]*TLSProfileSpec{
 		},
 		Groups: []TLSGroup{
 			TLSGroupX25519MLKEM768,
-			TLSGroupX25519,
-			TLSGroupSecP256r1,
+			TLSGroupSecP256r1MLKEM768,
+			TLSGroupSecP384r1MLKEM1024,
 			TLSGroupSecP384r1,
+			TLSGroupSecP521r1,
 		},
 		MinTLSVersion: VersionTLS12,
 	},
@@ -340,9 +352,10 @@ var TLSProfiles = map[TLSProfileType]*TLSProfileSpec{
 		},
 		Groups: []TLSGroup{
 			TLSGroupX25519MLKEM768,
-			TLSGroupX25519,
-			TLSGroupSecP256r1,
+			TLSGroupSecP256r1MLKEM768,
+			TLSGroupSecP384r1MLKEM1024,
 			TLSGroupSecP384r1,
+			TLSGroupSecP521r1,
 		},
 		MinTLSVersion: VersionTLS13,
 	},

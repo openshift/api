@@ -4,7 +4,7 @@ package v1
 // is used by operators to apply TLS security settings to operands.
 // +union
 type TLSSecurityProfile struct {
-	// type is one of Old, Intermediate, Modern or Custom. Custom provides the
+	// type is one of Old, Intermediate, Modern, PQC or Custom. Custom provides the
 	// ability to specify individual TLS security profile parameters.
 	//
 	// The cipher and groups lists in these profiles are based on version 5.8 of the
@@ -106,6 +106,30 @@ type TLSSecurityProfile struct {
 	// +nullable
 	Modern *ModernTLSProfile `json:"modern,omitempty"`
 
+	// pqc is a TLS security profile for use with services that require
+	// post-quantum cryptography (PQC) key exchange support. This profile uses
+	// TLS 1.3 and prioritizes ML-KEM hybrid key exchange groups to provide
+	// protection against quantum computing threats while maintaining
+	// backward compatibility with classical algorithms.
+	// Note that the ML-KEM hybrid groups (X25519MLKEM768, SecP256r1MLKEM768,
+	// SecP384r1MLKEM1024) are not FIPS-approved and should be ignored by
+	// components running in FIPS mode.
+	//
+	// The supported groups list includes by default the following groups
+	// in suggested preference order (ordering may not be honored by all implementations):
+	// X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024.
+	//
+	// This profile is equivalent to a Custom profile specified as:
+	//   minTLSVersion: VersionTLS13
+	//   ciphers:
+	//     - TLS_AES_256_GCM_SHA384
+	//     - TLS_AES_128_GCM_SHA256
+	//     - TLS_CHACHA20_POLY1305_SHA256
+	//
+	// +optional
+	// +nullable
+	PQC *PQCTLSProfile `json:"pqc,omitempty"`
+
 	// custom is a user-defined TLS security profile. Be extremely careful using a custom
 	// profile as invalid configurations can be catastrophic.
 	//
@@ -137,6 +161,11 @@ type IntermediateTLSProfile struct{}
 // of the Mozilla Server Side TLS configuration guidelines.
 type ModernTLSProfile struct{}
 
+// PQCTLSProfile is a TLS security profile that prioritizes post-quantum
+// cryptography (PQC) hybrid key exchange groups to provide protection against
+// quantum computing threats.
+type PQCTLSProfile struct{}
+
 // CustomTLSProfile is a user-defined TLS security profile. Be extremely careful
 // using a custom TLS profile as invalid configurations can be catastrophic.
 type CustomTLSProfile struct {
@@ -144,7 +173,7 @@ type CustomTLSProfile struct {
 }
 
 // TLSProfileType defines a TLS security profile type.
-// +kubebuilder:validation:Enum=Old;Intermediate;Modern;Custom
+// +kubebuilder:validation:Enum=Old;Intermediate;Modern;PQC;Custom
 type TLSProfileType string
 
 const (
@@ -159,6 +188,10 @@ const (
 	// TLSProfileModernType sets parameters based on the "modern" configuration
 	// of the Mozilla Server Side TLS configuration guidelines.
 	TLSProfileModernType TLSProfileType = "Modern"
+
+	// TLSProfilePQCType sets parameters that prioritize post-quantum cryptography
+	// hybrid key exchange groups for protection against quantum computing threats.
+	TLSProfilePQCType TLSProfileType = "PQC"
 
 	// TLSProfileCustomType is a TLS security profile that allows for user-defined parameters.
 	TLSProfileCustomType TLSProfileType = "Custom"
@@ -343,6 +376,19 @@ var TLSProfiles = map[TLSProfileType]*TLSProfileSpec{
 			TLSGroupX25519,
 			TLSGroupSecP256r1,
 			TLSGroupSecP384r1,
+		},
+		MinTLSVersion: VersionTLS13,
+	},
+	TLSProfilePQCType: {
+		Ciphers: []string{
+			"TLS_AES_256_GCM_SHA384",
+			"TLS_AES_128_GCM_SHA256",
+			"TLS_CHACHA20_POLY1305_SHA256",
+		},
+		Groups: []TLSGroup{
+			TLSGroupX25519MLKEM768,
+			TLSGroupSecP256r1MLKEM768,
+			TLSGroupSecP384r1MLKEM1024,
 		},
 		MinTLSVersion: VersionTLS13,
 	},

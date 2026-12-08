@@ -66,7 +66,41 @@ tests:
         spec:
           pinnedImages:
             - name: registry.example.com/my-namespace/custom-os-image@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
-    - name: Fail on invalid PinnedImageRef name
+    - name: Should be able to create a PinnedImageSet with a nested repository path
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-repo
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-repo
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Should be able to create a PinnedImageSet with a nested repository path containing a port
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-repo-port
+        spec:
+          pinnedImages:
+            - name: registry.example.com:5000/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-repo-port
+        spec:
+          pinnedImages:
+            - name: registry.example.com:5000/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Fail on invalid PinnedImageRef name missing digest
       initial: |
         apiVersion: machineconfiguration.openshift.io/v1
         kind: PinnedImageSet
@@ -78,3 +112,33 @@ tests:
           pinnedImages:
             - name: foo.bar 
       expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image reference must end with a valid '@sha256:<digest>' suffix, where '<digest>' is 64 characters long"
+    - name: Fail on PinnedImageRef name with malformed digest
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/custom-os-image@sha256:notadigest
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image reference must end with a valid '@sha256:<digest>' suffix, where '<digest>' is 64 characters long"
+    - name: Fail on PinnedImageRef name with URL scheme
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: https://registry.example.com/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name should follow the host[:port][/namespace[/namespace...]]/name format, resembling a valid URL without the scheme"
+    - name: Fail on PinnedImageRef name with empty segment in nested path
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name should follow the host[:port][/namespace[/namespace...]]/name format, resembling a valid URL without the scheme"

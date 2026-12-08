@@ -57,11 +57,14 @@ type PinnedImageSetSpec struct {
 // PinnedImageRef represents a reference to an OCI image
 type PinnedImageRef struct {
 	// name is an OCI Image referenced by digest.
-	// The format of the image pull spec is: host[:port][/namespace]/name@sha256:<digest>,
-	// where the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// The format of the image pull spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>,
+	// where multiple non-empty slash-separated path components may appear before the image name,
+	// the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// The length of the whole spec must be between 1 to 447 characters.
 	// +required
-	Name ImageDigestFormat `json:"name"`
+	// +kubebuilder:validation:XValidation:rule=`(self.split('@').size() == 2 && self.split('@')[1].matches('^sha256:[a-f0-9]{64}$'))`,message="the OCI Image reference must end with a valid '@sha256:<digest>' suffix, where '<digest>' is 64 characters long"
+	// +kubebuilder:validation:XValidation:rule=`(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?(/[a-zA-Z0-9-_]{1,61})*/[a-zA-Z0-9-_.]+$'))`,message="the OCI Image name should follow the host[:port][/namespace[/namespace...]]/name format, resembling a valid URL without the scheme"
+	Name ImageDigestFormat `json:"name,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

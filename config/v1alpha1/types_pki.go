@@ -207,16 +207,24 @@ type PKICertificateConfig struct {
 //
 // +kubebuilder:validation:XValidation:rule="has(self.algorithm) && self.algorithm == 'RSA' ?  has(self.rsa) : !has(self.rsa)",message="rsa is required when algorithm is RSA, and forbidden otherwise"
 // +kubebuilder:validation:XValidation:rule="has(self.algorithm) && self.algorithm == 'ECDSA' ?  has(self.ecdsa) : !has(self.ecdsa)",message="ecdsa is required when algorithm is ECDSA, and forbidden otherwise"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=ConfigurablePKIMLDSA,rule="has(self.algorithm) && self.algorithm == 'MLDSA' ?  has(self.mldsa) : !has(self.mldsa)",message="mldsa is required when algorithm is MLDSA, and forbidden otherwise"
 // +union
 type PKIKeyConfig struct {
 	// algorithm specifies the key generation algorithm.
-	// Valid values are "RSA" and "ECDSA".
+	// Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+	// feature gate is enabled, "MLDSA" is also valid.
 	//
 	// When set to RSA, the rsa field must be specified and the generated key
 	// will be an RSA key with the configured key size.
 	//
 	// When set to ECDSA, the ecdsa field must be specified and the generated key
 	// will be an ECDSA key using the configured elliptic curve.
+	//
+	// When set to MLDSA, the mldsa field must be specified and the generated key
+	// will be an ML-DSA (FIPS 204) key using the configured parameter set.
+	// Every component that generates, presents or verifies such a key must
+	// support ML-DSA; components that do not will fail to generate the key or
+	// to complete TLS handshakes with it.
 	//
 	// +required
 	// +unionDiscriminator
@@ -233,7 +241,45 @@ type PKIKeyConfig struct {
 	// +optional
 	// +unionMember
 	ECDSA PKIECDSAKeyConfig `json:"ecdsa,omitzero"`
+
+	// mldsa specifies ML-DSA key parameters.
+	// Required when algorithm is MLDSA, and forbidden otherwise.
+	// +openshift:enable:FeatureGate=ConfigurablePKIMLDSA
+	// +optional
+	// +unionMember
+	MLDSA PKIMLDSAKeyConfig `json:"mldsa,omitzero"`
 }
+
+// PKIMLDSAKeyConfig specifies parameters for ML-DSA key generation.
+type PKIMLDSAKeyConfig struct {
+	// parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+	// Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+	//
+	// When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+	//
+	// When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+	//
+	// When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+	//
+	// +required
+	ParameterSet PKIMLDSAParameterSet `json:"parameterSet,omitempty"`
+}
+
+// PKIMLDSAParameterSet specifies the FIPS 204 parameter set used for ML-DSA key generation.
+//
+// +kubebuilder:validation:Enum=MLDSA44;MLDSA65;MLDSA87
+type PKIMLDSAParameterSet string
+
+const (
+	// PKIMLDSAParameterSet44 specifies ML-DSA-44, NIST security category 2.
+	PKIMLDSAParameterSet44 PKIMLDSAParameterSet = "MLDSA44"
+
+	// PKIMLDSAParameterSet65 specifies ML-DSA-65, NIST security category 3.
+	PKIMLDSAParameterSet65 PKIMLDSAParameterSet = "MLDSA65"
+
+	// PKIMLDSAParameterSet87 specifies ML-DSA-87, NIST security category 5.
+	PKIMLDSAParameterSet87 PKIMLDSAParameterSet = "MLDSA87"
+)
 
 // PKIRSAKeyConfig specifies parameters for RSA key generation.
 type PKIRSAKeyConfig struct {
@@ -266,7 +312,9 @@ type PKIECDSAKeyConfig struct {
 
 // PKIKeyAlgorithm specifies the cryptographic algorithm used for key generation.
 //
-// +kubebuilder:validation:Enum=RSA;ECDSA
+// +openshift:validation:FeatureGateAwareEnum:featureGate=ConfigurablePKI,enum=RSA;ECDSA
+// +openshift:validation:FeatureGateAwareEnum:featureGate=ConfigurablePKIMLDSA,enum=RSA;ECDSA;MLDSA
+// +openshift:validation:FeatureGateAwareEnum:requiredFeatureGate=ConfigurablePKI;ConfigurablePKIMLDSA,enum=RSA;ECDSA;MLDSA
 type PKIKeyAlgorithm string
 
 const (
@@ -275,6 +323,9 @@ const (
 
 	// PKIKeyAlgorithmECDSA specifies the ECDSA (Elliptic Curve Digital Signature Algorithm) for key generation.
 	PKIKeyAlgorithmECDSA PKIKeyAlgorithm = "ECDSA"
+
+	// PKIKeyAlgorithmMLDSA specifies ML-DSA (Module-Lattice-Based Digital Signature Algorithm, FIPS 204) for key generation.
+	PKIKeyAlgorithmMLDSA PKIKeyAlgorithm = "MLDSA"
 )
 
 // PKIECDSACurve specifies the elliptic curve used for ECDSA key generation.

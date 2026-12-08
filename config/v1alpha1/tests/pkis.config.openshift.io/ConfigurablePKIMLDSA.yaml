@@ -1,0 +1,175 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "PKI"
+crdName: pkis.config.openshift.io
+featureGates:
+- ConfigurablePKI
+- ConfigurablePKIMLDSA
+tests:
+  onCreate:
+    - name: Should be able to create a PKI with ML-DSA defaults
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA65
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA65
+    - name: Should be able to mix ML-DSA category and named overrides with ECDSA defaults
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: ECDSA
+                ecdsa:
+                  curve: P384
+            caCertificates:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA87
+            clientCertificates:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA65
+            namedCertificates:
+              - name: openshift.io/kube-apiserver.localhost-serving-cert
+                key:
+                  algorithm: MLDSA
+                  mldsa:
+                    parameterSet: MLDSA44
+          keys:
+            namedKeys:
+              - name: openshift.io/kube-apiserver.bound-service-account-token-signer
+                key:
+                  algorithm: MLDSA
+                  mldsa:
+                    parameterSet: MLDSA65
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: ECDSA
+                ecdsa:
+                  curve: P384
+            caCertificates:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA87
+            clientCertificates:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA65
+            namedCertificates:
+              - name: openshift.io/kube-apiserver.localhost-serving-cert
+                key:
+                  algorithm: MLDSA
+                  mldsa:
+                    parameterSet: MLDSA44
+          keys:
+            namedKeys:
+              - name: openshift.io/kube-apiserver.bound-service-account-token-signer
+                key:
+                  algorithm: MLDSA
+                  mldsa:
+                    parameterSet: MLDSA65
+    - name: Should reject MLDSA without mldsa parameters
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+      expectedError: "mldsa is required when algorithm is MLDSA, and forbidden otherwise"
+    - name: Should reject mldsa parameters with the ECDSA algorithm
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: ECDSA
+                ecdsa:
+                  curve: P256
+                mldsa:
+                  parameterSet: MLDSA65
+      expectedError: "mldsa is required when algorithm is MLDSA, and forbidden otherwise"
+    - name: Should reject ecdsa parameters with the MLDSA algorithm
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA65
+                ecdsa:
+                  curve: P256
+      expectedError: "ecdsa is required when algorithm is ECDSA, and forbidden otherwise"
+    - name: Should reject an unknown ML-DSA parameter set
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+                mldsa:
+                  parameterSet: MLDSA99
+      expectedError: "spec.certificates.defaults.key.mldsa.parameterSet: Unsupported value: \"MLDSA99\""
+    - name: Should reject an empty mldsa object
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificates:
+            defaults:
+              key:
+                algorithm: MLDSA
+                mldsa: {}
+      expectedError: "spec.certificates.defaults.key.mldsa.parameterSet: Required value"

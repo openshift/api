@@ -53,9 +53,6 @@
                         "name": "Example2"
                     },
                     {
-                        "name": "HyperShiftOnlyDynamicResourceAllocation"
-                    },
-                    {
                         "name": "IngressControllerResourceConfiguration"
                     },
                     {

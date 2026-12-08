@@ -29,9 +29,6 @@
                         "name": "EventedPLEG"
                     },
                     {
-                        "name": "HyperShiftOnlyDynamicResourceAllocation"
-                    },
-                    {
                         "name": "MachineAPIMigrationAzure"
                     },
                     {

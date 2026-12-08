@@ -289,9 +289,6 @@
                         "name": "GomaxprocsInjection"
                     },
                     {
-                        "name": "HyperShiftOnlyDynamicResourceAllocation"
-                    },
-                    {
                         "name": "ImageModeStatusReporting"
                     },
                     {

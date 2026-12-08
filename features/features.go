@@ -933,14 +933,6 @@ var (
 						enable(inDevPreviewNoUpgrade()).
 						mustRegister()
 
-	FeatureGateHyperShiftOnlyDynamicResourceAllocation = newFeatureGate("HyperShiftOnlyDynamicResourceAllocation").
-								reportProblemsToJiraComponent("hypershift").
-								contactPerson("csrwng").
-								productScope(ocpSpecific).
-								enhancementPR("https://github.com/kubernetes/enhancements/issues/4381").
-								enable(inClusterProfile(Hypershift), inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-								mustRegister()
-
 	FeatureGateConfigurablePKI = newFeatureGate("ConfigurablePKI").
 					reportProblemsToJiraComponent("kube-apiserver").
 					contactPerson("sanchezl").

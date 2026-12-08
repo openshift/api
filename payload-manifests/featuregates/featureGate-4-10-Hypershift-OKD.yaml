@@ -355,9 +355,6 @@
                         "name": "GatewayAPIWithoutOLM"
                     },
                     {
-                        "name": "HyperShiftOnlyDynamicResourceAllocation"
-                    },
-                    {
                         "name": "IngressComponentRouteLabels"
                     },
                     {

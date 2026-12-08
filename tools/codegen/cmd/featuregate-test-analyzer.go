@@ -2,17 +2,15 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -23,18 +21,6 @@ import (
 
 	"github.com/openshift/api/tools/codegen/pkg/sippy"
 	"github.com/openshift/api/tools/codegen/pkg/utils"
-)
-
-const (
-	// all features should have at least this many tests
-	requiredNumberOfTests = 5
-
-	// all variant should run at least this many times
-	requiredNumberOfTestRunsPerVariant = 14
-
-	// required pass rate.
-	// nearly all current tests pass 99% of the time, but in a two week window we lack enough data to say.
-	requiredPassRateOfTestsPerVariant = 0.95
 )
 
 type FeatureGateTestAnalyzerOptions struct {
@@ -62,9 +48,9 @@ func NewFeatureGateTestAnalyzerFlagsCommand(in io.Reader, out, errOut io.Writer)
 
 	cmd := &cobra.Command{
 		Use:   "featuregate-test-analyzer",
-		Short: "featuregate-test-analyzer looks to see how well tested a particular FeatureGate is.",
+		Short: "featuregate-test-analyzer checks recently promoted FeatureGates against Sippy's feature gate promotion analysis.",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			ctx, cancelFn := context.WithTimeout(context.Background(), 10*time.Second)
+			ctx, cancelFn := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer cancelFn()
 
 			if err := o.Complete(); err != nil {
@@ -128,10 +114,65 @@ func (o *FeatureGateTestAnalyzerOptions) Run(ctx context.Context) error {
 		return err
 	}
 
+	recentlyEnabledFeatureGatesToClusterProfiles := diffRecentlyEnabledFeatureGates(
+		allCurrentClusterProfiles,
+		currentByClusterProfileByFeatureSetTestAnalyzer,
+		previousByClusterProfileByFeatureSetTestAnalyzer)
+
 	md := utils.NewMarkdown("FeatureGate Promotion Summary")
 
-	recentlyEnabledFeatureGatesToClusterProfiles := map[string]sets.Set[string]{}
+	if len(recentlyEnabledFeatureGatesToClusterProfiles) == 0 {
+		md.Textf("No new Default FeatureGates found.\n")
+		fmt.Fprintf(o.Out, "No new Default FeatureGates found.\n")
+	}
+
+	client := sippy.NewClient()
+
+	release, err := getRelease(ctx, client)
+	if err != nil {
+		return fmt.Errorf("couldn't determine release version: %w", err)
+	}
+
+	featureGateHTMLData := []utils.HTMLFeatureGate{}
 	errs := []error{}
+	for _, enabledFeatureGate := range sets.List(sets.KeySet(recentlyEnabledFeatureGatesToClusterProfiles)) {
+		clusterProfiles := recentlyEnabledFeatureGatesToClusterProfiles[enabledFeatureGate]
+		fmt.Fprintf(o.Out, "Querying Sippy promotion analysis for feature gate %q in release %s\n", enabledFeatureGate, release)
+
+		report, err := sippy.FetchFeatureGateReport(ctx, client, sippy.DefaultBaseURL, release, enabledFeatureGate)
+		if err != nil {
+			return err
+		}
+
+		verdict := classifyPromotion(report)
+
+		table := buildPromotionTable(report, release)
+
+		writePromotionMarkdown(md, o.Out, report, verdict, clusterProfiles, table)
+
+		// Only blocking errors fail the job; warnings never do.
+		errs = append(errs, verdict.blockingErrors(report.FeatureGate)...)
+		featureGateHTMLData = append(featureGateHTMLData, buildHTMLFeatureGate(report, verdict, table))
+	}
+
+	if err := writeArtifacts(o.OutputDir, md.ExactBytes(), featureGateHTMLData); err != nil {
+		errs = append(errs, err)
+	}
+
+	return errors.Join(errs...)
+}
+
+// diffRecentlyEnabledFeatureGates compares the current and previous FeatureGate
+// manifests and returns, for each feature gate that went from disabled to
+// enabled in the Default feature set, the set of cluster profiles where the
+// change happened.
+func diffRecentlyEnabledFeatureGates(
+	allCurrentClusterProfiles sets.String,
+	currentByClusterProfileByFeatureSetTestAnalyzer map[string]map[string]*featureGateInfo,
+	previousByClusterProfileByFeatureSetTestAnalyzer map[string]map[string]*featureGateInfo,
+) map[string]sets.Set[string] {
+	recentlyEnabledFeatureGatesToClusterProfiles := map[string]sets.Set[string]{}
+
 	for _, clusterProfile := range allCurrentClusterProfiles.List() {
 		// we only need to check test coverage for current cluster profiles
 		currentByFeatureSet := currentByClusterProfileByFeatureSetTestAnalyzer[clusterProfile]
@@ -165,101 +206,351 @@ func (o *FeatureGateTestAnalyzerOptions) Run(ctx context.Context) error {
 		}
 	}
 
-	if len(recentlyEnabledFeatureGatesToClusterProfiles) == 0 {
-		md.Textf("No new Default FeatureGates found.\n")
-		fmt.Fprintf(o.Out, "No new Default FeatureGates found.\n")
-	}
-
-	release, err := getRelease()
-	if err != nil {
-		return fmt.Errorf("couldn't determine release version: %w", err)
-	}
-
-	featureGateHTMLData := []utils.HTMLFeatureGate{}
-	recentlyEnabledFeatureGates := sets.KeySet(recentlyEnabledFeatureGatesToClusterProfiles)
-	for _, enabledFeatureGate := range sets.List(recentlyEnabledFeatureGates) {
-		clusterProfiles := recentlyEnabledFeatureGatesToClusterProfiles[enabledFeatureGate]
-		md.Title(1, enabledFeatureGate)
-
-		testingResults, err := listTestResultFor(enabledFeatureGate, clusterProfiles)
-		if err != nil {
-			return err
-		}
-
-		writeTestingMarkDown(testingResults, md)
-
-		validationResults := checkIfTestingIsSufficient(enabledFeatureGate, testingResults)
-
-		// Separate warnings from blocking errors
-		blockingErrors := []error{}
-		warnings := []error{}
-		for _, vr := range validationResults {
-			if vr.IsWarning {
-				warnings = append(warnings, vr.Error)
-			} else {
-				blockingErrors = append(blockingErrors, vr.Error)
-			}
-		}
-
-		if len(validationResults) == 0 {
-			md.Textf("Sufficient CI testing for %q.\n", enabledFeatureGate)
-			fmt.Fprintf(o.Out, "Sufficient CI testing for %q.\n", enabledFeatureGate)
-		} else {
-			if len(blockingErrors) > 0 {
-				md.Textf("INSUFFICIENT CI testing for %q.\n", enabledFeatureGate)
-				fmt.Fprintf(o.Out, "INSUFFICIENT CI testing for %q.\n", enabledFeatureGate)
-			} else {
-				md.Textf("CI testing issues found for %q (non-blocking warnings).\n", enabledFeatureGate)
-				fmt.Fprintf(o.Out, "CI testing issues found for %q (non-blocking warnings).\n", enabledFeatureGate)
-			}
-
-			md.Textf("* At least five tests are expected for a feature\n")
-			md.Textf("* Tests must be be run on every TechPreview platform (ask for an exception if your feature doesn't support a variant)")
-			md.Textf("* All tests must run at least 14 times on every platform")
-			md.Textf("* All tests must pass at least 95%% of the time")
-			md.Textf("* JobTier must be one of: standard, informing, blocking, candidate (candidate is allowed but produces a warning as it is not covered by Component Readiness)\n")
-			md.Text("")
-
-			if len(warnings) > 0 {
-				md.Textf("**Non-blocking warnings (optional variants):**\n")
-				for _, warn := range warnings {
-					md.Textf("  - %s\n", warn.Error())
-				}
-				md.Text("")
-			}
-
-			if len(blockingErrors) > 0 {
-				md.Textf("**Blocking errors:**\n")
-				for _, err := range blockingErrors {
-					md.Textf("  - %s\n", err.Error())
-				}
-				md.Text("")
-			}
-			md.Text("")
-		}
-
-		// Only add blocking errors to the error list (warnings don't fail the job)
-		errs = append(errs, blockingErrors...)
-		featureGateHTMLData = append(featureGateHTMLData, buildHTMLFeatureGateData(enabledFeatureGate, testingResults, blockingErrors, release))
-
-	}
-
-	summaryMarkdown := md.ExactBytes()
-	if len(o.OutputDir) > 0 {
-		filename := filepath.Join(o.OutputDir, "feature-promotion-summary.md")
-		if err := os.WriteFile(filename, summaryMarkdown, 0o644); err != nil {
-			errs = append(errs, err)
-		}
-
-		htmlFilename := filepath.Join(o.OutputDir, "feature-promotion-summary.html")
-		if err := writeHTMLFromTemplate(htmlFilename, featureGateHTMLData); err != nil {
-			errs = append(errs, err)
-		}
-	}
-
-	return errors.Join(errs...)
+	return recentlyEnabledFeatureGatesToClusterProfiles
 }
 
+// promotionVerdict is the outcome of evaluating a Sippy feature gate report:
+// whether the testing is sufficient, the message to surface, the blocking
+// errors grouped by the variant they belong to, and the non-blocking warnings
+// that do not fail the job.
+type promotionVerdict struct {
+	Sufficient  bool
+	Message     string
+	ErrorGroups []errorGroup
+	Warnings    []string
+}
+
+// blockingErrors renders the verdict's error groups as one error per group,
+// prefixed with the feature gate name, so the job's failure output carries
+// the same per-variant grouping as the reports.
+func (v promotionVerdict) blockingErrors(featureGate string) []error {
+	errs := make([]error, 0, len(v.ErrorGroups))
+	for _, group := range v.ErrorGroups {
+		header := fmt.Sprintf("%s: outstanding gate-wide errors:", featureGate)
+		if group.Variant != "" {
+			header = fmt.Sprintf("%s: outstanding errors on variant %s:", featureGate, group.Variant)
+		}
+		lines := make([]string, 0, len(group.Errors))
+		for _, groupError := range group.Errors {
+			lines = append(lines, fmt.Sprintf("  - %s", groupError))
+		}
+		errs = append(errs, fmt.Errorf("%s\n%s", header, strings.Join(lines, "\n")))
+	}
+	return errs
+}
+
+// errorGroup collects the blocking errors that must be resolved for one
+// platform variant, or for the feature gate as a whole when Variant is empty.
+type errorGroup struct {
+	Variant string // slash-separated display name; empty means gate-wide errors
+	Errors  []string
+}
+
+// header returns the display label for the group.
+func (g errorGroup) header() string {
+	if g.Variant == "" {
+		return "gate-wide"
+	}
+	return g.Variant
+}
+
+// groupPromotionErrors partitions the promotion's aggregated blocking errors
+// into per-variant groups. Attribution uses the per-variant error lists Sippy
+// returns alongside the aggregated list: each aggregated error is placed in
+// the group of the variant that reports it, and errors no variant reports
+// (for example, regressions in jobs owned by the feature gate) are collected
+// in a trailing gate-wide group. Variants without attributed errors produce
+// no group. The aggregated list remains the authoritative blocking set.
+func groupPromotionErrors(promotion *sippy.FeatureGatePromotion) []errorGroup {
+	if len(promotion.Errors) == 0 {
+		return nil
+	}
+
+	variantResults := sortedVariantResults(promotion)
+	names := make([]string, len(variantResults))
+	reported := make(map[string][]string, len(variantResults))
+	for i, variant := range variantResults {
+		names[i] = variantDisplayName(variant.column)
+		reported[names[i]] = variant.result.Errors
+	}
+
+	attributed := make(map[string][]string, len(variantResults))
+	var gateWide []string
+	for _, promotionError := range promotion.Errors {
+		placed := false
+		for _, name := range names {
+			if slices.Contains(reported[name], promotionError) {
+				attributed[name] = append(attributed[name], promotionError)
+				placed = true
+				break
+			}
+		}
+		if !placed {
+			gateWide = append(gateWide, promotionError)
+		}
+	}
+
+	var groups []errorGroup
+	for _, name := range names {
+		if len(attributed[name]) > 0 {
+			groups = append(groups, errorGroup{Variant: name, Errors: attributed[name]})
+		}
+	}
+	if len(gateWide) > 0 {
+		groups = append(groups, errorGroup{Errors: gateWide})
+	}
+	return groups
+}
+
+// classifyPromotion turns Sippy's promotion analysis into a verdict. The
+// policy is deliberately thin: Sippy owns the analysis, so we trust its
+// sufficiency flag, group its errors by the variant they belong to, and
+// surface its warnings verbatim.
+func classifyPromotion(report *sippy.FeatureGateReport) promotionVerdict {
+	featureGate := report.FeatureGate
+
+	if report.Promotion == nil {
+		return promotionVerdict{
+			Sufficient: false,
+			Message:    fmt.Sprintf("INSUFFICIENT CI testing for %q.", featureGate),
+			ErrorGroups: []errorGroup{
+				{Errors: []string{fmt.Sprintf("sippy returned no promotion analysis for release %q", report.Release)}},
+			},
+		}
+	}
+
+	promotion := report.Promotion
+
+	if promotion.Sufficient {
+		if len(promotion.Warnings) == 0 {
+			return promotionVerdict{
+				Sufficient: true,
+				Message:    fmt.Sprintf("Sufficient CI testing for %q.", featureGate),
+			}
+		}
+		return promotionVerdict{
+			Sufficient: true,
+			Message:    fmt.Sprintf("CI testing issues found for %q (non-blocking warnings).", featureGate),
+			Warnings:   promotion.Warnings,
+		}
+	}
+
+	errorGroups := groupPromotionErrors(promotion)
+	if len(errorGroups) == 0 {
+		// Defensive: Sippy marked the promotion insufficient without detailing
+		// why. Fail with a generic message rather than silently passing.
+		errorGroups = append(errorGroups, errorGroup{
+			Errors: []string{"promotion analysis marked insufficient with no error details"},
+		})
+	}
+
+	return promotionVerdict{
+		Sufficient:  false,
+		Message:     fmt.Sprintf("INSUFFICIENT CI testing for %q.", featureGate),
+		ErrorGroups: errorGroups,
+		Warnings:    promotion.Warnings,
+	}
+}
+
+// writePromotionMarkdown renders a feature gate's promotion verdict and
+// snapshot table to the summary markdown and prints the verdict message to out.
+func writePromotionMarkdown(md *utils.Markdown, out io.Writer, report *sippy.FeatureGateReport, verdict promotionVerdict, clusterProfiles sets.Set[string], table promotionTable) {
+	md.Title(1, report.FeatureGate)
+
+	if len(clusterProfiles) > 0 {
+		md.Textf("Promoted to Default in: %s\n", strings.Join(sets.List(clusterProfiles), ", "))
+	}
+
+	fmt.Fprintf(out, "%s\n", verdict.Message)
+	md.Textf("%s\n", verdict.Message)
+
+	if len(report.Links.UIDetail) > 0 {
+		md.Textf("Sippy promotion analysis: %s\n", report.Links.UIDetail)
+	}
+
+	if len(verdict.Warnings) > 0 {
+		md.Textf("**Non-blocking warnings:**\n")
+		for _, warning := range verdict.Warnings {
+			md.Textf("  - %s\n", warning)
+		}
+	}
+
+	if len(verdict.ErrorGroups) > 0 {
+		md.Textf("**Blocking errors:**\n")
+		for _, group := range verdict.ErrorGroups {
+			md.Textf("  %s:\n", group.header())
+			for _, groupError := range group.Errors {
+				md.Textf("    - %s\n", groupError)
+			}
+		}
+	}
+
+	writePromotionTableMarkdown(md, table)
+}
+
+// promotionTable is the snapshot matrix for one feature gate, shared by the
+// markdown and HTML writers.
+type promotionTable struct {
+	Columns []variantColumn
+	Rows    []promotionTableRow
+}
+
+// variantColumn is the display-oriented view of one results_by_variant entry.
+// Topology keeps the raw Sippy value (e.g. "external"); apply
+// topologyDisplayName only when rendering headers.
+type variantColumn struct {
+	Cloud        string
+	Architecture string
+	Topology     string
+	NetworkStack string
+	OS           string
+	Optional     bool
+}
+
+type promotionTableRow struct {
+	TestName string
+	Cells    []tableCell // aligned with Columns by index
+}
+
+type tableCell struct {
+	PassPercent    int // int(pass_percent * 100), straight from the API
+	SuccessfulRuns int
+	TotalRuns      int
+	FailedRuns     int
+	Failed         bool // !test_results[].sufficient; a test absent from a variant fails with zero runs
+	SippyURL       string
+}
+
+// variantResult pairs a display column with the variant analysis it was built
+// from, so cells can be filled while iterating columns in sorted order.
+type variantResult struct {
+	column variantColumn
+	result *sippy.VariantPromotionResult
+}
+
+type orderedVariantResults []variantResult
+
+func (a orderedVariantResults) Len() int      { return len(a) }
+func (a orderedVariantResults) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+
+func (a orderedVariantResults) Less(i, j int) bool {
+	left, right := a[i].column, a[j].column
+
+	if c := strings.Compare(left.Topology, right.Topology); c != 0 {
+		return c < 0
+	}
+	if c := strings.Compare(left.Cloud, right.Cloud); c != 0 {
+		return c < 0
+	}
+	if c := strings.Compare(left.Architecture, right.Architecture); c != 0 {
+		return c < 0
+	}
+
+	// Map network stacks to an ordered list of strings so that we can define
+	// the order rather than them being alphabetical.
+	networkStackOrder := map[string]string{
+		"":     "0",
+		"ipv4": "1",
+		"ipv6": "2",
+		"dual": "3",
+	}
+	if c := strings.Compare(networkStackOrder[left.NetworkStack], networkStackOrder[right.NetworkStack]); c != 0 {
+		return c < 0
+	}
+
+	return strings.Compare(left.OS, right.OS) < 0
+}
+
+// sortedVariantResults pairs each results_by_variant entry with its display
+// column, ordered the same way as the report table columns.
+func sortedVariantResults(promotion *sippy.FeatureGatePromotion) []variantResult {
+	variantResults := make([]variantResult, 0, len(promotion.ResultsByVariant))
+	for i := range promotion.ResultsByVariant {
+		variant := &promotion.ResultsByVariant[i]
+		variantResults = append(variantResults, variantResult{
+			column: variantColumn{
+				Cloud:        variant.Variants["Platform"],
+				Architecture: variant.Variants["Architecture"],
+				Topology:     variant.Variants["Topology"],
+				NetworkStack: variant.Variants["NetworkStack"],
+				OS:           variant.Variants["OS"],
+				Optional:     variant.Optional,
+			},
+			result: variant,
+		})
+	}
+	sort.Sort(orderedVariantResults(variantResults))
+	return variantResults
+}
+
+// variantDisplayName returns the slash-separated display name of a variant
+// column, e.g. "hypershift/aws/amd64" or "ha/metal/amd64/ipv6", matching the
+// variant descriptions Sippy embeds in its error messages.
+func variantDisplayName(column variantColumn) string {
+	parts := []string{topologyDisplayName(column.Topology), column.Cloud, column.Architecture}
+	if column.NetworkStack != "" {
+		parts = append(parts, column.NetworkStack)
+	}
+	if column.OS != "" {
+		parts = append(parts, column.OS)
+	}
+	return strings.Join(parts, "/")
+}
+
+// buildPromotionTable converts the API's results_by_variant into the ordered
+// snapshot matrix. It returns the zero value when there is no promotion
+// analysis, in which case both writers skip the table section.
+func buildPromotionTable(report *sippy.FeatureGateReport, release string) promotionTable {
+	if report.Promotion == nil {
+		return promotionTable{}
+	}
+
+	variantResults := sortedVariantResults(report.Promotion)
+
+	allTests := sets.New[string]()
+	for _, variant := range variantResults {
+		for _, test := range variant.result.TestResults {
+			allTests.Insert(test.TestName)
+		}
+	}
+
+	table := promotionTable{
+		Columns: make([]variantColumn, 0, len(variantResults)),
+		Rows:    make([]promotionTableRow, 0, allTests.Len()),
+	}
+	for _, variant := range variantResults {
+		table.Columns = append(table.Columns, variant.column)
+	}
+
+	for _, testName := range sets.List(allTests) {
+		row := promotionTableRow{
+			TestName: testName,
+			Cells:    make([]tableCell, len(variantResults)),
+		}
+		for i, variant := range variantResults {
+			cell := tableCell{
+				Failed: true, // absent from this variant
+				SippyURL: sippy.BuildSippyTestAnalysisURL(
+					sippy.DefaultBaseURL, release, testName,
+					variant.column.Topology, variant.column.Cloud, variant.column.Architecture,
+					variant.column.NetworkStack, variant.column.OS),
+			}
+			if test := testResultByName(variant.result.TestResults, testName); test != nil {
+				cell.PassPercent = int(test.PassPercent * 100)
+				cell.SuccessfulRuns = test.SuccessfulRuns
+				cell.TotalRuns = test.TotalRuns
+				cell.FailedRuns = test.FailedRuns
+				cell.Failed = !test.Sufficient
+			}
+			row.Cells[i] = cell
+		}
+		table.Rows = append(table.Rows, row)
+	}
+
+	return table
+}
+
+// topologyDisplayName maps Sippy topology names to their report display names.
 func topologyDisplayName(topology string) string {
 	if topology == "external" {
 		return "hypershift"
@@ -267,79 +558,146 @@ func topologyDisplayName(topology string) string {
 	return topology
 }
 
-func buildHTMLFeatureGateData(name string, testingResults map[JobVariant]*TestingResults, blockingErrors []error, release string) utils.HTMLFeatureGate {
-	jobVariantsSet := sets.KeySet(testingResults)
-	jobVariants := OrderedJobVariants(jobVariantsSet.UnsortedList())
+func testResultByName(results []sippy.PromotionTestResult, testName string) *sippy.PromotionTestResult {
+	for i := range results {
+		if results[i].TestName == testName {
+			return &results[i]
+		}
+	}
+	return nil
+}
 
-	sort.Sort(jobVariants)
+// writePromotionTableMarkdown renders the snapshot matrix as a markdown table.
+func writePromotionTableMarkdown(md *utils.Markdown, table promotionTable) {
+	if len(table.Columns) == 0 {
+		return
+	}
 
-	variants := make([]utils.HTMLVariantColumn, 0, len(jobVariants))
-	for i, jv := range jobVariants {
+	md.NextTableColumn()
+	md.Exact("Test ")
+	for _, column := range table.Columns {
+		md.NextTableColumn()
+		columnHeader := fmt.Sprintf("%v <br/> %v <br/> %v ", topologyDisplayName(column.Topology), column.Cloud, column.Architecture)
+		if column.NetworkStack != "" {
+			columnHeader = columnHeader + fmt.Sprintf("<br/> %v ", column.NetworkStack)
+		}
+		if column.OS != "" {
+			columnHeader = columnHeader + fmt.Sprintf("<br/> OS:%v ", column.OS)
+		}
+		md.Exact(columnHeader)
+	}
+	md.EndTableRow()
+
+	md.NextTableColumn()
+	md.Exact(":------ ")
+	for range table.Columns {
+		md.NextTableColumn()
+		md.Exact(":---: ")
+	}
+	md.EndTableRow()
+
+	for _, row := range table.Rows {
+		md.NextTableColumn()
+		md.Exact(fmt.Sprintf("%s ", row.TestName))
+
+		for _, cell := range row.Cells {
+			md.NextTableColumn()
+			failString := ""
+			if cell.Failed {
+				failString = "FAIL <br/> "
+			}
+			md.Exact(fmt.Sprintf("%s%d%% ( %d / %d ) ", failString, cell.PassPercent, cell.SuccessfulRuns, cell.TotalRuns))
+		}
+		md.EndTableRow()
+	}
+	md.Text("")
+}
+
+// buildHTMLFeatureGate converts a promotion verdict and snapshot table into
+// the data for the HTML summary report. The verdict message is rendered
+// verbatim; the alert style reflects the outcome: danger when insufficient,
+// warning when the only issues are non-blocking warnings, success otherwise.
+func buildHTMLFeatureGate(report *sippy.FeatureGateReport, verdict promotionVerdict, table promotionTable) utils.HTMLFeatureGate {
+	alertClass := "alert-success"
+	switch {
+	case !verdict.Sufficient:
+		alertClass = "alert-danger"
+	case len(verdict.Warnings) > 0:
+		alertClass = "alert-warning"
+	}
+
+	errorGroups := make([]utils.HTMLErrorGroup, 0, len(verdict.ErrorGroups))
+	for _, group := range verdict.ErrorGroups {
+		errorGroups = append(errorGroups, utils.HTMLErrorGroup{
+			Label:  group.header(),
+			Errors: group.Errors,
+		})
+	}
+
+	variants := make([]utils.HTMLVariantColumn, 0, len(table.Columns))
+	for i, column := range table.Columns {
 		variants = append(variants, utils.HTMLVariantColumn{
-			Topology:     topologyDisplayName(jv.Topology),
-			Cloud:        jv.Cloud,
-			Architecture: jv.Architecture,
-			NetworkStack: jv.NetworkStack,
-			OS:           jv.OS,
-			JobTiers:     jv.JobTiers,
-			Optional:     jv.Optional,
+			Topology:     topologyDisplayName(column.Topology),
+			Cloud:        column.Cloud,
+			Architecture: column.Architecture,
+			NetworkStack: column.NetworkStack,
+			OS:           column.OS,
+			Optional:     column.Optional,
 			ColIndex:     i + 1,
 		})
 	}
 
-	allTests := sets.Set[string]{}
-	for _, variantTestingResults := range testingResults {
-		for _, currTestingResult := range variantTestingResults.TestResults {
-			allTests.Insert(currTestingResult.TestName)
-		}
-	}
-
-	tests := make([]utils.HTMLTestRow, 0, len(allTests))
-	for _, testName := range sets.List(allTests) {
-		row := utils.HTMLTestRow{
-			TestName: testName,
-			Cells:    make([]utils.HTMLTestCell, len(jobVariants)),
-		}
-		for i, jobVariant := range jobVariants {
-			allTesting := testingResults[jobVariant]
-			testResults := testResultByName(allTesting.TestResults, testName)
-			cell := utils.HTMLTestCell{
-				SippyURL: sippy.BuildSippyTestAnalysisURL(
-					release,
-					testName,
-					jobVariant.Topology,
-					jobVariant.Cloud,
-					jobVariant.Architecture,
-					jobVariant.NetworkStack,
-					jobVariant.OS,
-				),
+	tests := make([]utils.HTMLTestRow, 0, len(table.Rows))
+	for _, row := range table.Rows {
+		cells := make([]utils.HTMLTestCell, len(row.Cells))
+		for i, cell := range row.Cells {
+			cells[i] = utils.HTMLTestCell{
+				PassPercent:    cell.PassPercent,
+				SuccessfulRuns: cell.SuccessfulRuns,
+				TotalRuns:      cell.TotalRuns,
+				FailedRuns:     cell.FailedRuns,
+				Failed:         cell.Failed,
+				SippyURL:       cell.SippyURL,
 			}
-			if testResults == nil {
-				cell.Failed = true
-			} else {
-				var passPercent float32
-				if testResults.TotalRuns > 0 {
-					passPercent = float32(testResults.SuccessfulRuns) / float32(testResults.TotalRuns)
-				}
-				cell.PassPercent = int(passPercent * 100)
-				cell.SuccessfulRuns = testResults.SuccessfulRuns
-				cell.TotalRuns = testResults.TotalRuns
-				cell.FailedRuns = testResults.FailedRuns
-				if testResults.TotalRuns < requiredNumberOfTestRunsPerVariant || passPercent < requiredPassRateOfTestsPerVariant {
-					cell.Failed = true
-				}
-			}
-			row.Cells[i] = cell
 		}
-		tests = append(tests, row)
+		tests = append(tests, utils.HTMLTestRow{
+			TestName: row.TestName,
+			Cells:    cells,
+		})
 	}
 
 	return utils.HTMLFeatureGate{
-		Name:       name,
-		Sufficient: len(blockingErrors) == 0,
-		Variants:   variants,
-		Tests:      tests,
+		Name:        report.FeatureGate,
+		Message:     verdict.Message,
+		AlertClass:  alertClass,
+		ErrorGroups: errorGroups,
+		Warnings:    verdict.Warnings,
+		Variants:    variants,
+		Tests:       tests,
+		UIDetailURL: report.Links.UIDetail,
 	}
+}
+
+// writeArtifacts writes the markdown and HTML promotion summaries to
+// outputDir. It is a no-op when outputDir is empty.
+func writeArtifacts(outputDir string, markdownBytes []byte, featureGateHTMLData []utils.HTMLFeatureGate) error {
+	if len(outputDir) == 0 {
+		return nil
+	}
+
+	errs := []error{}
+
+	filename := filepath.Join(outputDir, "feature-promotion-summary.md")
+	if err := os.WriteFile(filename, markdownBytes, 0o644); err != nil {
+		errs = append(errs, err)
+	}
+
+	htmlFilename := filepath.Join(outputDir, "feature-promotion-summary.html")
+	if err := writeHTMLFromTemplate(htmlFilename, featureGateHTMLData); err != nil {
+		errs = append(errs, err)
+	}
+
+	return errors.Join(errs...)
 }
 
 func writeHTMLFromTemplate(filename string, featureGateHTMLData []utils.HTMLFeatureGate) error {
@@ -363,442 +721,6 @@ func writeHTMLFromTemplate(filename string, featureGateHTMLData []utils.HTMLFeat
 	}
 
 	return nil
-}
-
-func checkIfTestingIsSufficient(featureGate string, testingResults map[JobVariant]*TestingResults) []ValidationResult {
-	results := []ValidationResult{}
-
-	for jobVariant, testedVariant := range testingResults {
-		// Use the Optional field to determine if validation failures are warnings or errors
-		// Optional variants (like RHEL 10 in 4.22) have non-blocking warnings
-		isOptional := jobVariant.Optional
-
-		// If candidate-tier queries returned results for this variant, emit a warning.
-		// Candidate tier jobs are not covered by the Component Readiness main view and
-		// do not have our standard regression protection mechanisms. The results are still
-		// included in the pass/fail calculation alongside other tiers.
-		if testedVariant.HasCandidateTierResults {
-			results = append(results, ValidationResult{
-				Error: fmt.Errorf("warning: variant %v includes test data from candidate-tier jobs which are not covered by Component Readiness and lack standard regression protection",
-					jobVariant),
-				IsWarning: true,
-			})
-		}
-
-		if len(testedVariant.TestResults) < requiredNumberOfTests {
-			results = append(results, ValidationResult{
-				Error: fmt.Errorf("error: only %d tests found, need at least %d for %q on %v",
-					len(testedVariant.TestResults), requiredNumberOfTests, featureGate, jobVariant),
-				IsWarning: isOptional,
-			})
-		}
-
-		for _, testResults := range testedVariant.TestResults {
-			if testResults.TotalRuns < requiredNumberOfTestRunsPerVariant {
-				results = append(results, ValidationResult{
-					Error: fmt.Errorf("error: %q only has %d runs, need at least %d runs for %q on %v",
-						testResults.TestName, testResults.TotalRuns, requiredNumberOfTestRunsPerVariant, featureGate, jobVariant),
-					IsWarning: isOptional,
-				})
-			}
-			if testResults.TotalRuns == 0 {
-				continue
-			}
-			passPercent := float32(testResults.SuccessfulRuns) / float32(testResults.TotalRuns)
-			if passPercent < requiredPassRateOfTestsPerVariant {
-				displayExpected := int(requiredPassRateOfTestsPerVariant * 100)
-				displayActual := int(passPercent * 100)
-				results = append(results, ValidationResult{
-					Error: fmt.Errorf("error: %q only passed %d%%, need at least %d%% for %q on %v",
-						testResults.TestName, displayActual, displayExpected, featureGate, jobVariant),
-					IsWarning: isOptional,
-				})
-			}
-		}
-	}
-
-	return results
-}
-
-func writeTestingMarkDown(testingResults map[JobVariant]*TestingResults, md *utils.Markdown) {
-	jobVariantsSet := sets.KeySet(testingResults)
-	jobVariants := jobVariantsSet.UnsortedList()
-	sort.Sort(OrderedJobVariants(jobVariants))
-
-	md.NextTableColumn()
-	md.Exact("Test ")
-	for _, jobVariant := range jobVariants {
-		md.NextTableColumn()
-		columnHeader := fmt.Sprintf("%v <br/> %v <br/> %v ", topologyDisplayName(jobVariant.Topology), jobVariant.Cloud, jobVariant.Architecture)
-		if jobVariant.NetworkStack != "" {
-			columnHeader = columnHeader + fmt.Sprintf("<br/> %v ", jobVariant.NetworkStack)
-		}
-		if jobVariant.OS != "" {
-			columnHeader = columnHeader + fmt.Sprintf("<br/> OS:%v ", jobVariant.OS)
-		}
-		if jobVariant.JobTiers != "" {
-			columnHeader = columnHeader + fmt.Sprintf("<br/> Tiers:%v ", jobVariant.JobTiers)
-		}
-		md.Exact(columnHeader)
-	}
-	md.EndTableRow()
-	md.NextTableColumn()
-	md.Exact(":------ ")
-	for i := 0; i < len(jobVariants); i++ {
-		md.NextTableColumn()
-		md.Exact(":---: ")
-	}
-	md.EndTableRow()
-
-	allTests := sets.Set[string]{}
-	for _, variantTestingResults := range testingResults {
-		for _, currTestingResult := range variantTestingResults.TestResults {
-			allTests.Insert(currTestingResult.TestName)
-		}
-	}
-
-	for _, testName := range sets.List(allTests) {
-		md.NextTableColumn()
-		md.Exact(fmt.Sprintf("%s ", testName))
-
-		for _, jobVariant := range jobVariants {
-			md.NextTableColumn()
-			allTesting := testingResults[jobVariant]
-			testResults := testResultByName(allTesting.TestResults, testName)
-			if testResults == nil {
-				md.Exact(fmt.Sprintf("FAIL <br/> %d%% ( %d / %d ) ", 0, 0, 0))
-				continue
-			}
-			failString := ""
-			passPercent := float32(testResults.SuccessfulRuns) / float32(testResults.TotalRuns)
-			switch {
-			case testResults.TotalRuns < requiredNumberOfTestRunsPerVariant:
-				failString = "FAIL <br/> "
-			case passPercent < requiredPassRateOfTestsPerVariant:
-				failString = "FAIL <br/> "
-			}
-			cellString := fmt.Sprintf("%s%d%% ( %d / %d ) ", failString, int(passPercent*100), testResults.SuccessfulRuns, testResults.TotalRuns)
-			md.Exact(cellString)
-		}
-
-		md.EndTableRow()
-	}
-	md.Text("")
-	md.Text("")
-}
-
-var (
-	requiredSelfManagedJobVariants = []JobVariant{
-		{
-			Cloud:        "aws",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "azure",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "gcp",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "vsphere",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "ha",
-			NetworkStack: "ipv4",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "ha",
-			NetworkStack: "ipv6",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "ha",
-			NetworkStack: "dual",
-		},
-		{
-			Cloud:        "aws",
-			Architecture: "amd64",
-			Topology:     "single",
-		},
-		{
-			Cloud:        "aws",
-			Architecture: "amd64",
-			Topology:     "ha",
-			OS:           "rhel10",
-			Optional:     true, // RHEL 10 is optional in 4.22, will be required in OCP 5
-		},
-
-		// TODO restore these once we run TechPreview jobs that contain them
-		//{
-		//	Cloud:        "metal-ipi",
-		//	Architecture: "amd64",
-		//	Topology:     "single",
-		//},
-	}
-
-	// These are only checked if the feature gate is platform specific
-	optionalSelfManagedPlatformVariants = []JobVariant{
-		{
-			Cloud:        "nutanix",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "openstack",
-			Architecture: "amd64",
-			Topology:     "ha",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-arbiter",
-			NetworkStack: "ipv4",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-arbiter",
-			NetworkStack: "ipv6",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-arbiter",
-			NetworkStack: "dual",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-fencing",
-			NetworkStack: "ipv4",
-			JobTiers:     "candidate,standard,informing,blocking",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-fencing",
-			NetworkStack: "ipv6",
-			JobTiers:     "candidate,standard,informing,blocking",
-		},
-		{
-			Cloud:        "metal",
-			Architecture: "amd64",
-			Topology:     "two-node-fencing",
-			NetworkStack: "dual",
-			JobTiers:     "candidate,standard,informing,blocking",
-		},
-	}
-
-	nonHypershiftPlatforms        = regexp.MustCompile("(?i)nutanix|metal|vsphere|openstack|azure|gcp")
-	requiredHypershiftJobVariants = []JobVariant{
-		{
-			Cloud:        "aws",
-			Architecture: "amd64",
-			Topology:     "external",
-		},
-		// ibm and powervs?
-	}
-)
-
-type JobVariant struct {
-	Cloud        string
-	Architecture string
-	Topology     string
-	NetworkStack string
-	OS           string
-	JobTiers     string // Comma-separated tiers (e.g., "standard,informing,blocking"). If empty, defaults to "standard,informing,blocking,candidate"
-	Optional     bool   // If true, validation failures for this variant are non-blocking warnings
-}
-
-type OrderedJobVariants []JobVariant
-
-func (a OrderedJobVariants) Len() int      { return len(a) }
-func (a OrderedJobVariants) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
-func (a OrderedJobVariants) Less(i, j int) bool {
-	if strings.Compare(a[i].Topology, a[j].Topology) < 0 {
-		return true
-	} else if strings.Compare(a[i].Topology, a[j].Topology) > 0 {
-		return false
-	}
-
-	if strings.Compare(a[i].Cloud, a[j].Cloud) < 0 {
-		return true
-	} else if strings.Compare(a[i].Cloud, a[j].Cloud) > 0 {
-		return false
-	}
-
-	if strings.Compare(a[i].Architecture, a[j].Architecture) < 0 {
-		return true
-	} else if strings.Compare(a[i].Architecture, a[j].Architecture) > 0 {
-		return false
-	}
-
-	// Map these to an ordered list of strings so that we can define the order
-	// rather than them being alphabetical.
-	networkStackOrder := map[string]string{
-		"":     "0",
-		"ipv4": "1",
-		"ipv6": "2",
-		"dual": "3",
-	}
-
-	if strings.Compare(networkStackOrder[a[i].NetworkStack], networkStackOrder[a[j].NetworkStack]) < 0 {
-		return true
-	} else if strings.Compare(networkStackOrder[a[i].NetworkStack], networkStackOrder[a[j].NetworkStack]) > 0 {
-		return false
-	}
-
-	if strings.Compare(a[i].OS, a[j].OS) < 0 {
-		return true
-	} else if strings.Compare(a[i].OS, a[j].OS) > 0 {
-		return false
-	}
-
-	if strings.Compare(a[i].JobTiers, a[j].JobTiers) < 0 {
-		return true
-	} else if strings.Compare(a[i].JobTiers, a[j].JobTiers) > 0 {
-		return false
-	}
-
-	return false
-}
-
-type TestingResults struct {
-	JobVariant JobVariant
-
-	TestResults             []TestResults
-	HasCandidateTierResults bool // true if candidate-tier queries returned any test data
-}
-
-type TestResults struct {
-	TestName       string
-	TotalRuns      int
-	SuccessfulRuns int
-	FailedRuns     int
-	FlakedRuns     int
-}
-
-// ValidationResult represents a validation error or warning
-type ValidationResult struct {
-	Error     error
-	IsWarning bool // if true, this is a non-blocking warning (for optional variants)
-}
-
-func testResultByName(results []TestResults, testName string) *TestResults {
-	for _, curr := range results {
-		if curr.TestName == testName {
-			return &curr
-		}
-	}
-	return nil
-}
-
-func validateJobTiers(jobVariant JobVariant) error {
-	if jobVariant.JobTiers == "" {
-		return nil // Empty is valid - will default to standard,informing,blocking,candidate
-	}
-
-	validTiers := map[string]bool{
-		"standard":  true,
-		"informing": true,
-		"blocking":  true,
-		"candidate": true,
-	}
-
-	hasValidTier := false
-	for _, tier := range strings.Split(jobVariant.JobTiers, ",") {
-		tier = strings.TrimSpace(tier)
-		if tier != "" {
-			hasValidTier = true
-			if !validTiers[tier] {
-				return fmt.Errorf("invalid JobTier %q in variant %+v - must be one of: standard, informing, blocking, candidate", tier, jobVariant)
-			}
-		}
-	}
-
-	// Reject malformed strings like "," or " , " that contain no valid tiers
-	if !hasValidTier {
-		return fmt.Errorf("JobTiers string %q contains no valid tier names in variant %+v", jobVariant.JobTiers, jobVariant)
-	}
-
-	return nil
-}
-
-func listTestResultFor(featureGate string, clusterProfiles sets.Set[string]) (map[JobVariant]*TestingResults, error) {
-	fmt.Printf("Query sippy for all test run results for feature gate %q on clusterProfile %q\n", featureGate, sets.List(clusterProfiles))
-
-	results := map[JobVariant]*TestingResults{}
-
-	var jobVariantsToCheck []JobVariant
-	if clusterProfiles.Has("Hypershift") && !nonHypershiftPlatforms.MatchString(featureGate) {
-		// See if the feature gate is specific to any platform
-		hypershiftPlatformVariants := filterVariants(featureGate, requiredHypershiftJobVariants)
-
-		if len(hypershiftPlatformVariants) == 0 {
-			hypershiftPlatformVariants = requiredHypershiftJobVariants
-		}
-
-		jobVariantsToCheck = append(jobVariantsToCheck, hypershiftPlatformVariants...)
-	}
-	if clusterProfiles.Has("SelfManagedHA") {
-		// See if the feature gate is specific to any platform
-		selfManagedPlatformVariants := filterVariants(featureGate, optionalSelfManagedPlatformVariants, requiredSelfManagedJobVariants)
-
-		// If this isn't a platform specific variant, then check all required ones
-		if len(selfManagedPlatformVariants) == 0 {
-			selfManagedPlatformVariants = requiredSelfManagedJobVariants
-		}
-
-		jobVariantsToCheck = append(jobVariantsToCheck, selfManagedPlatformVariants...)
-	}
-
-	// Validate all variants before making expensive API calls
-	for _, jobVariant := range jobVariantsToCheck {
-		if err := validateJobTiers(jobVariant); err != nil {
-			return nil, err
-		}
-	}
-
-	for _, jobVariant := range jobVariantsToCheck {
-		jobVariantResults, err := listTestResultForVariant(featureGate, jobVariant)
-		if err != nil {
-			return nil, err
-		}
-		results[jobVariant] = jobVariantResults
-	}
-
-	return results, nil
-}
-
-func filterVariants(featureGate string, variantsList ...[]JobVariant) []JobVariant {
-	var filteredVariants []JobVariant
-	normalizedFeatureGate := strings.ToLower(featureGate)
-
-	for _, variants := range variantsList {
-		for _, variant := range variants {
-			normalizedCloud := strings.ReplaceAll(strings.ToLower(variant.Cloud), "-ipi", "") // The feature gate probably won't include the install type, but some cloud variants do
-			normalizedArchitecture := strings.ToLower(variant.Architecture)
-			normalizedTopology := strings.ToLower(variant.Topology)
-
-			if strings.Contains(normalizedFeatureGate, normalizedCloud) || strings.Contains(normalizedFeatureGate, normalizedArchitecture) || matchTwoNodeFeatureGates(normalizedFeatureGate, normalizedTopology) {
-				filteredVariants = append(filteredVariants, variant)
-			}
-		}
-	}
-
-	return filteredVariants
 }
 
 // flexibleDateTime wraps time.Time so that JSON values can be decoded from
@@ -834,9 +756,14 @@ func (f *flexibleDateTime) UnmarshalJSON(data []byte) error {
 }
 
 // getLatestRelease returns the latest release from Sippy.
-func getLatestRelease() (string, error) {
-	releaseAPI := "https://sippy.dptools.openshift.org/api/releases"
-	resp, err := http.Get(releaseAPI)
+func getLatestRelease(ctx context.Context, client *http.Client, baseURL string) (string, error) {
+	releaseAPI := fmt.Sprintf("%s/api/releases", strings.TrimSuffix(baseURL, "/"))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, releaseAPI, nil)
+	if err != nil {
+		return "", fmt.Errorf("error creating request for API: %w", err)
+	}
+
+	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("error fetching data from API: %v", err)
 	}
@@ -890,7 +817,7 @@ func getLatestRelease() (string, error) {
 	return latestRelease, nil
 }
 
-func getRelease() (string, error) {
+func getRelease(ctx context.Context, client *http.Client) (string, error) {
 	// if its not main branch, then use the ENV var to determine the release version
 	currentRelease := os.Getenv("PULL_BASE_REF")
 	if strings.Contains(currentRelease, "release-") {
@@ -898,389 +825,5 @@ func getRelease() (string, error) {
 		return strings.TrimPrefix(currentRelease, "release-"), nil
 	}
 	// means its main branch
-	return getLatestRelease()
-}
-
-func listTestResultForVariant(featureGate string, jobVariant JobVariant) (*TestingResults, error) {
-	// Substring here matches for both [OCPFeatureGate:...] and [FeatureGate:...]
-	testPattern := fmt.Sprintf("FeatureGate:%s]", featureGate)
-
-	// Feature gates used by the installer don't need separate tests, use the overall install tests
-	if strings.Contains(featureGate, "Install") {
-		return verifyJobBasedFeatureGatePromotion(featureGate, jobVariant)
-	}
-
-	fmt.Printf("Query sippy for all test run results for pattern %q on variant %#v\n", testPattern, jobVariant)
-
-	defaultTransport := &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
-		ForceAttemptHTTP2:     true,
-		MaxIdleConns:          100,
-		IdleConnTimeout:       90 * time.Second,
-		TLSHandshakeTimeout:   10 * time.Second,
-		ExpectContinueTimeout: 1 * time.Second,
-		TLSClientConfig: &tls.Config{
-			InsecureSkipVerify: true,
-		},
-	}
-
-	sippyClient := &http.Client{
-		Timeout:   2 * time.Minute,
-		Transport: defaultTransport,
-	}
-
-	testNameToResults := map[string]*TestResults{}
-	hasCandidateTierResults := false
-	queries := sippy.QueriesFor(jobVariant.Cloud, jobVariant.Architecture, jobVariant.Topology, jobVariant.NetworkStack, jobVariant.OS, jobVariant.JobTiers, testPattern)
-	release, err := getRelease()
-	if err != nil {
-		return nil, fmt.Errorf("couldn't fetch latest release version: %w", err)
-	}
-	fmt.Printf("Querying sippy release %s for test run results\n", release)
-
-	for _, currQuery := range queries {
-		currURL := &url.URL{
-			Scheme: "https",
-			Host:   "sippy.dptools.openshift.org",
-			Path:   "api/tests",
-		}
-		queryParams := currURL.Query()
-		queryParams.Add("release", release)
-		queryParams.Add("period", "default")
-		filterJSON, err := json.Marshal(currQuery)
-		if err != nil {
-			return nil, err
-		}
-		queryParams.Add("filter", string(filterJSON))
-		currURL.RawQuery = queryParams.Encode()
-
-		req, err := http.NewRequest(http.MethodGet, currURL.String(), nil)
-		if err != nil {
-			return nil, err
-		}
-
-		response, err := sippyClient.Do(req)
-		if err != nil {
-			return nil, err
-		}
-		if response.StatusCode < 200 || response.StatusCode > 299 {
-			return nil, fmt.Errorf("error getting sippy results (status=%d) for: %v", response.StatusCode, currURL.String())
-		}
-		queryResultBytes, err := io.ReadAll(response.Body)
-		if err != nil {
-			return nil, err
-		}
-		response.Body.Close()
-
-		testInfos := []sippy.SippyTestInfo{}
-		if err := json.Unmarshal(queryResultBytes, &testInfos); err != nil {
-			return nil, err
-		}
-
-		if currQuery.TierName == "candidate" && len(testInfos) > 0 {
-			hasCandidateTierResults = true
-		}
-
-		for _, currTest := range testInfos {
-			testResults, ok := testNameToResults[currTest.Name]
-			if !ok {
-				testResults = &TestResults{
-					TestName: currTest.Name,
-				}
-			}
-
-			// Try to find enough test results in the last week, but if we have to we can extend
-			// the window to two weeks.
-			// NOTE: Use += to accumulate results across multiple JobTier queries
-			if currTest.CurrentRuns >= requiredNumberOfTestRunsPerVariant {
-				testResults.TotalRuns += currTest.CurrentRuns
-				testResults.SuccessfulRuns += currTest.CurrentSuccesses
-				testResults.FailedRuns += currTest.CurrentFailures
-				testResults.FlakedRuns += currTest.CurrentFlakes
-			} else {
-				fmt.Printf("Insufficient results in last 7 days, increasing lookback to 2 weeks...")
-				testResults.TotalRuns += currTest.CurrentRuns + currTest.PreviousRuns
-				testResults.SuccessfulRuns += currTest.CurrentSuccesses + currTest.PreviousSuccesses
-				testResults.FailedRuns += currTest.CurrentFailures + currTest.PreviousFailures
-				testResults.FlakedRuns += currTest.CurrentFlakes + currTest.PreviousFlakes
-			}
-			testNameToResults[currTest.Name] = testResults
-		}
-	}
-
-	jobVariantResults := &TestingResults{
-		JobVariant:              jobVariant,
-		TestResults:             nil,
-		HasCandidateTierResults: hasCandidateTierResults,
-	}
-	testNames := sets.StringKeySet(testNameToResults)
-	for _, testName := range testNames.List() {
-		jobVariantResults.TestResults = append(jobVariantResults.TestResults, *testNameToResults[testName])
-	}
-
-	return jobVariantResults, nil
-}
-
-// Check for Arbiter and DualReplica or Fencing featureGates as these have special topologies
-func matchTwoNodeFeatureGates(featureGate string, topology string) bool {
-	if (strings.Contains(featureGate, "dualreplica") || strings.Contains(featureGate, "fencing")) && strings.Contains(topology, "fencing") {
-		return true
-	}
-	return false
-}
-
-func verifyJobBasedFeatureGatePromotion(featureGate string, jobVariant JobVariant) (*TestingResults, error) {
-	ocpRelease, err := getRelease()
-	if err != nil {
-		return nil, fmt.Errorf("getting release version: %w", err)
-	}
-
-	defaultTransport := &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
-		ForceAttemptHTTP2:     true,
-		MaxIdleConns:          100,
-		IdleConnTimeout:       90 * time.Second,
-		TLSHandshakeTimeout:   10 * time.Second,
-		ExpectContinueTimeout: 1 * time.Second,
-		TLSClientConfig: &tls.Config{
-			InsecureSkipVerify: true,
-		},
-	}
-
-	sippyClient := &http.Client{
-		Timeout:   2 * time.Minute,
-		Transport: defaultTransport,
-	}
-
-	jobs, err := getJobsForFeatureGateFromSippy(sippyClient, ocpRelease, featureGate, jobVariant)
-	if err != nil {
-		return nil, fmt.Errorf("getting jobs for feature-gate %q for variant %v : %w", featureGate, jobVariant, err)
-	}
-
-	testResults := []TestResults{}
-
-	for _, job := range jobs {
-		results, err := verifyJobPassRate(sippyClient, ocpRelease, job, jobVariant)
-		if err != nil {
-			return nil, fmt.Errorf("verifying job pass rate for job %q: %w", job.Name, err)
-		}
-
-		testResults = append(testResults, *results)
-	}
-
-	return &TestingResults{
-		JobVariant:  jobVariant,
-		TestResults: testResults,
-	}, nil
-}
-
-func verifyJobPassRate(client *http.Client, release string, job sippy.SippyJob, variant JobVariant) (*TestResults, error) {
-	// Do an early check for 95% pass rate with at least 14 runs
-	runs := job.CurrentRuns
-	passes := job.CurrentPasses
-
-	if runs < requiredNumberOfTestRunsPerVariant {
-		fmt.Printf("Insufficient results in last 7 days, increasing lookback to 2 weeks...")
-		runs += job.PreviousRuns
-		passes += job.PreviousPasses
-	}
-
-	// If we have less than 14 runs, return the current set of results as-is
-	// because it doesn't meet promotion criteria.
-	//
-	// This saves us from unnecessarily making calls out to Sippy to perform a more nuanced
-	// failures analysis of the job runs to see if failed runs are true failures or known regressions.
-	if runs < requiredNumberOfTestRunsPerVariant {
-		return &TestResults{
-			TestName:       job.Name,
-			TotalRuns:      runs,
-			SuccessfulRuns: passes,
-			FailedRuns:     runs - passes,
-		}, nil
-	}
-
-	// If we have greater than or equal to 14 runs AND they are passing at a rate of at least 95%,
-	// we can return early because this job has passed the promotion requirements.
-	//
-	// This saves us from unnecessarily making calls out to Sippy to perform a more nuanced
-	// failures analysis of the job runs to see if failed runs are true failures or known regressions.
-	if float32(passes)/float32(runs) >= requiredPassRateOfTestsPerVariant {
-		return &TestResults{
-			TestName:       job.Name,
-			TotalRuns:      runs,
-			SuccessfulRuns: passes,
-			FailedRuns:     runs - passes,
-		}, nil
-	}
-
-	// We haven't passed promotion requirements with this job, but jobs might be impacted
-	// by known regressed tests. While important to get fixed, many regressions are either
-	// release blockers or require an exception to not be a release blocker.
-	//
-	// We can be reasonably confident in promoting a feature if the tests that are failing
-	// on failed runs are only ones with known regressions for the platform being tested.
-	//
-	// From here on, we fetch up to the 100 most recent job runs for the job in question from Sippy,
-	// fetch the known regressions for the release + platform variant, and compare failing
-	// job runs failed tests with the known regressions - only counting failures that have
-	// unknown test failures as a true failure.
-
-	jobRuns, err := getJobRunsFromSippy(client, release, job.Name)
-	if err != nil {
-		return nil, fmt.Errorf("getting job %q results from sippy: %w", job.Name, err)
-	}
-
-	testResults := &TestResults{
-		TestName:  job.Name,
-		TotalRuns: len(jobRuns),
-	}
-
-	triagedTestFailures, err := getTriagedTestFailuresFromSippy(client, release, variant)
-	if err != nil {
-		return nil, fmt.Errorf("getting triaged test failures from sippy: %w", err)
-	}
-
-	for _, jobRun := range jobRuns {
-		if jobRun.OverallResult == "F" && !jobRun.KnownFailure {
-
-			untriagedTestFailures := []string{}
-			for _, failure := range jobRun.FailedTestNames {
-				if !triagedTestFailures.Has(failure) {
-					untriagedTestFailures = append(untriagedTestFailures, failure)
-				}
-			}
-
-			if len(untriagedTestFailures) > 0 {
-				var writer strings.Builder
-				writer.WriteString(fmt.Sprintf("job run %s has untriaged test failures:\n", jobRun.TestGridURL))
-				for _, testFailure := range untriagedTestFailures {
-					writer.WriteString(fmt.Sprintf("\t- %s\n", testFailure))
-				}
-
-				fmt.Println(writer.String())
-				testResults.FailedRuns++
-
-				continue
-			}
-		}
-
-		testResults.SuccessfulRuns++
-	}
-
-	return testResults, nil
-}
-
-func getJobsForFeatureGateFromSippy(client *http.Client, release, featureGate string, variant JobVariant) ([]sippy.SippyJob, error) {
-	resp, err := client.Get(sippy.BuildSippyJobsForFeatureGateURL(featureGate, release, variant.Topology, variant.Cloud, variant.Architecture, variant.NetworkStack, variant.OS))
-	if err != nil {
-		return nil, fmt.Errorf("getting job info: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("expected a 200 OK status code but got %s", resp.StatusCode)
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("reading response body: %w", err)
-	}
-
-	jobs := []sippy.SippyJob{}
-	err = json.Unmarshal(body, &jobs)
-	if err != nil {
-		return nil, fmt.Errorf("unmarshalling response body: %w", err)
-	}
-
-	return jobs, nil
-}
-
-func getJobRunsFromSippy(client *http.Client, release, jobName string) ([]sippy.SippyJobRun, error) {
-	resp, err := client.Get(sippy.BuildSippyJobRunsForJobURL(release, jobName, time.Now().Add(-1*14*24*time.Hour)))
-	if err != nil {
-		return nil, fmt.Errorf("getting job info: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("expected a 200 OK status code but got %s", resp.StatusCode)
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("reading response body: %w", err)
-	}
-
-	runResults := &sippy.SippyJobRunsResult{}
-	err = json.Unmarshal(body, runResults)
-	if err != nil {
-		return nil, fmt.Errorf("unmarshalling response body: %w", err)
-	}
-
-	return runResults.Rows, nil
-}
-
-func getTriagedTestFailuresFromSippy(client *http.Client, release string, variant JobVariant) (sets.Set[string], error) {
-	reqURL, err := url.Parse("https://sippy.dptools.openshift.org/api/component_readiness/triages")
-	if err != nil {
-		panic(fmt.Sprintf("couldn't parse sippy triages url: %v", err))
-	}
-
-	resp, err := client.Get(reqURL.String())
-	if err != nil {
-		return nil, fmt.Errorf("getting sippy triages: %w", err)
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("expected a 200 OK status code but got %d", resp.StatusCode)
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("reading response body: %w", err)
-	}
-
-	defer resp.Body.Close()
-
-	triageItems := []sippy.SippyTriageItem{}
-	err = json.Unmarshal(body, &triageItems)
-	if err != nil {
-		return nil, fmt.Errorf("unmarshalling response body: %w", err)
-	}
-
-	regressedTests := sets.New[string]()
-
-	for _, triageItem := range triageItems {
-		for _, regression := range triageItem.Regressions {
-			if regression.Release != release {
-				continue
-			}
-
-			regressionVariants := sets.New(regression.Variants...)
-
-			if !regressionVariants.Has(fmt.Sprintf("Platform:%s", variant.Cloud)) {
-				continue
-			}
-
-			if !regressionVariants.Has(fmt.Sprintf("Topology:%s", variant.Topology)) {
-				continue
-			}
-
-			if !regressionVariants.Has(fmt.Sprintf("Architecture:%s", variant.Architecture)) {
-				continue
-			}
-
-			if variant.NetworkStack != "" && !regressionVariants.Has(fmt.Sprintf("NetworkStack:%s", variant.NetworkStack)) {
-				continue
-			}
-
-			if variant.OS != "" && !regressionVariants.Has(fmt.Sprintf("OS:%s", variant.OS)) {
-				continue
-			}
-
-			regressedTests.Insert(regression.TestName)
-		}
-	}
-
-	return regressedTests, nil
+	return getLatestRelease(ctx, client, sippy.DefaultBaseURL)
 }

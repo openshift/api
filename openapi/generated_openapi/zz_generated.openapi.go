@@ -613,6 +613,7 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		configv1alpha1.PKIKeyConfig{}.OpenAPIModelName():                                       schema_openshift_api_config_v1alpha1_PKIKeyConfig(ref),
 		configv1alpha1.PKIKeyPolicy{}.OpenAPIModelName():                                       schema_openshift_api_config_v1alpha1_PKIKeyPolicy(ref),
 		configv1alpha1.PKIList{}.OpenAPIModelName():                                            schema_openshift_api_config_v1alpha1_PKIList(ref),
+		configv1alpha1.PKIMLDSAKeyConfig{}.OpenAPIModelName():                                  schema_openshift_api_config_v1alpha1_PKIMLDSAKeyConfig(ref),
 		configv1alpha1.PKINamedCertificateConfig{}.OpenAPIModelName():                          schema_openshift_api_config_v1alpha1_PKINamedCertificateConfig(ref),
 		configv1alpha1.PKINamedKeyConfig{}.OpenAPIModelName():                                  schema_openshift_api_config_v1alpha1_PKINamedKeyConfig(ref),
 		configv1alpha1.PKIProfile{}.OpenAPIModelName():                                         schema_openshift_api_config_v1alpha1_PKIProfile(ref),
@@ -27065,7 +27066,7 @@ func schema_openshift_api_config_v1alpha1_PKIKeyConfig(ref common.ReferenceCallb
 				Properties: map[string]spec.Schema{
 					"algorithm": {
 						SchemaProps: spec.SchemaProps{
-							Description: "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\".\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.",
+							Description: "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\". When the ConfigurablePKIMLDSA feature gate is enabled, \"MLDSA\" is also valid.\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.\n\nWhen set to MLDSA, the mldsa field must be specified and the generated key will be an ML-DSA (FIPS 204) key using the configured parameter set. Every component that generates, presents or verifies such a key must support ML-DSA; components that do not will fail to generate the key or to complete TLS handshakes with it.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -27084,6 +27085,13 @@ func schema_openshift_api_config_v1alpha1_PKIKeyConfig(ref common.ReferenceCallb
 							Ref:         ref(configv1alpha1.PKIECDSAKeyConfig{}.OpenAPIModelName()),
 						},
 					},
+					"mldsa": {
+						SchemaProps: spec.SchemaProps{
+							Description: "mldsa specifies ML-DSA key parameters. Required when algorithm is MLDSA, and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(configv1alpha1.PKIMLDSAKeyConfig{}.OpenAPIModelName()),
+						},
+					},
 				},
 				Required: []string{"algorithm"},
 			},
@@ -27094,6 +27102,7 @@ func schema_openshift_api_config_v1alpha1_PKIKeyConfig(ref common.ReferenceCallb
 							"discriminator": "algorithm",
 							"fields-to-discriminateBy": map[string]interface{}{
 								"ecdsa": "ECDSA",
+								"mldsa": "MLDSA",
 								"rsa":   "RSA",
 							},
 						},
@@ -27102,7 +27111,7 @@ func schema_openshift_api_config_v1alpha1_PKIKeyConfig(ref common.ReferenceCallb
 			},
 		},
 		Dependencies: []string{
-			configv1alpha1.PKIECDSAKeyConfig{}.OpenAPIModelName(), configv1alpha1.PKIRSAKeyConfig{}.OpenAPIModelName()},
+			configv1alpha1.PKIECDSAKeyConfig{}.OpenAPIModelName(), configv1alpha1.PKIMLDSAKeyConfig{}.OpenAPIModelName(), configv1alpha1.PKIRSAKeyConfig{}.OpenAPIModelName()},
 	}
 }
 
@@ -27190,6 +27199,27 @@ func schema_openshift_api_config_v1alpha1_PKIList(ref common.ReferenceCallback) 
 		},
 		Dependencies: []string{
 			configv1alpha1.PKI{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_config_v1alpha1_PKIMLDSAKeyConfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "PKIMLDSAKeyConfig specifies parameters for ML-DSA key generation.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"parameterSet": {
+						SchemaProps: spec.SchemaProps{
+							Description: "parameterSet specifies the ML-DSA parameter set defined in FIPS 204. Valid values are \"MLDSA44\", \"MLDSA65\", and \"MLDSA87\".\n\nWhen set to MLDSA44, ML-DSA-44 is used, NIST security category 2.\n\nWhen set to MLDSA65, ML-DSA-65 is used, NIST security category 3.\n\nWhen set to MLDSA87, ML-DSA-87 is used, NIST security category 5.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"parameterSet"},
+			},
+		},
 	}
 }
 

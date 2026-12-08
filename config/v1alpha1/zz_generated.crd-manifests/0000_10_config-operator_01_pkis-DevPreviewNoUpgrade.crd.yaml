@@ -6,7 +6,7 @@ metadata:
     api.openshift.io/merged-by-featuregates: "true"
     include.release.openshift.io/ibm-cloud-managed: "true"
     include.release.openshift.io/self-managed-high-availability: "true"
-    release.openshift.io/feature-set: CustomNoUpgrade,DevPreviewNoUpgrade,TechPreviewNoUpgrade
+    release.openshift.io/feature-set: DevPreviewNoUpgrade
   name: pkis.config.openshift.io
 spec:
   group: config.openshift.io
@@ -86,16 +86,24 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
+                                - MLDSA
                                 type: string
                               ecdsa:
                                 description: |-
@@ -123,6 +131,29 @@ spec:
                                 required:
                                 - curve
                                 type: object
+                              mldsa:
+                                description: |-
+                                  mldsa specifies ML-DSA key parameters.
+                                  Required when algorithm is MLDSA, and forbidden otherwise.
+                                properties:
+                                  parameterSet:
+                                    description: |-
+                                      parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                      Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                      When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                      When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                      When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                    enum:
+                                    - MLDSA44
+                                    - MLDSA65
+                                    - MLDSA87
+                                    type: string
+                                required:
+                                - parameterSet
+                                type: object
                               rsa:
                                 description: |-
                                   rsa specifies RSA key parameters.
@@ -144,6 +175,10 @@ spec:
                             - algorithm
                             type: object
                             x-kubernetes-validations:
+                            - message: mldsa is required when algorithm is MLDSA,
+                                and forbidden otherwise
+                              rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                                ?  has(self.mldsa) : !has(self.mldsa)'
                             - message: rsa is required when algorithm is RSA, and
                                 forbidden otherwise
                               rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -172,16 +207,24 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
+                                - MLDSA
                                 type: string
                               ecdsa:
                                 description: |-
@@ -209,6 +252,29 @@ spec:
                                 required:
                                 - curve
                                 type: object
+                              mldsa:
+                                description: |-
+                                  mldsa specifies ML-DSA key parameters.
+                                  Required when algorithm is MLDSA, and forbidden otherwise.
+                                properties:
+                                  parameterSet:
+                                    description: |-
+                                      parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                      Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                      When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                      When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                      When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                    enum:
+                                    - MLDSA44
+                                    - MLDSA65
+                                    - MLDSA87
+                                    type: string
+                                required:
+                                - parameterSet
+                                type: object
                               rsa:
                                 description: |-
                                   rsa specifies RSA key parameters.
@@ -230,6 +296,10 @@ spec:
                             - algorithm
                             type: object
                             x-kubernetes-validations:
+                            - message: mldsa is required when algorithm is MLDSA,
+                                and forbidden otherwise
+                              rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                                ?  has(self.mldsa) : !has(self.mldsa)'
                             - message: rsa is required when algorithm is RSA, and
                                 forbidden otherwise
                               rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -259,16 +329,24 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
+                                - MLDSA
                                 type: string
                               ecdsa:
                                 description: |-
@@ -296,6 +374,29 @@ spec:
                                 required:
                                 - curve
                                 type: object
+                              mldsa:
+                                description: |-
+                                  mldsa specifies ML-DSA key parameters.
+                                  Required when algorithm is MLDSA, and forbidden otherwise.
+                                properties:
+                                  parameterSet:
+                                    description: |-
+                                      parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                      Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                      When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                      When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                      When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                    enum:
+                                    - MLDSA44
+                                    - MLDSA65
+                                    - MLDSA87
+                                    type: string
+                                required:
+                                - parameterSet
+                                type: object
                               rsa:
                                 description: |-
                                   rsa specifies RSA key parameters.
@@ -317,6 +418,10 @@ spec:
                             - algorithm
                             type: object
                             x-kubernetes-validations:
+                            - message: mldsa is required when algorithm is MLDSA,
+                                and forbidden otherwise
+                              rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                                ?  has(self.mldsa) : !has(self.mldsa)'
                             - message: rsa is required when algorithm is RSA, and
                                 forbidden otherwise
                               rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -346,16 +451,24 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
+                                - MLDSA
                                 type: string
                               ecdsa:
                                 description: |-
@@ -383,6 +496,29 @@ spec:
                                 required:
                                 - curve
                                 type: object
+                              mldsa:
+                                description: |-
+                                  mldsa specifies ML-DSA key parameters.
+                                  Required when algorithm is MLDSA, and forbidden otherwise.
+                                properties:
+                                  parameterSet:
+                                    description: |-
+                                      parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                      Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                      When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                      When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                      When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                    enum:
+                                    - MLDSA44
+                                    - MLDSA65
+                                    - MLDSA87
+                                    type: string
+                                required:
+                                - parameterSet
+                                type: object
                               rsa:
                                 description: |-
                                   rsa specifies RSA key parameters.
@@ -404,6 +540,10 @@ spec:
                             - algorithm
                             type: object
                             x-kubernetes-validations:
+                            - message: mldsa is required when algorithm is MLDSA,
+                                and forbidden otherwise
+                              rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                                ?  has(self.mldsa) : !has(self.mldsa)'
                             - message: rsa is required when algorithm is RSA, and
                                 forbidden otherwise
                               rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -477,16 +617,24 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
+                            - MLDSA
                             type: string
                           ecdsa:
                             description: |-
@@ -514,6 +662,29 @@ spec:
                             required:
                             - curve
                             type: object
+                          mldsa:
+                            description: |-
+                              mldsa specifies ML-DSA key parameters.
+                              Required when algorithm is MLDSA, and forbidden otherwise.
+                            properties:
+                              parameterSet:
+                                description: |-
+                                  parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                  Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                  When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                  When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                  When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                enum:
+                                - MLDSA44
+                                - MLDSA65
+                                - MLDSA87
+                                type: string
+                            required:
+                            - parameterSet
+                            type: object
                           rsa:
                             description: |-
                               rsa specifies RSA key parameters.
@@ -535,6 +706,10 @@ spec:
                         - algorithm
                         type: object
                         x-kubernetes-validations:
+                        - message: mldsa is required when algorithm is MLDSA, and
+                            forbidden otherwise
+                          rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                            ?  has(self.mldsa) : !has(self.mldsa)'
                         - message: rsa is required when algorithm is RSA, and forbidden
                             otherwise
                           rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -560,16 +735,24 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
+                            - MLDSA
                             type: string
                           ecdsa:
                             description: |-
@@ -597,6 +780,29 @@ spec:
                             required:
                             - curve
                             type: object
+                          mldsa:
+                            description: |-
+                              mldsa specifies ML-DSA key parameters.
+                              Required when algorithm is MLDSA, and forbidden otherwise.
+                            properties:
+                              parameterSet:
+                                description: |-
+                                  parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                  Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                  When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                  When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                  When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                enum:
+                                - MLDSA44
+                                - MLDSA65
+                                - MLDSA87
+                                type: string
+                            required:
+                            - parameterSet
+                            type: object
                           rsa:
                             description: |-
                               rsa specifies RSA key parameters.
@@ -618,6 +824,10 @@ spec:
                         - algorithm
                         type: object
                         x-kubernetes-validations:
+                        - message: mldsa is required when algorithm is MLDSA, and
+                            forbidden otherwise
+                          rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                            ?  has(self.mldsa) : !has(self.mldsa)'
                         - message: rsa is required when algorithm is RSA, and forbidden
                             otherwise
                           rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -644,16 +854,24 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
+                            - MLDSA
                             type: string
                           ecdsa:
                             description: |-
@@ -681,6 +899,29 @@ spec:
                             required:
                             - curve
                             type: object
+                          mldsa:
+                            description: |-
+                              mldsa specifies ML-DSA key parameters.
+                              Required when algorithm is MLDSA, and forbidden otherwise.
+                            properties:
+                              parameterSet:
+                                description: |-
+                                  parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                  Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                  When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                  When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                  When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                enum:
+                                - MLDSA44
+                                - MLDSA65
+                                - MLDSA87
+                                type: string
+                            required:
+                            - parameterSet
+                            type: object
                           rsa:
                             description: |-
                               rsa specifies RSA key parameters.
@@ -702,6 +943,10 @@ spec:
                         - algorithm
                         type: object
                         x-kubernetes-validations:
+                        - message: mldsa is required when algorithm is MLDSA, and
+                            forbidden otherwise
+                          rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                            ?  has(self.mldsa) : !has(self.mldsa)'
                         - message: rsa is required when algorithm is RSA, and forbidden
                             otherwise
                           rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -733,16 +978,24 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                feature gate is enabled, "MLDSA" is also valid.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
+
+                                When set to MLDSA, the mldsa field must be specified and the generated key
+                                will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                Every component that generates, presents or verifies such a key must
+                                support ML-DSA; components that do not will fail to generate the key or
+                                to complete TLS handshakes with it.
                               enum:
                               - RSA
                               - ECDSA
+                              - MLDSA
                               type: string
                             ecdsa:
                               description: |-
@@ -770,6 +1023,29 @@ spec:
                               required:
                               - curve
                               type: object
+                            mldsa:
+                              description: |-
+                                mldsa specifies ML-DSA key parameters.
+                                Required when algorithm is MLDSA, and forbidden otherwise.
+                              properties:
+                                parameterSet:
+                                  description: |-
+                                    parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                    Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                    When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                    When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                    When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                  enum:
+                                  - MLDSA44
+                                  - MLDSA65
+                                  - MLDSA87
+                                  type: string
+                              required:
+                              - parameterSet
+                              type: object
                             rsa:
                               description: |-
                                 rsa specifies RSA key parameters.
@@ -791,6 +1067,10 @@ spec:
                           - algorithm
                           type: object
                           x-kubernetes-validations:
+                          - message: mldsa is required when algorithm is MLDSA, and
+                              forbidden otherwise
+                            rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                              ?  has(self.mldsa) : !has(self.mldsa)'
                           - message: rsa is required when algorithm is RSA, and forbidden
                               otherwise
                             rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -842,16 +1122,24 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
+                            - MLDSA
                             type: string
                           ecdsa:
                             description: |-
@@ -879,6 +1167,29 @@ spec:
                             required:
                             - curve
                             type: object
+                          mldsa:
+                            description: |-
+                              mldsa specifies ML-DSA key parameters.
+                              Required when algorithm is MLDSA, and forbidden otherwise.
+                            properties:
+                              parameterSet:
+                                description: |-
+                                  parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                  Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                  When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                  When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                  When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                enum:
+                                - MLDSA44
+                                - MLDSA65
+                                - MLDSA87
+                                type: string
+                            required:
+                            - parameterSet
+                            type: object
                           rsa:
                             description: |-
                               rsa specifies RSA key parameters.
@@ -900,6 +1211,10 @@ spec:
                         - algorithm
                         type: object
                         x-kubernetes-validations:
+                        - message: mldsa is required when algorithm is MLDSA, and
+                            forbidden otherwise
+                          rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                            ?  has(self.mldsa) : !has(self.mldsa)'
                         - message: rsa is required when algorithm is RSA, and forbidden
                             otherwise
                           rule: 'has(self.algorithm) && self.algorithm == ''RSA''
@@ -944,16 +1259,24 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                feature gate is enabled, "MLDSA" is also valid.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
+
+                                When set to MLDSA, the mldsa field must be specified and the generated key
+                                will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                Every component that generates, presents or verifies such a key must
+                                support ML-DSA; components that do not will fail to generate the key or
+                                to complete TLS handshakes with it.
                               enum:
                               - RSA
                               - ECDSA
+                              - MLDSA
                               type: string
                             ecdsa:
                               description: |-
@@ -981,6 +1304,29 @@ spec:
                               required:
                               - curve
                               type: object
+                            mldsa:
+                              description: |-
+                                mldsa specifies ML-DSA key parameters.
+                                Required when algorithm is MLDSA, and forbidden otherwise.
+                              properties:
+                                parameterSet:
+                                  description: |-
+                                    parameterSet specifies the ML-DSA parameter set defined in FIPS 204.
+                                    Valid values are "MLDSA44", "MLDSA65", and "MLDSA87".
+
+                                    When set to MLDSA44, ML-DSA-44 is used, NIST security category 2.
+
+                                    When set to MLDSA65, ML-DSA-65 is used, NIST security category 3.
+
+                                    When set to MLDSA87, ML-DSA-87 is used, NIST security category 5.
+                                  enum:
+                                  - MLDSA44
+                                  - MLDSA65
+                                  - MLDSA87
+                                  type: string
+                              required:
+                              - parameterSet
+                              type: object
                             rsa:
                               description: |-
                                 rsa specifies RSA key parameters.
@@ -1002,6 +1348,10 @@ spec:
                           - algorithm
                           type: object
                           x-kubernetes-validations:
+                          - message: mldsa is required when algorithm is MLDSA, and
+                              forbidden otherwise
+                            rule: 'has(self.algorithm) && self.algorithm == ''MLDSA''
+                              ?  has(self.mldsa) : !has(self.mldsa)'
                           - message: rsa is required when algorithm is RSA, and forbidden
                               otherwise
                             rule: 'has(self.algorithm) && self.algorithm == ''RSA''

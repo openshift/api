@@ -199,6 +199,9 @@
                         "name": "ConfigurablePKI"
                     },
                     {
+                        "name": "ConfigurablePKIMLDSA"
+                    },
+                    {
                         "name": "DNSNameResolver"
                     },
                     {

@@ -76,6 +76,8 @@ pkis.config.openshift.io:
   Category: ""
   FeatureGates:
   - ConfigurablePKI
+  - ConfigurablePKI+ConfigurablePKIMLDSA
+  - ConfigurablePKIMLDSA
   FilenameOperatorName: config-operator
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_10"

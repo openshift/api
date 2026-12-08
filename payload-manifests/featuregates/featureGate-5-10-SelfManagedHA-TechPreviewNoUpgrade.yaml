@@ -47,6 +47,9 @@
                         "name": "ConfidentialCluster"
                     },
                     {
+                        "name": "ConfigurablePKIMLDSA"
+                    },
+                    {
                         "name": "EventedPLEG"
                     },
                     {

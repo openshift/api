@@ -928,9 +928,10 @@ func (PKIECDSAKeyConfig) SwaggerDoc() map[string]string {
 
 var map_PKIKeyConfig = map[string]string{
 	"":          "PKIKeyConfig specifies cryptographic parameters for key generation.",
-	"algorithm": "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\".\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.",
+	"algorithm": "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\". When the ConfigurablePKIMLDSA feature gate is enabled, \"MLDSA\" is also valid.\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.\n\nWhen set to MLDSA, the mldsa field must be specified and the generated key will be an ML-DSA (FIPS 204) key using the configured parameter set. Every component that generates, presents or verifies such a key must support ML-DSA; components that do not will fail to generate the key or to complete TLS handshakes with it.",
 	"rsa":       "rsa specifies RSA key parameters. Required when algorithm is RSA, and forbidden otherwise.",
 	"ecdsa":     "ecdsa specifies ECDSA key parameters. Required when algorithm is ECDSA, and forbidden otherwise.",
+	"mldsa":     "mldsa specifies ML-DSA key parameters. Required when algorithm is MLDSA, and forbidden otherwise.",
 }
 
 func (PKIKeyConfig) SwaggerDoc() map[string]string {
@@ -954,6 +955,15 @@ var map_PKIList = map[string]string{
 
 func (PKIList) SwaggerDoc() map[string]string {
 	return map_PKIList
+}
+
+var map_PKIMLDSAKeyConfig = map[string]string{
+	"":             "PKIMLDSAKeyConfig specifies parameters for ML-DSA key generation.",
+	"parameterSet": "parameterSet specifies the ML-DSA parameter set defined in FIPS 204. Valid values are \"MLDSA44\", \"MLDSA65\", and \"MLDSA87\".\n\nWhen set to MLDSA44, ML-DSA-44 is used, NIST security category 2.\n\nWhen set to MLDSA65, ML-DSA-65 is used, NIST security category 3.\n\nWhen set to MLDSA87, ML-DSA-87 is used, NIST security category 5.",
+}
+
+func (PKIMLDSAKeyConfig) SwaggerDoc() map[string]string {
+	return map_PKIMLDSAKeyConfig
 }
 
 var map_PKINamedCertificateConfig = map[string]string{

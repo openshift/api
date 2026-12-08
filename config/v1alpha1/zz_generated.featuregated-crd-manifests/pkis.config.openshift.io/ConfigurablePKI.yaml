@@ -86,13 +86,20 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
@@ -172,13 +179,20 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
@@ -259,13 +273,20 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
@@ -346,13 +367,20 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                  feature gate is enabled, "MLDSA" is also valid.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
+
+                                  When set to MLDSA, the mldsa field must be specified and the generated key
+                                  will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                  Every component that generates, presents or verifies such a key must
+                                  support ML-DSA; components that do not will fail to generate the key or
+                                  to complete TLS handshakes with it.
                                 enum:
                                 - RSA
                                 - ECDSA
@@ -477,13 +505,20 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
@@ -560,13 +595,20 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
@@ -644,13 +686,20 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
@@ -733,13 +782,20 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                feature gate is enabled, "MLDSA" is also valid.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
+
+                                When set to MLDSA, the mldsa field must be specified and the generated key
+                                will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                Every component that generates, presents or verifies such a key must
+                                support ML-DSA; components that do not will fail to generate the key or
+                                to complete TLS handshakes with it.
                               enum:
                               - RSA
                               - ECDSA
@@ -842,13 +898,20 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                              feature gate is enabled, "MLDSA" is also valid.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
+
+                              When set to MLDSA, the mldsa field must be specified and the generated key
+                              will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                              Every component that generates, presents or verifies such a key must
+                              support ML-DSA; components that do not will fail to generate the key or
+                              to complete TLS handshakes with it.
                             enum:
                             - RSA
                             - ECDSA
@@ -944,13 +1007,20 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the ConfigurablePKIMLDSA
+                                feature gate is enabled, "MLDSA" is also valid.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
+
+                                When set to MLDSA, the mldsa field must be specified and the generated key
+                                will be an ML-DSA (FIPS 204) key using the configured parameter set.
+                                Every component that generates, presents or verifies such a key must
+                                support ML-DSA; components that do not will fail to generate the key or
+                                to complete TLS handshakes with it.
                               enum:
                               - RSA
                               - ECDSA

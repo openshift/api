@@ -382,9 +382,6 @@
                         "name": "SELinuxMount"
                     },
                     {
-                        "name": "ServiceAccountTokenNodeBinding"
-                    },
-                    {
                         "name": "SignatureStores"
                     },
                     {

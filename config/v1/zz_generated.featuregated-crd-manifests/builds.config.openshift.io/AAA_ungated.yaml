@@ -77,6 +77,18 @@ spec:
                       Values can be overrode by setting the `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment variables
                       in the build config's strategy.
                     properties:
+                      credentialsSecretRef:
+                        description: |-
+                          credentialsSecretRef references proxy authentication credentials in the
+                          openshift-config namespace.
+                        properties:
+                          name:
+                            description: name is the metadata.name of the referenced
+                              secret
+                            type: string
+                        required:
+                        - name
+                        type: object
                       httpProxy:
                         description: httpProxy is the URL of the proxy for HTTP requests.  Empty
                           means unset and will not result in an env var.
@@ -300,6 +312,18 @@ spec:
 
                       Values that are not set here will be inherited from DefaultProxy.
                     properties:
+                      credentialsSecretRef:
+                        description: |-
+                          credentialsSecretRef references proxy authentication credentials in the
+                          openshift-config namespace.
+                        properties:
+                          name:
+                            description: name is the metadata.name of the referenced
+                              secret
+                            type: string
+                        required:
+                        - name
+                        type: object
                       httpProxy:
                         description: httpProxy is the URL of the proxy for HTTP requests.  Empty
                           means unset and will not result in an env var.

@@ -11470,6 +11470,10 @@
       "description": "ProxySpec contains cluster proxy creation configuration.",
       "type": "object",
       "properties": {
+        "credentialsSecretRef": {
+          "description": "credentialsSecretRef references proxy authentication credentials in the openshift-config namespace.",
+          "$ref": "#/definitions/com.github.openshift.api.config.v1.SecretNameReference"
+        },
         "httpProxy": {
           "description": "httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.",
           "type": "string"

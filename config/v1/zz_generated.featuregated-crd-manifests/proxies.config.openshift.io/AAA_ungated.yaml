@@ -46,6 +46,17 @@ spec:
           spec:
             description: spec holds user-settable values for the proxy configuration
             properties:
+              credentialsSecretRef:
+                description: |-
+                  credentialsSecretRef references proxy authentication credentials in the
+                  openshift-config namespace.
+                properties:
+                  name:
+                    description: name is the metadata.name of the referenced secret
+                    type: string
+                required:
+                - name
+                type: object
               httpProxy:
                 description: httpProxy is the URL of the proxy for HTTP requests.  Empty
                   means unset and will not result in an env var.

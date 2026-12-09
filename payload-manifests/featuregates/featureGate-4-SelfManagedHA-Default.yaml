@@ -228,9 +228,6 @@
                         "name": "NetworkConnect"
                     },
                     {
-                        "name": "NetworkObservabilityInstall"
-                    },
-                    {
                         "name": "NewOLMBoxCutterRuntime"
                     },
                     {
@@ -381,6 +378,9 @@
                     },
                     {
                         "name": "MutatingAdmissionPolicy"
+                    },
+                    {
+                        "name": "NetworkObservabilityInstall"
                     },
                     {
                         "name": "NewOLM"

@@ -74,7 +74,7 @@ tests:
               clientSecret:
                 name: microsoft-entra-id-secret
               issuer: https://login.microsoftonline.com/example/v2.0
-      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$'"
     - name: Should not be able to create an identity provider named AIF - Keycloak
       initial: |
         apiVersion: config.openshift.io/v1
@@ -91,7 +91,45 @@ tests:
               clientSecret:
                 name: aif-keycloak-secret
               issuer: https://keycloak.example.com/realms/example
-      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$'"
+    - name: Should be able to create an identity provider whose name is 59 characters
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        spec:
+          identityProviders:
+          - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+    - name: Should not be able to create an identity provider whose name is 60 characters
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: OAuth
+        metadata:
+          name: cluster
+        spec:
+          identityProviders:
+          - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            mappingMethod: claim
+            type: HTPasswd
+            htpasswd:
+              fileData:
+                name: htpass-secret
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$'"
   onUpdate:
     - name: Should allow updating other fields of a valid identity provider
       initial: |
@@ -156,7 +194,7 @@ tests:
             htpasswd:
               fileData:
                 name: htpass-secret
-      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$'"
     - name: Should allow renaming an identity provider to another valid annotation-key name
       initial: |
         apiVersion: config.openshift.io/v1
@@ -295,4 +333,4 @@ tests:
             htpasswd:
               fileData:
                 name: htpass-secret
-      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$'"
+      expectedError: "should match '^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$'"

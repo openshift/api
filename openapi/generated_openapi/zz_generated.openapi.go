@@ -14952,7 +14952,7 @@ func schema_openshift_api_config_v1_IdentityProvider(ref common.ReferenceCallbac
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is used to qualify the identities returned by this provider. - It MUST be unique and not shared by any other identity provider used - It MUST be a valid path segment: name cannot equal \".\" or \"..\" or contain \"/\" or \"%\" or \":\"\n  Ref: https://godoc.org/github.com/openshift/origin/pkg/user/apis/user/validation#ValidateIdentityProviderName",
+							Description: "name is used to qualify the identities returned by this provider. - It MUST be unique and not shared by any other identity provider used - It MUST be a valid path segment: name cannot equal \".\" or \"..\" or contain \"/\" or \"%\" or \":\"\n  Ref: https://godoc.org/github.com/openshift/origin/pkg/user/apis/user/validation#ValidateIdentityProviderName\n- It MUST also be a valid Kubernetes annotation name-part (alphanumeric characters,\n  '-', '_' or '.', starting and ending with an alphanumeric character, at most 59 characters)\n  because oauth-server writes oauth.openshift.io/idp.<name> onto Group objects during group sync.\n  Existing names that predate this restriction are preserved on updates that leave\n  identityProviders unchanged. Changing the list requires every name to satisfy this rule.",
 							Default:     "",
 							Type:        []string{"string"},
 							Format:      "",

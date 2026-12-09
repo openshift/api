@@ -145,8 +145,7 @@ type IdentityProvider struct {
 	//   because oauth-server writes oauth.openshift.io/idp.<name> onto Group objects during group sync.
 	//   Existing names that predate this restriction are preserved on updates that leave
 	//   identityProviders unchanged. Changing the list requires every name to satisfy this rule.
-	// +kubebuilder:validation:MaxLength=59
-	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$`
+	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$`
 	Name string `json:"name"`
 
 	// mappingMethod determines how identities from this provider are mapped to users

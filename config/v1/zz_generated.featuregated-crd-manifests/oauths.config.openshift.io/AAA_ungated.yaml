@@ -424,8 +424,7 @@ spec:
                           because oauth-server writes oauth.openshift.io/idp.<name> onto Group objects during group sync.
                           Existing names that predate this restriction are preserved on updates that leave
                           identityProviders unchanged. Changing the list requires every name to satisfy this rule.
-                      maxLength: 59
-                      pattern: ^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$
+                      pattern: ^[A-Za-z0-9]([-A-Za-z0-9_.]{0,57}[A-Za-z0-9])?$
                       type: string
                     openID:
                       description: openID enables user authentication using OpenID

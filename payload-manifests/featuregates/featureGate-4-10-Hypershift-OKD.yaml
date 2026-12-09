@@ -152,9 +152,6 @@
                         "name": "ExternalSnapshotMetadata"
                     },
                     {
-                        "name": "GCPCustomAPIEndpoints"
-                    },
-                    {
                         "name": "GCPDualStackInstall"
                     },
                     {

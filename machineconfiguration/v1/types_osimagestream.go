@@ -127,12 +127,13 @@ type OSImageStreamSet struct {
 	// osImage contains the immutable, fundamental operating system components, including the kernel
 	// and base utilities, that define the core environment for the node's host operating system.
 	//
-	// The format of the image pull spec is: host[:port][/namespace]/name@sha256:<digest>,
-	// where the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// The format of the image pull spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host may be a domain name (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// The length of the whole spec must be between 1 to 447 characters.
 	// +required
-	// +kubebuilder:validation:XValidation:rule=`(self.split('@').size() == 2 && self.split('@')[1].matches('^sha256:[a-f0-9]{64}$'))`,message="the OCI Image reference must end with a valid '@sha256:<digest>' suffix, where '<digest>' is 64 characters long"
-	// +kubebuilder:validation:XValidation:rule=`(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))`,message="the OCI Image name should follow the host[:port][/namespace]/name format, resembling a valid URL without the scheme"
 	OSImage ImageDigestFormat `json:"osImage,omitempty"`
 
 	// osExtensionsImage is a required OS Extensions Image referenced by digest.
@@ -140,12 +141,13 @@ type OSImageStreamSet struct {
 	// osExtensionsImage bundles the extra repositories used to enable extensions, augmenting
 	// the base operating system without modifying the underlying immutable osImage.
 	//
-	// The format of the image pull spec is: host[:port][/namespace]/name@sha256:<digest>,
-	// where the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// The format of the image pull spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host may be a domain name (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// The length of the whole spec must be between 1 to 447 characters.
 	// +required
-	// +kubebuilder:validation:XValidation:rule=`(self.split('@').size() == 2 && self.split('@')[1].matches('^sha256:[a-f0-9]{64}$'))`,message="the OCI Image reference must end with a valid '@sha256:<digest>' suffix, where '<digest>' is 64 characters long"
-	// +kubebuilder:validation:XValidation:rule=`(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))`,message="the OCI Image name should follow the host[:port][/namespace]/name format, resembling a valid URL without the scheme"
 	OSExtensionsImage ImageDigestFormat `json:"osExtensionsImage,omitempty"`
 }
 

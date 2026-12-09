@@ -65,6 +65,37 @@ tests:
           renderedImagePushSecret:
             name: foo
           renderedImagePushSpec: registry.test.example.local:5000/test/custom-os-image:v0.1
+    - name: Should be able to create a MachineOSConfig with a nested repository path in renderedImagePushSpec
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: MachineOSConfig
+        metadata:
+          name: worker
+        spec:
+          machineConfigPool:
+            name: worker
+          imageBuilder:
+            imageBuilderType: Job
+          baseImagePullSecret:
+            name: foo
+          renderedImagePushSecret:
+            name: foo
+          renderedImagePushSpec: quay.io/team/project/renderedimg:latest
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: MachineOSConfig
+        metadata:
+          name: worker
+        spec:
+          machineConfigPool:
+            name: worker
+          imageBuilder:
+            imageBuilderType: Job
+          baseImagePullSecret:
+            name: foo
+          renderedImagePushSecret:
+            name: foo
+          renderedImagePushSpec: quay.io/team/project/renderedimg:latest
     - name: Fail on invalid rendered image push spec
       initial: |
         apiVersion: machineconfiguration.openshift.io/v1

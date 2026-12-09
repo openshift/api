@@ -26,6 +26,29 @@ tests:
           machineOSConfig:
             name: worker
           renderedImagePushSpec: quay.io/mco/renderedImage:latest
+    - name: Should be able to create a MachineOSBuild with a nested repository path in renderedImagePushSpec
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: MachineOSBuild
+        metadata:
+          name: foobar-nested
+        spec:
+          machineConfig:
+            name: rendered-worker-abcd
+          machineOSConfig:
+            name: worker
+          renderedImagePushSpec: quay.io/team/project/renderedimage:latest
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: MachineOSBuild
+        metadata:
+          name: foobar-nested
+        spec:
+          machineConfig:
+            name: rendered-worker-abcd
+          machineOSConfig:
+            name: worker
+          renderedImagePushSpec: quay.io/team/project/renderedimage:latest
   onUpdate:
     - name: Job imagebuilder type must have job reference
       initial: |

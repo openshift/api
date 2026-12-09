@@ -100,6 +100,23 @@ tests:
         spec:
           pinnedImages:
             - name: registry.example.com:5000/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Should be able to create a PinnedImageSet with a dot in a path component
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-dot
+        spec:
+          pinnedImages:
+            - name: registry.example.com/my.org/team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: nested-dot
+        spec:
+          pinnedImages:
+            - name: registry.example.com/my.org/team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
     - name: Fail on invalid PinnedImageRef name missing digest
       initial: |
         apiVersion: machineconfiguration.openshift.io/v1
@@ -131,7 +148,7 @@ tests:
         spec:
           pinnedImages:
             - name: https://registry.example.com/team/project/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
-      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name should follow the host[:port][/namespace[/namespace...]]/name format, resembling a valid URL without the scheme"
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
     - name: Fail on PinnedImageRef name with empty segment in nested path
       initial: |
         apiVersion: machineconfiguration.openshift.io/v1
@@ -141,4 +158,200 @@ tests:
         spec:
           pinnedImages:
             - name: registry.example.com/team//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
-      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name should follow the host[:port][/namespace[/namespace...]]/name format, resembling a valid URL without the scheme"
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+    - name: Fail on PinnedImageRef name with empty single namespace
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+    - name: Fail on PinnedImageRef name with empty image name
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+    - name: Fail on PinnedImageRef name with uppercase path component
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: foobar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+  onUpdate:
+    - name: Should allow updating other fields when a persisted name has an empty single namespace
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Should reject changing an empty single namespace name to an empty image name
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+    - name: Should allow updating other fields when a persisted name has an empty image name
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-empty-name
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-empty-name
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-empty-name
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Should reject changing an empty image name to an uppercase path component
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-empty-name
+        spec:
+          pinnedImages:
+            - name: registry.example.com/team/@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-empty-name
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"
+    - name: Should allow updating other fields when a persisted name has an uppercase path component
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-upper
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-upper
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expected: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-upper
+          labels:
+            foo: bar
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+    - name: Should reject changing an uppercase path component to an empty single namespace
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/pinnedImages/items/properties/name/x-kubernetes-validations/1/rule
+          value: "(self.split('@')[0].matches('^([a-zA-Z0-9-]+\\\\.)+[a-zA-Z0-9-]+(:[0-9]{2,5})?/([a-zA-Z0-9-_]{0,61}/)?[a-zA-Z0-9-_.]*?$'))"
+      initial: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-upper
+        spec:
+          pinnedImages:
+            - name: registry.example.com/Team/agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      updated: |
+        apiVersion: machineconfiguration.openshift.io/v1
+        kind: PinnedImageSet
+        metadata:
+          name: ratchet-upper
+        spec:
+          pinnedImages:
+            - name: registry.example.com//agent@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
+      expectedError: "spec.pinnedImages[0].name: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name, IPv4, or IPv6 address in brackets"

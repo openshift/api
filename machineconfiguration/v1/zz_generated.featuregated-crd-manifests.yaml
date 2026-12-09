@@ -35,7 +35,7 @@ controllerconfigs.machineconfiguration.openshift.io:
   - AWSEuropeanSovereignCloudInstall
   - AzureDualStackInstall
   - BGPBasedVIPManagement
-  - DyanmicServiceEndpointIBMCloud
+  - DynamicServiceEndpointIBMCloud
   - GCPSovereignCloudInstall
   - MutableTopology
   - NutanixMultiSubnets

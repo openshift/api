@@ -126,7 +126,7 @@
                         "name": "DRAWorkloadResourceClaims"
                     },
                     {
-                        "name": "DyanmicServiceEndpointIBMCloud"
+                        "name": "DynamicServiceEndpointIBMCloud"
                     },
                     {
                         "name": "EgressIPNodeSelector"

@@ -392,7 +392,7 @@ infrastructures.config.openshift.io:
   - AWSDualStackInstall
   - AzureDualStackInstall
   - BGPBasedVIPManagement
-  - DyanmicServiceEndpointIBMCloud
+  - DynamicServiceEndpointIBMCloud
   - GCPSovereignCloudInstall
   - MutableTopology
   - NutanixMultiSubnets

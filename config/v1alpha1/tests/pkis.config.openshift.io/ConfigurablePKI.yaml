@@ -196,6 +196,35 @@ tests:
                   algorithm: ECDSA
                   ecdsa:
                     curve: P384
+    - name: Should accept the legacy Custom seed shipped in payload-command/empty-resources
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificateManagement:
+            mode: Custom
+            custom:
+              defaults:
+                key:
+                  algorithm: RSA
+                  rsa:
+                    keySize: 2048
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: PKI
+        metadata:
+          name: cluster
+        spec:
+          certificateManagement:
+            mode: Custom
+            custom:
+              defaults:
+                key:
+                  algorithm: RSA
+                  rsa:
+                    keySize: 2048
     - name: Should reject mode Custom without custom
       initial: |
         apiVersion: config.openshift.io/v1alpha1

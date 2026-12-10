@@ -7,7 +7,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=cabundles,scope=Namespaced
 // +kubebuilder:subresource:status
-// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/XXXXX
+// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/3230
 // +openshift:file-pattern=cvoRunLevel=0000_10,operatorName=pki-operator,operatorOrdering=01
 // +openshift:enable:FeatureGate=ClusterWideCertRotation
 // +openshift:compatibility-gen:level=4
@@ -20,10 +20,6 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // live-state pki.openshift.io observation graph: the companion controller
 // mutates no Secrets, ConfigMaps or workloads, and spec holds references
 // only.
-//
-// TODO: the api-approved.openshift.io annotation above is a placeholder;
-// replace XXXXX with the real openshift/api pull request number once this
-// API has one.
 //
 // Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
 type CABundle struct {
@@ -42,7 +38,7 @@ type CABundle struct {
 	// status reports the live CA bundle observed in spec.configMap.
 	// When omitted, the backing ConfigMap has not been observed yet.
 	// +optional
-	Status CABundleStatus `json:"status,omitempty,omitzero"`
+	Status CABundleStatus `json:"status,omitzero"`
 }
 
 // CABundleSpec references the canonical artifacts backing a CABundle and
@@ -50,21 +46,17 @@ type CABundle struct {
 type CABundleSpec struct {
 	// configMap identifies the canonical backing ConfigMap in the same
 	// namespace holding the PEM-encoded CA certificate bundle.
-	// Distribution copies (for example resourcesynccontroller copies or
-	// per-namespace kube-root-ca.crt ConfigMaps) are not modeled; this field
-	// is required to point at the canonical source.
+	// This field is required.
 	// +required
 	ConfigMap CABundleConfigMap `json:"configMap,omitzero"`
 
 	// sources explicitly declares the upstream trust inputs coalesced into
-	// spec.configMap, enabling composable aggregation of SigningCertificate
-	// resources, nested CABundle resources, and raw ConfigMaps holding
-	// unmanaged user-supplied CAs. Entries are replaced as a whole (the list
-	// is atomic; the canonical bundle digest is computed independently of
-	// entry order).
+	// spec.configMap: SigningCertificate resources, nested CABundle
+	// resources, and raw ConfigMaps holding unmanaged user-supplied CAs.
+	// Entries are replaced as a whole (the list is atomic; the canonical
+	// bundle digest is computed independently of entry order).
 	// When set, must have at least 1 entry and must not exceed 32 entries.
-	// This field is required so the bundle contents always have a declared
-	// provenance.
+	// This field is required.
 	// +listType=atomic
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=32
@@ -76,11 +68,10 @@ type CABundleSpec struct {
 type CABundleConfigMap struct {
 	// name is the metadata.name of the same-namespace ConfigMap holding the
 	// PEM-encoded CA bundle.
-	// This field is required so the observation controller can read the
-	// canonical bundle material.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -89,11 +80,12 @@ type CABundleConfigMap struct {
 
 	// key is the ConfigMap data key holding the PEM bundle (typically
 	// "ca-bundle.crt").
-	// This field is required because the backing ConfigMap is not validated
-	// against a single well-known key.
-	// Must be between 1 and 253 characters.
+	// Must be between 1 and 253 characters and consist of alphanumeric
+	// characters, '-', '_' or '.'.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[-._a-zA-Z0-9]+$')",message="key must consist of alphanumeric characters, '-', '_' or '.'"
 	// +required
 	Key string `json:"key,omitempty"`
 }
@@ -120,11 +112,9 @@ type CABundleSource struct {
 	// When set to "ConfigMap", the unmanaged, user-supplied CA material in
 	// the raw ConfigMap named by the configMap member (for example
 	// user-ca-bundle) is coalesced into the bundle.
-	// This field is required so that every entry resolves to exactly one
-	// upstream input.
+	// This field is required.
 	// +required
 	// +unionDiscriminator
-	// +kubebuilder:validation:Enum=SigningCertificate;CABundle;ConfigMap
 	Type CABundleSourceType `json:"type,omitempty"`
 
 	// signingCertificate references the upstream SigningCertificate whose
@@ -132,21 +122,21 @@ type CABundleSource struct {
 	// Required when type is "SigningCertificate", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	SigningCertificate CABundleSourceSigningCertificate `json:"signingCertificate,omitempty,omitzero"`
+	SigningCertificate CABundleSourceSigningCertificate `json:"signingCertificate,omitzero"`
 
 	// caBundle references a nested, aggregated CABundle whose contents are
 	// coalesced into this bundle.
 	// Required when type is "CABundle", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	CABundle CABundleSourceCABundle `json:"caBundle,omitempty,omitzero"`
+	CABundle CABundleSourceCABundle `json:"caBundle,omitzero"`
 
 	// configMap references a raw ConfigMap holding unmanaged, user-supplied
 	// CA material that is coalesced into this bundle.
 	// Required when type is "ConfigMap", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	ConfigMap CABundleSourceConfigMap `json:"configMap,omitempty,omitzero"`
+	ConfigMap CABundleSourceConfigMap `json:"configMap,omitzero"`
 }
 
 // CABundleSourceSigningCertificate references an upstream SigningCertificate
@@ -156,21 +146,20 @@ type CABundleSourceSigningCertificate struct {
 	// SigningCertificate.
 	// When omitted, the reference defaults to this resource's
 	// metadata.namespace.
-	// When set, must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// When set, must be between 1 and 63 characters and a lowercase RFC 1123
+	// label: lowercase alphanumeric characters or '-', starting with an
+	// alphabetic character and ending with an alphanumeric character.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the upstream SigningCertificate.
-	// This field is required whenever the signingCertificate member is
-	// selected, so that the entry resolves to exactly one signer.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -184,21 +173,20 @@ type CABundleSourceCABundle struct {
 	// namespace is the metadata.namespace of the nested CABundle.
 	// When omitted, the reference defaults to this resource's
 	// metadata.namespace.
-	// When set, must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// When set, must be between 1 and 63 characters and a lowercase RFC 1123
+	// label: lowercase alphanumeric characters or '-', starting with an
+	// alphabetic character and ending with an alphanumeric character.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the nested CABundle.
-	// This field is required whenever the caBundle member is selected, so
-	// that the entry resolves to exactly one aggregated bundle.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -212,22 +200,21 @@ type CABundleSourceConfigMap struct {
 	// namespace is the metadata.namespace of the upstream ConfigMap.
 	// When omitted, the reference defaults to this resource's
 	// metadata.namespace.
-	// When set, must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// When set, must be between 1 and 63 characters and a lowercase RFC 1123
+	// label: lowercase alphanumeric characters or '-', starting with an
+	// alphabetic character and ending with an alphanumeric character.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the upstream ConfigMap holding the
 	// user-supplied CA material (for example user-ca-bundle).
-	// This field is required whenever the configMap member is selected, so
-	// that the entry resolves to exactly one ConfigMap.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -235,12 +222,12 @@ type CABundleSourceConfigMap struct {
 	Name string `json:"name,omitempty"`
 
 	// key is the ConfigMap data key holding the PEM bundle.
-	// This field is required whenever the configMap member is selected,
-	// because unmanaged ConfigMaps are not validated against a single
-	// well-known key.
-	// Must be between 1 and 253 characters.
+	// Must be between 1 and 253 characters and consist of alphanumeric
+	// characters, '-', '_' or '.'.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[-._a-zA-Z0-9]+$')",message="key must consist of alphanumeric characters, '-', '_' or '.'"
 	// +required
 	Key string `json:"key,omitempty"`
 }
@@ -271,53 +258,22 @@ const (
 // object.
 // +kubebuilder:validation:MinProperties=1
 type CABundleStatus struct {
-	// current reflects the live CA bundle observed in spec.configMap.
-	// When omitted, the backing ConfigMap has not been observed yet.
-	// +optional
-	Current CABundleStatusCurrent `json:"current,omitempty,omitzero"`
-
-	// conditions reports the most recently observed state of this resource.
-	// When set, must have at least 1 entry and must not exceed 8 entries,
-	// unique by type.
-	// When omitted, no conditions have been reported yet.
-	// The only known condition type is "Ready". Ready is "True" when the
-	// companion controller successfully read and parsed the backing
-	// ConfigMap key at the condition's observedGeneration; it is separated
-	// from signer-match convergence, which is reported only via the
-	// current thumbprints.
-	// Known reasons are "AsExpected", "ConfigMapNotFound", "KeyNotFound"
-	// and "InvalidBundle".
-	// There is no top-level observedGeneration; each condition's
-	// observedGeneration reports the generation of the spec most recently
-	// processed.
-	// +listType=map
-	// +listMapKey=type
-	// +kubebuilder:validation:MinItems=1
-	// +kubebuilder:validation:MaxItems=8
-	// +optional
-	Conditions []metav1.Condition `json:"conditions,omitempty"`
-}
-
-// CABundleStatusCurrent describes the live CA bundle observed in
-// spec.configMap.
-type CABundleStatusCurrent struct {
 	// thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
 	// the bundle: the individual lowercase hexadecimal SHA-256 DER
 	// certificate thumbprints are deduplicated, sorted lexicographically,
 	// joined with "\n", and hashed again. This makes the digest insensitive
 	// to certificate order and duplicates within the bundle.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
+	// When omitted, the backing ConfigMap has not been observed yet.
 	// +kubebuilder:validation:MinLength=64
 	// +kubebuilder:validation:MaxLength=64
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-	// +required
+	// +optional
 	Thumbprint string `json:"thumbprint,omitempty"`
 
 	// certificateThumbprints is the sorted, deduplicated list of lowercase
 	// hexadecimal SHA-256 DER thumbprints of all certificates currently
-	// present in spec.configMap, so consumers can check for individual trust
-	// anchors (for example, whether a newly rotated signer has been added)
-	// without re-parsing the bundle. Entries are unique; list order is not
+	// present in spec.configMap. Entries are unique; list order is not
 	// significant.
 	// When set, must have at least 1 entry and must not exceed 64 entries,
 	// and each entry must be exactly 64 characters drawn from 0-9 and a-f.
@@ -332,11 +288,25 @@ type CABundleStatusCurrent struct {
 	// +optional
 	CertificateThumbprints []string `json:"certificateThumbprints,omitempty"`
 
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to current.thumbprint.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
+	// conditions reports the most recently observed state of this resource.
+	// When set, must have at least 1 entry and must not exceed 8 entries,
+	// unique by type.
+	// When omitted, no conditions have been reported yet.
+	// The only known condition type is "Ready". Ready is "True" when the
+	// companion controller successfully read and parsed the backing
+	// ConfigMap key at the condition's observedGeneration. The observed
+	// bundle contents are reported separately via the thumbprint fields.
+	// Known reasons are "AsExpected", "ConfigMapNotFound", "KeyNotFound"
+	// and "InvalidBundle".
+	// There is no top-level observedGeneration; each condition's
+	// observedGeneration reports the generation of the spec most recently
+	// processed.
+	// +listType=map
+	// +listMapKey=type
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=8
+	// +optional
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
 const (

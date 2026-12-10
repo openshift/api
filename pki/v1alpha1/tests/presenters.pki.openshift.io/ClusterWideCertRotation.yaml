@@ -79,15 +79,15 @@ tests:
           - namespace: openshift-monitoring
             name: prometheus-k8s-tls
       expectedError: "Duplicate value"
-    - name: Should reject a leafCertificates namespace that is not an RFC 1123 subdomain
+    - name: Should reject a leafCertificates namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: Presenter
         spec:
           leafCertificates:
-          - namespace: "Not_Valid"
+          - namespace: "openshift.monitoring"
             name: prometheus-k8s-tls
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
     - name: Should reject a leafCertificates name that is not an RFC 1123 subdomain
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -119,7 +119,6 @@ tests:
             name: prometheus-k8s-tls
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -140,7 +139,6 @@ tests:
             name: prometheus-k8s-tls
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -170,7 +168,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expected: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: Presenter
@@ -185,7 +182,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
     - name: Should reject duplicate status leafCertificates entries
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -205,10 +201,8 @@ tests:
           leafCertificates:
           - namespace: openshift-monitoring
             name: prometheus-k8s-tls
-            lastTransitionTime: "2026-12-10T14:20:00Z"
           - namespace: openshift-monitoring
             name: prometheus-k8s-tls
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject more than 8 observedThumbprints
       initial: |
@@ -239,7 +233,6 @@ tests:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expectedStatusError: "must have at most 8 items"
     - name: Should reject duplicate observedThumbprints
       initial: |
@@ -263,7 +256,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject an observedThumbprint with a non-hex character
       initial: |
@@ -286,7 +278,6 @@ tests:
             name: prometheus-k8s-tls
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject an empty observedThumbprints list
       initial: |
@@ -308,7 +299,6 @@ tests:
           - namespace: openshift-monitoring
             name: prometheus-k8s-tls
             observedThumbprints: []
-            lastTransitionTime: "2026-12-10T14:20:00Z"
       expectedStatusError: "should have at least 1 items"
     - name: Should reject an empty status object
       initial: |

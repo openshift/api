@@ -1491,20 +1491,16 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		pkiv1alpha1.CABundleSourceSigningCertificate{}.OpenAPIModelName():                      schema_openshift_api_pki_v1alpha1_CABundleSourceSigningCertificate(ref),
 		pkiv1alpha1.CABundleSpec{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1alpha1_CABundleSpec(ref),
 		pkiv1alpha1.CABundleStatus{}.OpenAPIModelName():                                        schema_openshift_api_pki_v1alpha1_CABundleStatus(ref),
-		pkiv1alpha1.CABundleStatusCurrent{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1alpha1_CABundleStatusCurrent(ref),
 		pkiv1alpha1.LeafCertificate{}.OpenAPIModelName():                                       schema_openshift_api_pki_v1alpha1_LeafCertificate(ref),
-		pkiv1alpha1.LeafCertificateKubeconfig{}.OpenAPIModelName():                             schema_openshift_api_pki_v1alpha1_LeafCertificateKubeconfig(ref),
 		pkiv1alpha1.LeafCertificateList{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1alpha1_LeafCertificateList(ref),
 		pkiv1alpha1.LeafCertificateSecret{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1alpha1_LeafCertificateSecret(ref),
 		pkiv1alpha1.LeafCertificateSigningCertificate{}.OpenAPIModelName():                     schema_openshift_api_pki_v1alpha1_LeafCertificateSigningCertificate(ref),
 		pkiv1alpha1.LeafCertificateSpec{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1alpha1_LeafCertificateSpec(ref),
 		pkiv1alpha1.LeafCertificateStatus{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1alpha1_LeafCertificateStatus(ref),
-		pkiv1alpha1.LeafCertificateStatusCurrent{}.OpenAPIModelName():                          schema_openshift_api_pki_v1alpha1_LeafCertificateStatusCurrent(ref),
 		pkiv1alpha1.NodeLeafCertificate{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1alpha1_NodeLeafCertificate(ref),
 		pkiv1alpha1.NodeLeafCertificateCSR{}.OpenAPIModelName():                                schema_openshift_api_pki_v1alpha1_NodeLeafCertificateCSR(ref),
-		pkiv1alpha1.NodeLeafCertificateCurrentSignerNodes{}.OpenAPIModelName():                 schema_openshift_api_pki_v1alpha1_NodeLeafCertificateCurrentSignerNodes(ref),
 		pkiv1alpha1.NodeLeafCertificateList{}.OpenAPIModelName():                               schema_openshift_api_pki_v1alpha1_NodeLeafCertificateList(ref),
-		pkiv1alpha1.NodeLeafCertificateNonCurrentSignerNodes{}.OpenAPIModelName():              schema_openshift_api_pki_v1alpha1_NodeLeafCertificateNonCurrentSignerNodes(ref),
+		pkiv1alpha1.NodeLeafCertificateSignerNode{}.OpenAPIModelName():                         schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSignerNode(ref),
 		pkiv1alpha1.NodeLeafCertificateSigningCertificate{}.OpenAPIModelName():                 schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSigningCertificate(ref),
 		pkiv1alpha1.NodeLeafCertificateSpec{}.OpenAPIModelName():                               schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSpec(ref),
 		pkiv1alpha1.NodeLeafCertificateStatus{}.OpenAPIModelName():                             schema_openshift_api_pki_v1alpha1_NodeLeafCertificateStatus(ref),
@@ -1538,14 +1534,12 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		pkiv1alpha1.PublicKeyBundleSourceSigningKey{}.OpenAPIModelName():                       schema_openshift_api_pki_v1alpha1_PublicKeyBundleSourceSigningKey(ref),
 		pkiv1alpha1.PublicKeyBundleSpec{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1alpha1_PublicKeyBundleSpec(ref),
 		pkiv1alpha1.PublicKeyBundleStatus{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1alpha1_PublicKeyBundleStatus(ref),
-		pkiv1alpha1.PublicKeyBundleStatusCurrent{}.OpenAPIModelName():                          schema_openshift_api_pki_v1alpha1_PublicKeyBundleStatusCurrent(ref),
 		pkiv1alpha1.SigningCertificate{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1alpha1_SigningCertificate(ref),
 		pkiv1alpha1.SigningCertificateList{}.OpenAPIModelName():                                schema_openshift_api_pki_v1alpha1_SigningCertificateList(ref),
 		pkiv1alpha1.SigningCertificateParentSigningCertificate{}.OpenAPIModelName():            schema_openshift_api_pki_v1alpha1_SigningCertificateParentSigningCertificate(ref),
 		pkiv1alpha1.SigningCertificateSecret{}.OpenAPIModelName():                              schema_openshift_api_pki_v1alpha1_SigningCertificateSecret(ref),
 		pkiv1alpha1.SigningCertificateSpec{}.OpenAPIModelName():                                schema_openshift_api_pki_v1alpha1_SigningCertificateSpec(ref),
 		pkiv1alpha1.SigningCertificateStatus{}.OpenAPIModelName():                              schema_openshift_api_pki_v1alpha1_SigningCertificateStatus(ref),
-		pkiv1alpha1.SigningCertificateStatusCurrent{}.OpenAPIModelName():                       schema_openshift_api_pki_v1alpha1_SigningCertificateStatusCurrent(ref),
 		pkiv1alpha1.SigningKey{}.OpenAPIModelName():                                            schema_openshift_api_pki_v1alpha1_SigningKey(ref),
 		pkiv1alpha1.SigningKeyList{}.OpenAPIModelName():                                        schema_openshift_api_pki_v1alpha1_SigningKeyList(ref),
 		pkiv1alpha1.SigningKeySecretRef{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1alpha1_SigningKeySecretRef(ref),
@@ -72067,7 +72061,7 @@ func schema_openshift_api_pki_v1alpha1_CABundle(ref common.ReferenceCallback) co
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundle observes a live PEM-encoded certificate authority bundle held in a canonical same-namespace ConfigMap, and reports the aggregate trust material it contains. The upstream inputs coalesced into the bundle are declared explicitly in spec.sources so the observation graph can be traversed deterministically. CABundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "CABundle observes a live PEM-encoded certificate authority bundle held in a canonical same-namespace ConfigMap, and reports the aggregate trust material it contains. The upstream inputs coalesced into the bundle are declared explicitly in spec.sources so the observation graph can be traversed deterministically. CABundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72123,14 +72117,14 @@ func schema_openshift_api_pki_v1alpha1_CABundleConfigMap(ref common.ReferenceCal
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the same-namespace ConfigMap holding the PEM-encoded CA bundle. This field is required so the observation controller can read the canonical bundle material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the same-namespace ConfigMap holding the PEM-encoded CA bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"key": {
 						SchemaProps: spec.SchemaProps{
-							Description: "key is the ConfigMap data key holding the PEM bundle (typically \"ca-bundle.crt\"). This field is required because the backing ConfigMap is not validated against a single well-known key. Must be between 1 and 253 characters.",
+							Description: "key is the ConfigMap data key holding the PEM bundle (typically \"ca-bundle.crt\"). Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72201,7 +72195,7 @@ func schema_openshift_api_pki_v1alpha1_CABundleSource(ref common.ReferenceCallba
 				Properties: map[string]spec.Schema{
 					"type": {
 						SchemaProps: spec.SchemaProps{
-							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the live certificate of the SigningCertificate named by the signingCertificate member is coalesced into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required so that every entry resolves to exactly one upstream input.",
+							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the live certificate of the SigningCertificate named by the signingCertificate member is coalesced into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72259,14 +72253,14 @@ func schema_openshift_api_pki_v1alpha1_CABundleSourceCABundle(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the nested CABundle. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the nested CABundle. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the nested CABundle. This field is required whenever the caBundle member is selected, so that the entry resolves to exactly one aggregated bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the nested CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72287,21 +72281,21 @@ func schema_openshift_api_pki_v1alpha1_CABundleSourceConfigMap(ref common.Refere
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the upstream ConfigMap. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the upstream ConfigMap. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). This field is required whenever the configMap member is selected, so that the entry resolves to exactly one ConfigMap. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"key": {
 						SchemaProps: spec.SchemaProps{
-							Description: "key is the ConfigMap data key holding the PEM bundle. This field is required whenever the configMap member is selected, because unmanaged ConfigMaps are not validated against a single well-known key. Must be between 1 and 253 characters.",
+							Description: "key is the ConfigMap data key holding the PEM bundle. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72322,14 +72316,14 @@ func schema_openshift_api_pki_v1alpha1_CABundleSourceSigningCertificate(ref comm
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the upstream SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the upstream SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the upstream SigningCertificate. This field is required whenever the signingCertificate member is selected, so that the entry resolves to exactly one signer. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the upstream SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72350,7 +72344,7 @@ func schema_openshift_api_pki_v1alpha1_CABundleSpec(ref common.ReferenceCallback
 				Properties: map[string]spec.Schema{
 					"configMap": {
 						SchemaProps: spec.SchemaProps{
-							Description: "configMap identifies the canonical backing ConfigMap in the same namespace holding the PEM-encoded CA certificate bundle. Distribution copies (for example resourcesynccontroller copies or per-namespace kube-root-ca.crt ConfigMaps) are not modeled; this field is required to point at the canonical source.",
+							Description: "configMap identifies the canonical backing ConfigMap in the same namespace holding the PEM-encoded CA certificate bundle. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.CABundleConfigMap{}.OpenAPIModelName()),
 						},
@@ -72362,7 +72356,7 @@ func schema_openshift_api_pki_v1alpha1_CABundleSpec(ref common.ReferenceCallback
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "sources explicitly declares the upstream trust inputs coalesced into spec.configMap, enabling composable aggregation of SigningCertificate resources, nested CABundle resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required so the bundle contents always have a declared provenance.",
+							Description: "sources explicitly declares the upstream trust inputs coalesced into spec.configMap: SigningCertificate resources, nested CABundle resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72389,11 +72383,30 @@ func schema_openshift_api_pki_v1alpha1_CABundleStatus(ref common.ReferenceCallba
 				Description: "CABundleStatus is the observed state of a CABundle. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"current": {
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "current reflects the live CA bundle observed in spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.CABundleStatusCurrent{}.OpenAPIModelName()),
+							Description: "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing ConfigMap has not been observed yet.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"certificateThumbprints": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "set",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "certificateThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 DER thumbprints of all certificates currently present in spec.configMap. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 64 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual certificate thumbprints of the bundle have not been reported yet.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Type:   []string{"string"},
+										Format: "",
+									},
+								},
+							},
 						},
 					},
 					"conditions": {
@@ -72406,7 +72419,7 @@ func schema_openshift_api_pki_v1alpha1_CABundleStatus(ref common.ReferenceCallba
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read and parsed the backing ConfigMap key at the condition's observedGeneration; it is separated from signer-match convergence, which is reported only via the current thumbprints. Known reasons are \"AsExpected\", \"ConfigMapNotFound\", \"KeyNotFound\" and \"InvalidBundle\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read and parsed the backing ConfigMap key at the condition's observedGeneration. The observed bundle contents are reported separately via the thumbprint fields. Known reasons are \"AsExpected\", \"ConfigMapNotFound\", \"KeyNotFound\" and \"InvalidBundle\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72421,55 +72434,7 @@ func schema_openshift_api_pki_v1alpha1_CABundleStatus(ref common.ReferenceCallba
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.CABundleStatusCurrent{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_CABundleStatusCurrent(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "CABundleStatusCurrent describes the live CA bundle observed in spec.configMap.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"thumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"certificateThumbprints": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "certificateThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 DER thumbprints of all certificates currently present in spec.configMap, so consumers can check for individual trust anchors (for example, whether a newly rotated signer has been added) without re-parsing the bundle. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 64 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual certificate thumbprints of the bundle have not been reported yet.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
-				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
-			},
-		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
+			metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -72477,7 +72442,7 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificate(ref common.ReferenceCallb
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificate observes a live leaf (end-entity) certificate held in a canonical Secret in its namespace, and reports the signer it was issued by. LeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "LeafCertificate observes a live leaf (end-entity) certificate held in a canonical Secret in its namespace, and reports the signer it was issued by. LeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72521,27 +72486,6 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificate(ref common.ReferenceCallb
 		},
 		Dependencies: []string{
 			pkiv1alpha1.LeafCertificateSpec{}.OpenAPIModelName(), pkiv1alpha1.LeafCertificateStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_LeafCertificateKubeconfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificateKubeconfig locates the kubeconfig inside a Kubeconfig-type Secret.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"key": {
-						SchemaProps: spec.SchemaProps{
-							Description: "key is the Secret data key holding the kubeconfig whose client-certificate-data carries the leaf certificate. This field is required whenever the kubeconfig member is selected, because kubeconfig Secrets have no single well-known key. Must be between 1 and 253 characters.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-				},
-				Required: []string{"key"},
-			},
-		},
 	}
 }
 
@@ -72599,49 +72543,27 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateSecret(ref common.Referenc
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificateSecret identifies the canonical Secret backing a LeafCertificate. The secret member is a discriminated union selecting where in the Secret the certificate material is read from. The kubeconfig member is required when type is \"Kubeconfig\", and forbidden otherwise.",
+				Description: "LeafCertificateSecret identifies the canonical Secret backing a LeafCertificate.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the same-namespace Secret holding the leaf certificate. This field is required so the observation controller can read the canonical certificate material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the same-namespace Secret holding the leaf certificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"type": {
+					"key": {
 						SchemaProps: spec.SchemaProps{
-							Description: "type selects where in the Secret the leaf certificate material is read from. Valid values are \"TLS\" and \"Kubeconfig\". When set to \"TLS\", the PEM certificate chain is read from the standard \"tls.crt\" key of the Secret. When set to \"Kubeconfig\", the kubeconfig stored in the Secret is read from the data key named by the kubeconfig member, and the certificate is taken from its client-certificate-data field. This field is required so that every leaf resolves to exactly one backing artifact layout.",
+							Description: "key is the Secret data key holding the leaf certificate material: either a PEM-encoded certificate chain (for example \"tls.crt\"), or a kubeconfig whose client-certificate-data field carries the certificate. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"kubeconfig": {
-						SchemaProps: spec.SchemaProps{
-							Description: "kubeconfig names the Secret data key holding the kubeconfig to parse when type is \"Kubeconfig\". Required when type is \"Kubeconfig\", and forbidden otherwise (when type is \"TLS\" the certificate is read from \"tls.crt\" instead). The data key it names must be a valid Secret key of between 1 and 253 characters.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.LeafCertificateKubeconfig{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"name", "type"},
-			},
-			VendorExtensible: spec.VendorExtensible{
-				Extensions: spec.Extensions{
-					"x-kubernetes-unions": []interface{}{
-						map[string]interface{}{
-							"discriminator": "type",
-							"fields-to-discriminateBy": map[string]interface{}{
-								"kubeconfig": "Kubeconfig",
-								"name":       "Name",
-							},
-						},
-					},
-				},
+				Required: []string{"name", "key"},
 			},
 		},
-		Dependencies: []string{
-			pkiv1alpha1.LeafCertificateKubeconfig{}.OpenAPIModelName()},
 	}
 }
 
@@ -72654,14 +72576,14 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateSigningCertificate(ref com
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the SigningCertificate that issues this leaf certificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the SigningCertificate that issues this leaf certificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the SigningCertificate that issues this leaf certificate. This field is required so the observation controller resolves exactly one signing parent. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the SigningCertificate that issues this leaf certificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72682,14 +72604,14 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateSpec(ref common.ReferenceC
 				Properties: map[string]spec.Schema{
 					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificate references the canonical SigningCertificate that issues this leaf certificate. Cross-namespace references are supported and must target the canonical signer resource. This field is required so the observation controller can verify the leaf cryptographically against the signer's live state.",
+							Description: "signingCertificate references the canonical SigningCertificate that issues this leaf certificate. Cross-namespace references are supported and must target the canonical signer resource. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.LeafCertificateSigningCertificate{}.OpenAPIModelName()),
 						},
 					},
 					"secret": {
 						SchemaProps: spec.SchemaProps{
-							Description: "secret identifies the canonical backing Secret holding this leaf certificate in the same namespace. Distribution copies created by resourcesynccontroller or the service-ca injector are not modeled; this field is required to point at the canonical source.",
+							Description: "secret identifies the canonical backing Secret holding this leaf certificate in the same namespace. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.LeafCertificateSecret{}.OpenAPIModelName()),
 						},
@@ -72710,11 +72632,18 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateStatus(ref common.Referenc
 				Description: "LeafCertificateStatus is the observed state of a LeafCertificate. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"current": {
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "current reflects the live leaf certificate currently stored in spec.secret. When omitted, the backing Secret has not been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.LeafCertificateStatusCurrent{}.OpenAPIModelName()),
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded leaf certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing Secret has not been observed yet.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"signingCertificateThumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's current certificate, populated only when this leaf cryptographically verifies against that live current signer. It is omitted mid-rotation while the leaf is still validly signed by a prior signer; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
+							Type:        []string{"string"},
+							Format:      "",
 						},
 					},
 					"conditions": {
@@ -72727,7 +72656,7 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateStatus(ref common.Referenc
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller read and parsed spec.secret and resolved and read spec.signingCertificate at the condition's observedGeneration. It is separated from signer-match status, which is reported only via current.signingCertificateThumbprint. Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\" and \"SigningCertificateNotFound\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller read and parsed spec.secret and resolved and read spec.signingCertificate at the condition's observedGeneration. It is separated from signer-match status, which is reported only via the signingCertificateThumbprint field. Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\" and \"SigningCertificateNotFound\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72742,43 +72671,7 @@ func schema_openshift_api_pki_v1alpha1_LeafCertificateStatus(ref common.Referenc
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.LeafCertificateStatusCurrent{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_LeafCertificateStatusCurrent(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificateStatusCurrent describes the live leaf certificate currently stored in spec.secret.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"thumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded leaf certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"signingCertificateThumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's status.current certificate, populated only when this leaf cryptographically verifies against that live current signer. It is omitted mid-rotation while the leaf is still validly signed by a prior signer; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint or current.signingCertificateThumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
-				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
-			},
-		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
+			metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -72786,7 +72679,7 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificate(ref common.ReferenceC
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodeLeafCertificate observes per-node CSR-backed leaf certificates that are unique per Node (for example kubelet serving or client certificates, or OVN-Kubernetes IPsec certificates) across the fleet selected by spec.nodeSelector. It is cluster-scoped because it models state that scales per-node, and it is self-presenting: there is deliberately no companion Presenter or NodePresenter resource for it. NodeLeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps, CSRs or Nodes, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "NodeLeafCertificate observes per-node CSR-backed leaf certificates that are unique per Node (for example kubelet serving or client certificates, or OVN-Kubernetes IPsec certificates) across the fleet selected by spec.nodeSelector. It is cluster-scoped because it models state that scales per-node, and it is self-presenting: there is deliberately no companion Presenter or NodePresenter resource for it. NodeLeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps, CSRs or Nodes, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72842,60 +72735,13 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateCSR(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"signerName": {
 						SchemaProps: spec.SchemaProps{
-							Description: "signerName is the exact Kubernetes CSR spec.signerName minting these certificates (for example \"kubernetes.io/kubelet-serving\"). This field is required so that fleet inspection attributes certificates to the correct signer workflow. Must be between 1 and 253 characters, a lowercase DNS subdomain, a \"/\", then a name of alphanumeric characters, '-' and '_' starting and ending with an alphanumeric character or \"_\".",
+							Description: "signerName is the exact Kubernetes CSR spec.signerName minting these certificates (for example \"kubernetes.io/kubelet-serving\"). Must be between 1 and 253 characters, a lowercase DNS subdomain, a \"/\", then a name of alphanumeric characters, '-' and '_' starting and ending with an alphanumeric character or \"_\". This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 				},
 				Required: []string{"signerName"},
-			},
-		},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateCurrentSignerNodes(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "NodeLeafCertificateCurrentSignerNodes summarizes the Nodes whose active certificate verified against the live current signer.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"signingCertificateThumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of the referenced SigningCertificate's live status.current certificate that the summarized Nodes verified against. Recording the exact verified thumbprint (rather than just a count) prevents stale-status races right after a signer rotation. Must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"nodeCount": {
-						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-							Type:        []string{"integer"},
-							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
-						},
-					},
-				},
-				Required: []string{"signingCertificateThumbprint", "nodeCount"},
 			},
 		},
 	}
@@ -72951,41 +72797,29 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateList(ref common.Refere
 	}
 }
 
-func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateNonCurrentSignerNodes(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSignerNode(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodeLeafCertificateNonCurrentSignerNodes summarizes the inspected Nodes whose active certificate did not verify against the current signer.",
+				Description: "NodeLeafCertificateSignerNode summarizes the matching Nodes whose active leaf certificate verifies against one particular signer thumbprint.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
+					"signingCertificateThumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of the SigningCertificate certificate that the summarized Nodes' active leaf certificates verified against. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of inspected matching Nodes in this bucket. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
 						},
 					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
-						},
-					},
 				},
-				Required: []string{"nodeCount"},
+				Required: []string{"signingCertificateThumbprint", "nodeCount"},
 			},
 		},
 	}
@@ -73000,14 +72834,14 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSigningCertificate(ref
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the SigningCertificate issuing these per-node certificates. This field is required because NodeLeafCertificate is cluster-scoped and has no namespace of its own to default to. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the SigningCertificate issuing these per-node certificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the SigningCertificate issuing these per-node certificates. This field is required so the observation controller resolves exactly one signing parent for the whole fleet. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the SigningCertificate issuing these per-node certificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73028,14 +72862,14 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateSpec(ref common.Refere
 				Properties: map[string]spec.Schema{
 					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificate references the canonical SigningCertificate that issues these per-node certificates. This field is required so the observation controller can partition the fleet by verification against the signer's live state.",
+							Description: "signingCertificate references the canonical SigningCertificate that issues these per-node certificates. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.NodeLeafCertificateSigningCertificate{}.OpenAPIModelName()),
 						},
 					},
 					"csr": {
 						SchemaProps: spec.SchemaProps{
-							Description: "csr identifies the Kubernetes CertificateSigningRequest workflow that mints these certificates. This field is required so that fleet inspection attributes certificates to the correct signer workflow.",
+							Description: "csr identifies the Kubernetes CertificateSigningRequest workflow that mints these certificates. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.NodeLeafCertificateCSR{}.OpenAPIModelName()),
 						},
@@ -73059,21 +72893,28 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateStatus(ref common.Refe
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodeLeafCertificateStatus reports the O(1) fleet aggregation of observed per-node certificates, partitioned into three mutually exclusive buckets over all Nodes matching spec.nodeSelector. When set, at least one property must be set: status is never an empty object.",
+				Description: "NodeLeafCertificateStatus reports the O(1) fleet aggregation of observed per-node certificates over all Nodes matching spec.nodeSelector. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"currentSignerNodes": {
-						SchemaProps: spec.SchemaProps{
-							Description: "currentSignerNodes summarizes the matching Nodes whose active leaf certificate cryptographically verified against the referenced SigningCertificate's live status.current. The bucket also records the exact signer thumbprint verified against, which prevents stale-status races right after a signer rotation. When omitted, fleet inspection has not produced a result yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.NodeLeafCertificateCurrentSignerNodes{}.OpenAPIModelName()),
+					"signerNodes": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"signingCertificateThumbprint",
+								},
+								"x-kubernetes-list-type": "map",
+							},
 						},
-					},
-					"nonCurrentSignerNodes": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nonCurrentSignerNodes summarizes the inspected matching Nodes whose active certificate did not verify against currentSignerNodes.signingCertificateThumbprint, for example Nodes still holding certificates signed by a prior signer mid-rotation. Rotation orchestration fails closed on a non-zero nodeCount during contraction. When omitted, fleet inspection has not produced a result yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.NodeLeafCertificateNonCurrentSignerNodes{}.OpenAPIModelName()),
+							Description: "signerNodes aggregates the inspected matching Nodes by the signer thumbprint their active leaf certificate cryptographically verifies against, one entry per distinct thumbprint. The fleet is converged on the referenced signer only when signerNodes holds a single entry for that signer's live thumbprint: stale-signer entries during a rotation must not be mistaken for convergence. Entries are unique by signingCertificateThumbprint. When set, must have at least 1 entry and must not exceed 8 entries. When omitted, fleet inspection has not produced a result yet.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1alpha1.NodeLeafCertificateSignerNode{}.OpenAPIModelName()),
+									},
+								},
+							},
 						},
 					},
 					"unobservedNodes": {
@@ -73081,12 +72922,6 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateStatus(ref common.Refe
 							Description: "unobservedNodes summarizes the matching Nodes whose certificate could not be inspected, for example Nodes that are NotReady or unreachable. Rotation orchestration applies its dead-node policy to this bucket. When omitted, fleet inspection has not produced a result yet.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.NodeLeafCertificateUnobservedNodes{}.OpenAPIModelName()),
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to any of the three fleet buckets. This is the only top-level status timestamp in the pki.openshift.io API group. When omitted, no bucket has ever been written.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
 						},
 					},
 					"conditions": {
@@ -73099,7 +72934,7 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateStatus(ref common.Refe
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved spec.signingCertificate at the condition's observedGeneration and completed fleet inspection; lagging or offline Nodes are reported via nonCurrentSignerNodes and unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\", \"SigningCertificateNotFound\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved spec.signingCertificate at the condition's observedGeneration and completed fleet inspection; lagging or offline Nodes are reported via signerNodes and unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\", \"SigningCertificateNotFound\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -73114,7 +72949,7 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateStatus(ref common.Refe
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.NodeLeafCertificateCurrentSignerNodes{}.OpenAPIModelName(), pkiv1alpha1.NodeLeafCertificateNonCurrentSignerNodes{}.OpenAPIModelName(), pkiv1alpha1.NodeLeafCertificateUnobservedNodes{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName(), metav1.Time{}.OpenAPIModelName()},
+			pkiv1alpha1.NodeLeafCertificateSignerNode{}.OpenAPIModelName(), pkiv1alpha1.NodeLeafCertificateUnobservedNodes{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -73127,28 +72962,9 @@ func schema_openshift_api_pki_v1alpha1_NodeLeafCertificateUnobservedNodes(ref co
 				Properties: map[string]spec.Schema{
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
 						},
 					},
 				},
@@ -73162,7 +72978,7 @@ func schema_openshift_api_pki_v1alpha1_NodePresenter(ref common.ReferenceCallbac
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodePresenter observes the certificates presented by per-node workloads, covering per-node DaemonSets presenting a shared Secret-backed LeafCertificate (for example node-exporter, dns-default, ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The presented state is aggregated per referenced leaf into O(1) buckets keyed by leaf thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodePresenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "NodePresenter observes the certificates presented by per-node workloads, covering per-node DaemonSets presenting a shared Secret-backed LeafCertificate (for example node-exporter, dns-default, ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The presented state is aggregated per referenced leaf into O(1) buckets keyed by leaf thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodePresenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -73268,35 +73084,16 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterObservedThumbprint(ref commo
 				Properties: map[string]spec.Schema{
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certs[0] presented by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certs[0] presented by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of inspected matching Nodes presenting this thumbprint. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of inspected matching Nodes presenting this thumbprint. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
 						},
 					},
 				},
@@ -73330,7 +73127,7 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterSpec(ref common.ReferenceCal
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "leafCertificates lists the canonical LeafCertificate resources presented on each matching Node. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the presented state is always fully declared.",
+							Description: "leafCertificates lists the canonical LeafCertificate resources presented on each matching Node. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -73359,14 +73156,14 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterSpecLeafCertificate(ref comm
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced LeafCertificate. This field is required because NodePresenter is cluster-scoped and has no namespace of its own to default to, and because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced LeafCertificate. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced LeafCertificate. This field is required so the observation controller resolves exactly one leaf certificate per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced LeafCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73382,7 +73179,7 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterStatus(ref common.ReferenceC
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodePresenterStatus is the observed state of a NodePresenter. There is intentionally no top-level status timestamp: each entry carries its own lastTransitionTime. When set, at least one property must be set: status is never an empty object.",
+				Description: "NodePresenterStatus is the observed state of a NodePresenter. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"leafCertificates": {
@@ -73452,14 +73249,14 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterStatusLeafCertificate(ref co
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73485,18 +73282,12 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterStatusLeafCertificate(ref co
 							},
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"namespace", "name", "lastTransitionTime"},
+				Required: []string{"namespace", "name"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.NodePresenterObservedThumbprint{}.OpenAPIModelName(), metav1.Time{}.OpenAPIModelName()},
+			pkiv1alpha1.NodePresenterObservedThumbprint{}.OpenAPIModelName()},
 	}
 }
 
@@ -73509,28 +73300,9 @@ func schema_openshift_api_pki_v1alpha1_NodePresenterUnobservedNodes(ref common.R
 				Properties: map[string]spec.Schema{
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of matching Nodes that could not be inspected. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
 						},
 					},
 				},
@@ -73544,7 +73316,7 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifier(ref common.ReferenceCallback
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodeVerifier observes the trust state of per-node verifying workloads, covering both host daemons (for example kubelet, cri-o, or host IPsec) and per-node DaemonSets (for example ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The trust state is aggregated per referenced bundle into O(1) buckets keyed by bundle thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodeVerifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "NodeVerifier observes the trust state of per-node verifying workloads, covering both host daemons (for example kubelet, cri-o, or host IPsec) and per-node DaemonSets (for example ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The trust state is aggregated per referenced bundle into O(1) buckets keyed by bundle thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodeVerifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -73650,35 +73422,16 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierObservedThumbprint(ref common
 				Properties: map[string]spec.Schema{
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 canonical digest of the CABundle held by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 canonical digest of the CABundle held by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of inspected matching Nodes holding this thumbprint. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of inspected matching Nodes holding this thumbprint. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
 						},
 					},
 				},
@@ -73712,7 +73465,7 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierSpec(ref common.ReferenceCall
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "caBundles lists the canonical CABundle resources verified on each matching Node. Only X.509 CA bundle verification is modeled on this kind. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the per-node verification workload is always fully declared.",
+							Description: "caBundles lists the canonical CABundle resources verified on each matching Node. Only X.509 CA bundle verification is modeled on this kind. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -73741,14 +73494,14 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierSpecCABundle(ref common.Refer
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced CABundle. This field is required because NodeVerifier is cluster-scoped and has no namespace of its own to default to, and because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced CABundle. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced CABundle. This field is required so the observation controller resolves exactly one bundle per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73764,7 +73517,7 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierStatus(ref common.ReferenceCa
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "NodeVerifierStatus is the observed state of a NodeVerifier. There is intentionally no top-level status timestamp: each entry carries its own lastTransitionTime. When set, at least one property must be set: status is never an empty object.",
+				Description: "NodeVerifierStatus is the observed state of a NodeVerifier. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"caBundles": {
@@ -73834,14 +73587,14 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierStatusCABundle(ref common.Ref
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73867,18 +73620,12 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierStatusCABundle(ref common.Ref
 							},
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"namespace", "name", "lastTransitionTime"},
+				Required: []string{"namespace", "name"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.NodeVerifierObservedThumbprint{}.OpenAPIModelName(), metav1.Time{}.OpenAPIModelName()},
+			pkiv1alpha1.NodeVerifierObservedThumbprint{}.OpenAPIModelName()},
 	}
 }
 
@@ -73891,28 +73638,9 @@ func schema_openshift_api_pki_v1alpha1_NodeVerifierUnobservedNodes(ref common.Re
 				Properties: map[string]spec.Schema{
 					"nodeCount": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nodeCount is the total number of matching Nodes that could not be inspected. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
+							Description: "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 							Type:        []string{"integer"},
 							Format:      "int32",
-						},
-					},
-					"sampleNodes": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
 						},
 					},
 				},
@@ -73926,7 +73654,7 @@ func schema_openshift_api_pki_v1alpha1_Presenter(ref common.ReferenceCallback) c
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "Presenter observes the certificates a fixed, low-cardinality workload presents in TLS handshakes (serving or client): together, metadata.namespace and metadata.name identify the workload (for example a Deployment, StatefulSet or StaticPod). The presented state is checked against the LeafCertificate references in spec, and status reports which leaf thumbprints the workload's replicas actually present. Reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Presenter captures workload identity and runtime presented state only. Presenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "Presenter observes the certificates a fixed, low-cardinality workload presents in TLS handshakes (serving or client): together, metadata.namespace and metadata.name identify the workload (for example a Deployment, StatefulSet or StaticPod). The presented state is checked against the LeafCertificate references in spec, and status reports which leaf thumbprints the workload's replicas actually present. Reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Presenter captures workload identity and runtime presented state only. Presenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -74041,7 +73769,7 @@ func schema_openshift_api_pki_v1alpha1_PresenterSpec(ref common.ReferenceCallbac
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "leafCertificates lists the canonical LeafCertificate resources presented by this workload in serving or client TLS handshakes. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the presented state is always fully declared.",
+							Description: "leafCertificates lists the canonical LeafCertificate resources presented by this workload in serving or client TLS handshakes. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -74070,14 +73798,14 @@ func schema_openshift_api_pki_v1alpha1_PresenterSpecLeafCertificate(ref common.R
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced LeafCertificate. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced LeafCertificate. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced LeafCertificate. This field is required so the observation controller resolves exactly one leaf certificate per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced LeafCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74156,14 +73884,14 @@ func schema_openshift_api_pki_v1alpha1_PresenterStatusLeafCertificate(ref common
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74187,18 +73915,10 @@ func schema_openshift_api_pki_v1alpha1_PresenterStatusLeafCertificate(ref common
 							},
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"namespace", "name", "lastTransitionTime"},
+				Required: []string{"namespace", "name"},
 			},
 		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
 	}
 }
 
@@ -74206,7 +73926,7 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundle(ref common.ReferenceCallb
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "PublicKeyBundle observes a live bundle of PEM-encoded asymmetric public keys (for example, the public key set used to verify service-account tokens) held in a canonical same-namespace ConfigMap, with one public key per ConfigMap data key. PublicKeyBundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "PublicKeyBundle observes a live bundle of PEM-encoded asymmetric public keys (for example, the public key set used to verify service-account tokens) held in a canonical same-namespace ConfigMap, with one public key per ConfigMap data key. PublicKeyBundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -74262,7 +73982,7 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleConfigMap(ref common.Refer
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the same-namespace ConfigMap holding the public key bundle, one PEM public key per data key. This field is required so the observation controller can read the canonical key material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the same-namespace ConfigMap holding the public key bundle, one PEM public key per data key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74333,7 +74053,7 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleSource(ref common.Referenc
 				Properties: map[string]spec.Schema{
 					"type": {
 						SchemaProps: spec.SchemaProps{
-							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningKey\", the only supported value. When set to \"SigningKey\", the public key set is derived from the live staged and active state of the SigningKey resource named by the signingKey member. The union is extensible to further source kinds in future. This field is required so that every entry resolves to exactly one upstream input.",
+							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningKey\", the only supported value. When set to \"SigningKey\", the public key set is derived from the live staged and active state of the SigningKey resource named by the signingKey member. The union is extensible to further source kinds in future. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74375,14 +74095,14 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleSourceSigningKey(ref commo
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the upstream SigningKey. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the upstream SigningKey. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the upstream SigningKey. This field is required whenever the signingKey member is selected, so that the entry resolves to exactly one signing key resource. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the upstream SigningKey. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74403,14 +74123,14 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleSpec(ref common.ReferenceC
 				Properties: map[string]spec.Schema{
 					"configMap": {
 						SchemaProps: spec.SchemaProps{
-							Description: "configMap identifies the canonical backing ConfigMap in the same namespace. Every ConfigMap data key is read and must hold exactly one PEM-encoded public key (for example service-account-001.pub), which is why no data key is named here. This field is required so the observation controller can read the canonical key material.",
+							Description: "configMap identifies the canonical backing ConfigMap in the same namespace. Every ConfigMap data key is read and must hold exactly one PEM-encoded public key (for example service-account-001.pub). This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.PublicKeyBundleConfigMap{}.OpenAPIModelName()),
 						},
 					},
 					"sources": {
 						SchemaProps: spec.SchemaProps{
-							Description: "sources lists the upstream inputs coalesced into spec.configMap. It mirrors the CABundle sources union and is extensible to further source kinds in future, but is currently constrained to exactly one entry of type \"SigningKey\", so the bundle always has a declared and unambiguous provenance. Must contain exactly 1 entry. This field is required.",
+							Description: "sources lists the upstream inputs coalesced into spec.configMap. It is currently constrained to exactly one entry of type \"SigningKey\". Must contain exactly 1 entry. This field is required.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -74437,11 +74157,30 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleStatus(ref common.Referenc
 				Description: "PublicKeyBundleStatus is the observed state of a PublicKeyBundle. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"current": {
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "current reflects the live public keys observed across all data keys of spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.PublicKeyBundleStatusCurrent{}.OpenAPIModelName()),
+							Description: "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER public key thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to key order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing ConfigMap has not been observed yet.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"publicKeyThumbprints": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "set",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "publicKeyThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently present in spec.configMap. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 16 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual public key thumbprints of the bundle have not been reported yet.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Type:   []string{"string"},
+										Format: "",
+									},
+								},
+							},
 						},
 					},
 					"conditions": {
@@ -74469,55 +74208,7 @@ func schema_openshift_api_pki_v1alpha1_PublicKeyBundleStatus(ref common.Referenc
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.PublicKeyBundleStatusCurrent{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_PublicKeyBundleStatusCurrent(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "PublicKeyBundleStatusCurrent describes the live public keys observed in spec.configMap.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"thumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER public key thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to key order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"publicKeyThumbprints": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-type": "set",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "publicKeyThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently present across spec.configMap, so consumers can check for individual trust anchors (for example, whether a newly staged key has been added) without re-parsing the bundle. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 16 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual public key thumbprints of the bundle have not been reported yet.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Type:   []string{"string"},
-										Format: "",
-									},
-								},
-							},
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
-				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
-			},
-		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
+			metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -74525,7 +74216,7 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificate(ref common.ReferenceCa
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertificate observes a live X.509 signing (certificate authority) certificate held in a canonical same-namespace Secret, and reports its cryptographic relationship to an optional parent signer. Together with the other pki.openshift.io kinds it forms a read-only, live-state observation graph over the cluster's PKI: the companion controller resolves the references in spec, parses the backing artifacts, and reports what it sees in status. It mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "SigningCertificate observes a live X.509 signing (certificate authority) certificate held in a canonical same-namespace Secret, and reports its cryptographic relationship to an optional parent signer. Together with the other pki.openshift.io kinds it forms a read-only, live-state observation graph over the cluster's PKI: the companion controller resolves the references in spec, parses the backing artifacts, and reports what it sees in status. It mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -74631,14 +74322,14 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateParentSigningCertificat
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the parent SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the parent SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the parent SigningCertificate. This field is required whenever signingCertificate is specified, so that intermediate signers resolve to exactly one parent. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the parent SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74659,7 +74350,7 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateSecret(ref common.Refer
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the same-namespace Secret holding the signing certificate in its \"tls.crt\" key. This field is required so the observation controller can read the canonical certificate material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the same-namespace Secret holding the signing certificate in its \"tls.crt\" key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74680,7 +74371,7 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateSpec(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"secret": {
 						SchemaProps: spec.SchemaProps{
-							Description: "secret identifies the canonical backing Secret in the same namespace that holds this signing certificate. The certificate is always read from the standard TLS key \"tls.crt\" of that Secret. Distribution copies created by resourcesynccontroller or other sync mechanisms are not modeled; this field is required to point at the canonical source.",
+							Description: "secret identifies the canonical backing Secret in the same namespace that holds this signing certificate. The certificate is always read from the standard TLS key \"tls.crt\" of that Secret. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.SigningCertificateSecret{}.OpenAPIModelName()),
 						},
@@ -74708,11 +74399,18 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateStatus(ref common.Refer
 				Description: "SigningCertificateStatus is the observed state of a SigningCertificate. When set, at least one property must be set: status is never an empty object.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"current": {
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "current reflects the live signing certificate currently stored in spec.secret. It is updated immediately when spec.secret changes, even while a split signing workload is still rolling out, so downstream trust propagation can proceed in parallel with the signer rollout. When omitted, the backing Secret has not been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1alpha1.SigningCertificateStatusCurrent{}.OpenAPIModelName()),
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded active signing certificate, always computed over certs[0] in the PEM chain read from spec.secret. It is updated immediately when spec.secret changes, even while a split signing workload is still rolling out. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing Secret has not been observed yet.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"signingCertificateThumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's current certificate. It is populated only for intermediate signers, and only when this certificate cryptographically verifies against that live current parent. It is omitted for root signers and during a rotation while the certificate is still signed by a prior parent; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
+							Type:        []string{"string"},
+							Format:      "",
 						},
 					},
 					"conditions": {
@@ -74725,7 +74423,7 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateStatus(ref common.Refer
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved the spec references and read and parsed the backing artifact at the condition's observedGeneration; specifically:\n 1. spec.secret was read and parsed at observedGeneration,\n 2. for intermediate signers, spec.signingCertificate was resolved and\n    readable, and\n 3. for split signers (multiple signing replicas, such as csr-signer or\n    the service-ca signer), all active signing replicas have loaded\n    status.current.thumbprint.\nReady holds \"False\" with reason \"SignerRolloutInProgress\" while signing replicas are still converging onto status.current.thumbprint; this is separated from the cryptographic parent verification reported via current.signingCertificateThumbprint, which never flips Ready to \"False\". Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\", \"SigningCertificateNotFound\" and \"SignerRolloutInProgress\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+							Description: "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved the spec references and read and parsed the backing artifact at the condition's observedGeneration; specifically:\n 1. spec.secret was read and parsed at observedGeneration,\n 2. for intermediate signers, spec.signingCertificate was resolved and\n    readable, and\n 3. for split signers (multiple signing replicas, such as csr-signer or\n    the service-ca signer), all active signing replicas have loaded\n    status.thumbprint.\nReady holds \"False\" with reason \"SignerRolloutInProgress\" while signing replicas are still converging onto status.thumbprint; this is separated from the cryptographic parent verification reported via signingCertificateThumbprint, which never flips Ready to \"False\". Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\", \"SigningCertificateNotFound\" and \"SignerRolloutInProgress\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -74740,43 +74438,7 @@ func schema_openshift_api_pki_v1alpha1_SigningCertificateStatus(ref common.Refer
 			},
 		},
 		Dependencies: []string{
-			pkiv1alpha1.SigningCertificateStatusCurrent{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1alpha1_SigningCertificateStatusCurrent(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertificateStatusCurrent describes the live signing certificate currently stored in spec.secret.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"thumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded active signing certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"signingCertificateThumbprint": {
-						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's status.current certificate. It is populated only for intermediate signers, and only when this certificate cryptographically verifies against that live current parent. It is omitted for root signers and during a rotation while the certificate is still signed by a prior parent; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint or current.signingCertificateThumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
-				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
-			},
-		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
+			metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -74784,7 +74446,7 @@ func schema_openshift_api_pki_v1alpha1_SigningKey(ref common.ReferenceCallback) 
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningKey observes a live raw asymmetric signing key (for example a bound or legacy service-account token signing key) held in canonical Secrets, across the staged and active slots of its rotation workflow. SigningKey is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "SigningKey observes a live raw asymmetric signing key (for example a bound or legacy service-account token signing key) held in canonical Secrets, across the staged and active slots of its rotation workflow. SigningKey is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -74890,21 +74552,21 @@ func schema_openshift_api_pki_v1alpha1_SigningKeySecretRef(ref common.ReferenceC
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced Secret. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced Secret. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced Secret. This field is required so the observation controller can read the canonical key material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced Secret. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"key": {
 						SchemaProps: spec.SchemaProps{
-							Description: "key is the Secret data key holding the raw private key material. This field is required because raw asymmetric signing keys have no standard Secret key (unlike TLS certificate Secrets). Must be between 1 and 253 characters.",
+							Description: "key is the Secret data key holding the raw private key material. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -74925,14 +74587,14 @@ func schema_openshift_api_pki_v1alpha1_SigningKeySecrets(ref common.ReferenceCal
 				Properties: map[string]spec.Schema{
 					"staged": {
 						SchemaProps: spec.SchemaProps{
-							Description: "staged references the canonical Secret where newly generated private keys are staged before promotion. This field is required so the staging slot is always observed.",
+							Description: "staged references the canonical Secret where newly generated private keys are staged before promotion. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.SigningKeySecretRef{}.OpenAPIModelName()),
 						},
 					},
 					"active": {
 						SchemaProps: spec.SchemaProps{
-							Description: "active references the canonical Secret promoted for live signing after all downstream PublicKeyBundle verifiers trust the staged public key. This field is required so the active slot is always observed.",
+							Description: "active references the canonical Secret promoted for live signing after all downstream PublicKeyBundle verifiers trust the staged public key. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.SigningKeySecretRef{}.OpenAPIModelName()),
 						},
@@ -74955,7 +74617,7 @@ func schema_openshift_api_pki_v1alpha1_SigningKeySpec(ref common.ReferenceCallba
 				Properties: map[string]spec.Schema{
 					"secrets": {
 						SchemaProps: spec.SchemaProps{
-							Description: "secrets identifies the canonical staged and active Secrets holding this raw asymmetric signing key. Operand distribution copies are not modeled, and per the canonical-sources rule only the canonical Secrets are referenced. This field is required so both slots of the key rotation workflow are always observed.",
+							Description: "secrets identifies the canonical staged and active Secrets holding this raw asymmetric signing key. This field is required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.SigningKeySecrets{}.OpenAPIModelName()),
 						},
@@ -74978,7 +74640,7 @@ func schema_openshift_api_pki_v1alpha1_SigningKeyStatus(ref common.ReferenceCall
 				Properties: map[string]spec.Schema{
 					"staged": {
 						SchemaProps: spec.SchemaProps{
-							Description: "staged reflects the live private key currently stored in spec.secrets.staged. The desired downstream PublicKeyBundle key set is always the union of the staged and active thumbprints, so consumers treat both slots as trusted while a new key is staged. When omitted, the staged Secret has not been observed yet.",
+							Description: "staged reflects the live private key currently stored in spec.secrets.staged. When omitted, the staged Secret has not been observed yet.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1alpha1.SigningKeyStatusStaged{}.OpenAPIModelName()),
 						},
@@ -75047,23 +74709,15 @@ func schema_openshift_api_pki_v1alpha1_SigningKeyStatusActive(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to active.thumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
+				Required: []string{"thumbprint"},
 			},
 		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
 	}
 }
 
@@ -75076,23 +74730,15 @@ func schema_openshift_api_pki_v1alpha1_SigningKeyStatusStaged(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to staged.thumbprint. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"thumbprint", "lastTransitionTime"},
+				Required: []string{"thumbprint"},
 			},
 		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
 	}
 }
 
@@ -75100,7 +74746,7 @@ func schema_openshift_api_pki_v1alpha1_Verifier(ref common.ReferenceCallback) co
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "Verifier observes the trust state of a fixed, low-cardinality verifying workload (for example a StaticPod, Deployment or StatefulSet): together, metadata.namespace and metadata.name identify the workload. The workload is verified against the trust bundles referenced from spec, and status reports which bundle thumbprints its replicas have actually loaded. The reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Verifier captures workload identity and runtime trust state only. Verifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+				Description: "Verifier observes the trust state of a fixed, low-cardinality verifying workload (for example a StaticPod, Deployment or StatefulSet): together, metadata.namespace and metadata.name identify the workload. The workload is verified against the trust bundles referenced from spec, and status reports which bundle thumbprints its replicas have actually loaded. The reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Verifier captures workload identity and runtime trust state only. Verifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -75201,7 +74847,7 @@ func schema_openshift_api_pki_v1alpha1_VerifierSpec(ref common.ReferenceCallback
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "VerifierSpec declares the trust bundles a verifying workload uses. The two lists are individually optional, but at least one entry must be present across them combined: a verifier that verifies nothing is a configuration error.",
+				Description: "VerifierSpec declares the trust bundles a verifying workload uses. The two lists are individually optional, but at least one entry must be present across them combined.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"caBundles": {
@@ -75265,14 +74911,14 @@ func schema_openshift_api_pki_v1alpha1_VerifierSpecCABundle(ref common.Reference
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced CABundle. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced CABundle. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced CABundle. This field is required so the observation controller resolves exactly one bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -75293,14 +74939,14 @@ func schema_openshift_api_pki_v1alpha1_VerifierSpecPublicKeyBundle(ref common.Re
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced PublicKeyBundle. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced PublicKeyBundle. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced PublicKeyBundle. This field is required so the observation controller resolves exactly one bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced PublicKeyBundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -75401,14 +75047,14 @@ func schema_openshift_api_pki_v1alpha1_VerifierStatusCABundle(ref common.Referen
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -75432,18 +75078,10 @@ func schema_openshift_api_pki_v1alpha1_VerifierStatusCABundle(ref common.Referen
 							},
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"namespace", "name", "lastTransitionTime"},
+				Required: []string{"namespace", "name"},
 			},
 		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
 	}
 }
 
@@ -75456,14 +75094,14 @@ func schema_openshift_api_pki_v1alpha1_VerifierStatusPublicKeyBundle(ref common.
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the metadata.namespace of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "namespace is the metadata.namespace of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the metadata.name of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+							Description: "name is the metadata.name of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -75487,18 +75125,10 @@ func schema_openshift_api_pki_v1alpha1_VerifierStatusPublicKeyBundle(ref common.
 							},
 						},
 					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
-							Ref:         ref(metav1.Time{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"namespace", "name", "lastTransitionTime"},
+				Required: []string{"namespace", "name"},
 			},
 		},
-		Dependencies: []string{
-			metav1.Time{}.OpenAPIModelName()},
 	}
 }
 

@@ -7,7 +7,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=signingkeys,scope=Namespaced
 // +kubebuilder:subresource:status
-// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/XXXXX
+// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/3230
 // +openshift:file-pattern=cvoRunLevel=0000_10,operatorName=pki-operator,operatorOrdering=01
 // +openshift:enable:FeatureGate=ClusterWideCertRotation
 // +openshift:compatibility-gen:level=4
@@ -18,10 +18,6 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // part of the read-only, live-state pki.openshift.io observation graph: the
 // companion controller mutates no Secrets, ConfigMaps or workloads, and spec
 // holds references only.
-//
-// TODO: the api-approved.openshift.io annotation above is a placeholder;
-// replace XXXXX with the real openshift/api pull request number once this
-// API has one.
 //
 // Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
 type SigningKey struct {
@@ -41,17 +37,14 @@ type SigningKey struct {
 	// thumbprints currently loaded by the signing workload.
 	// When omitted, the backing Secrets have not been observed yet.
 	// +optional
-	Status SigningKeyStatus `json:"status,omitempty,omitzero"`
+	Status SigningKeyStatus `json:"status,omitzero"`
 }
 
 // SigningKeySpec references the canonical Secrets backing a SigningKey.
 type SigningKeySpec struct {
 	// secrets identifies the canonical staged and active Secrets holding
-	// this raw asymmetric signing key. Operand distribution copies are not
-	// modeled, and per the canonical-sources rule only the canonical
-	// Secrets are referenced.
-	// This field is required so both slots of the key rotation workflow are
-	// always observed.
+	// this raw asymmetric signing key.
+	// This field is required.
 	// +required
 	Secrets SigningKeySecrets `json:"secrets,omitzero"`
 }
@@ -61,14 +54,14 @@ type SigningKeySpec struct {
 type SigningKeySecrets struct {
 	// staged references the canonical Secret where newly generated private
 	// keys are staged before promotion.
-	// This field is required so the staging slot is always observed.
+	// This field is required.
 	// +required
 	Staged SigningKeySecretRef `json:"staged,omitzero"`
 
 	// active references the canonical Secret promoted for live signing
 	// after all downstream PublicKeyBundle verifiers trust the staged
 	// public key.
-	// This field is required so the active slot is always observed.
+	// This field is required.
 	// +required
 	Active SigningKeySecretRef `json:"active,omitzero"`
 }
@@ -79,21 +72,20 @@ type SigningKeySecretRef struct {
 	// namespace is the metadata.namespace of the referenced Secret.
 	// When omitted, the reference defaults to this resource's
 	// metadata.namespace.
-	// When set, must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// When set, must be between 1 and 63 characters and a lowercase RFC 1123
+	// label: lowercase alphanumeric characters or '-', starting with an
+	// alphabetic character and ending with an alphanumeric character.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced Secret.
-	// This field is required so the observation controller can read the
-	// canonical key material.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -101,11 +93,12 @@ type SigningKeySecretRef struct {
 	Name string `json:"name,omitempty"`
 
 	// key is the Secret data key holding the raw private key material.
-	// This field is required because raw asymmetric signing keys have no
-	// standard Secret key (unlike TLS certificate Secrets).
-	// Must be between 1 and 253 characters.
+	// Must be between 1 and 253 characters and consist of alphanumeric
+	// characters, '-', '_' or '.'.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[-._a-zA-Z0-9]+$')",message="key must consist of alphanumeric characters, '-', '_' or '.'"
 	// +required
 	Key string `json:"key,omitempty"`
 }
@@ -116,18 +109,16 @@ type SigningKeySecretRef struct {
 // +kubebuilder:validation:MinProperties=1
 type SigningKeyStatus struct {
 	// staged reflects the live private key currently stored in
-	// spec.secrets.staged. The desired downstream PublicKeyBundle key set is
-	// always the union of the staged and active thumbprints, so consumers
-	// treat both slots as trusted while a new key is staged.
+	// spec.secrets.staged.
 	// When omitted, the staged Secret has not been observed yet.
 	// +optional
-	Staged SigningKeyStatusStaged `json:"staged,omitempty,omitzero"`
+	Staged SigningKeyStatusStaged `json:"staged,omitzero"`
 
 	// active reflects the live private key currently stored in
 	// spec.secrets.active, the key promoted for live signing.
 	// When omitted, the active Secret has not been observed yet.
 	// +optional
-	Active SigningKeyStatusActive `json:"active,omitempty,omitzero"`
+	Active SigningKeyStatusActive `json:"active,omitzero"`
 
 	// observedActiveThumbprints is the sorted, deduplicated list of SPKI DER
 	// thumbprints currently loaded in memory across all running replicas of
@@ -179,17 +170,12 @@ type SigningKeyStatusStaged struct {
 	// public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is
 	// algorithm-agnostic and invariant across PEM block headers.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=64
 	// +kubebuilder:validation:MaxLength=64
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +required
 	Thumbprint string `json:"thumbprint,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to staged.thumbprint.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 // SigningKeyStatusActive describes the live private key currently stored in
@@ -199,17 +185,12 @@ type SigningKeyStatusActive struct {
 	// public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is
 	// algorithm-agnostic and invariant across PEM block headers.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=64
 	// +kubebuilder:validation:MaxLength=64
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +required
 	Thumbprint string `json:"thumbprint,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to active.thumbprint.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 const (

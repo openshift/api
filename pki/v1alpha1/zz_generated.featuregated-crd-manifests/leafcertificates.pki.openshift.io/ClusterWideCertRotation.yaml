@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api-approved.openshift.io: https://github.com/openshift/api/pull/3230
     api.openshift.io/filename-cvo-runlevel: "0000_10"
     api.openshift.io/filename-operator: pki-operator
     api.openshift.io/filename-ordering: "01"
@@ -26,9 +26,6 @@ spec:
           by. LeafCertificate is part of the read-only, live-state
           pki.openshift.io observation graph: the companion controller mutates no
           Secrets, ConfigMaps or workloads, and spec holds references only.
-
-          replace XXXXX with the real openshift/api pull request number once this
-          API has one.
 
           Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
         properties:
@@ -58,89 +55,56 @@ spec:
                 description: |-
                   secret identifies the canonical backing Secret holding this leaf
                   certificate in the same namespace.
-                  Distribution copies created by resourcesynccontroller or the
-                  service-ca injector are not modeled; this field is required to point
-                  at the canonical source.
+                  This field is required.
                 properties:
-                  kubeconfig:
+                  key:
                     description: |-
-                      kubeconfig names the Secret data key holding the kubeconfig to parse
-                      when type is "Kubeconfig".
-                      Required when type is "Kubeconfig", and forbidden otherwise (when type
-                      is "TLS" the certificate is read from "tls.crt" instead).
-                      The data key it names must be a valid Secret key of between 1 and 253
-                      characters.
-                    properties:
-                      key:
-                        description: |-
-                          key is the Secret data key holding the kubeconfig whose
-                          client-certificate-data carries the leaf certificate.
-                          This field is required whenever the kubeconfig member is selected,
-                          because kubeconfig Secrets have no single well-known key.
-                          Must be between 1 and 253 characters.
-                        maxLength: 253
-                        minLength: 1
-                        type: string
-                    required:
-                    - key
-                    type: object
+                      key is the Secret data key holding the leaf certificate material:
+                      either a PEM-encoded certificate chain (for example "tls.crt"), or a
+                      kubeconfig whose client-certificate-data field carries the certificate.
+                      Must be between 1 and 253 characters and consist of alphanumeric
+                      characters, '-', '_' or '.'.
+                      This field is required.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: key must consist of alphanumeric characters, '-', '_'
+                        or '.'
+                      rule: self.matches('^[-._a-zA-Z0-9]+$')
                   name:
                     description: |-
                       name is the metadata.name of the same-namespace Secret holding the
                       leaf certificate.
-                      This field is required so the observation controller can read the
-                      canonical certificate material.
                       Must be between 1 and 253 characters and a lowercase RFC 1123
                       subdomain: alphanumeric characters, '-' or '.', starting and ending
                       with an alphanumeric character.
+                      This field is required.
                     maxLength: 253
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
                     - message: name must be a lowercase RFC 1123 subdomain
                       rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
-                  type:
-                    description: |-
-                      type selects where in the Secret the leaf certificate material is read
-                      from.
-                      Valid values are "TLS" and "Kubeconfig".
-                      When set to "TLS", the PEM certificate chain is read from the standard
-                      "tls.crt" key of the Secret.
-                      When set to "Kubeconfig", the kubeconfig stored in the Secret is read
-                      from the data key named by the kubeconfig member, and the certificate
-                      is taken from its client-certificate-data field.
-                      This field is required so that every leaf resolves to exactly one
-                      backing artifact layout.
-                    enum:
-                    - TLS
-                    - Kubeconfig
-                    type: string
                 required:
+                - key
                 - name
-                - type
                 type: object
-                x-kubernetes-validations:
-                - message: kubeconfig is required when type is Kubeconfig, and forbidden
-                    otherwise
-                  rule: 'has(self.type) && self.type == ''Kubeconfig'' ? has(self.kubeconfig)
-                    : !has(self.kubeconfig)'
               signingCertificate:
                 description: |-
                   signingCertificate references the canonical SigningCertificate that
                   issues this leaf certificate. Cross-namespace references are supported
                   and must target the canonical signer resource.
-                  This field is required so the observation controller can verify the
-                  leaf cryptographically against the signer's live state.
+                  This field is required.
                 properties:
                   name:
                     description: |-
                       name is the metadata.name of the SigningCertificate that issues this
                       leaf certificate.
-                      This field is required so the observation controller resolves exactly
-                      one signing parent.
                       Must be between 1 and 253 characters and a lowercase RFC 1123
                       subdomain: alphanumeric characters, '-' or '.', starting and ending
                       with an alphanumeric character.
+                      This field is required.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -153,15 +117,15 @@ spec:
                       issues this leaf certificate.
                       When omitted, the reference defaults to this resource's
                       metadata.namespace.
-                      When set, must be between 1 and 253 characters and a lowercase RFC 1123
-                      subdomain: alphanumeric characters, '-' or '.', starting and ending
-                      with an alphanumeric character.
-                    maxLength: 253
+                      When set, must be between 1 and 63 characters and a lowercase RFC 1123
+                      label: lowercase alphanumeric characters or '-', starting with an
+                      alphabetic character and ending with an alphanumeric character.
+                    maxLength: 63
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
-                    - message: namespace must be a lowercase RFC 1123 subdomain
-                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                    - message: namespace must be a lowercase RFC 1123 label
+                      rule: self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')
                 required:
                 - name
                 type: object
@@ -186,7 +150,7 @@ spec:
                   companion controller read and parsed spec.secret and resolved and
                   read spec.signingCertificate at the condition's observedGeneration.
                   It is separated from signer-match status, which is reported only via
-                  current.signingCertificateThumbprint.
+                  the signingCertificateThumbprint field.
                   Known reasons are "AsExpected", "SecretNotFound",
                   "InvalidCertificate" and "SigningCertificateNotFound".
                   There is no top-level observedGeneration; each condition's
@@ -252,52 +216,36 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
-              current:
+              signingCertificateThumbprint:
                 description: |-
-                  current reflects the live leaf certificate currently stored in
-                  spec.secret.
+                  signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER
+                  thumbprint of spec.signingCertificate's current certificate, populated
+                  only when this leaf cryptographically verifies against that live
+                  current signer. It is omitted mid-rotation while the leaf is still
+                  validly signed by a prior signer; omitting this field does not flip
+                  Ready to "False".
+                  When set, must be exactly 64 characters drawn from 0-9 and a-f.
+                maxLength: 64
+                minLength: 64
+                type: string
+                x-kubernetes-validations:
+                - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                    64 characters drawn from 0-9 and a-f'
+                  rule: self.matches('^[0-9a-f]{64}$')
+              thumbprint:
+                description: |-
+                  thumbprint is the lowercase hexadecimal SHA-256 digest of the
+                  DER-encoded leaf certificate, always computed over certs[0] in the PEM
+                  chain read from spec.secret.
+                  Must be exactly 64 characters drawn from 0-9 and a-f.
                   When omitted, the backing Secret has not been observed yet.
-                properties:
-                  lastTransitionTime:
-                    description: |-
-                      lastTransitionTime is the RFC 3339 timestamp of the most recent change
-                      to current.thumbprint or current.signingCertificateThumbprint.
-                      This field is required so consumers can detect every live-state change.
-                    format: date-time
-                    type: string
-                  signingCertificateThumbprint:
-                    description: |-
-                      signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER
-                      thumbprint of spec.signingCertificate's status.current certificate,
-                      populated only when this leaf cryptographically verifies against that
-                      live current signer. It is omitted mid-rotation while the leaf is
-                      still validly signed by a prior signer; omitting this field does not
-                      flip Ready to "False".
-                      When set, must be exactly 64 characters drawn from 0-9 and a-f.
-                    maxLength: 64
-                    minLength: 64
-                    type: string
-                    x-kubernetes-validations:
-                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
-                        64 characters drawn from 0-9 and a-f'
-                      rule: self.matches('^[0-9a-f]{64}$')
-                  thumbprint:
-                    description: |-
-                      thumbprint is the lowercase hexadecimal SHA-256 digest of the
-                      DER-encoded leaf certificate, always computed over certs[0] in the PEM
-                      chain read from spec.secret.
-                      Must be exactly 64 characters drawn from 0-9 and a-f.
-                    maxLength: 64
-                    minLength: 64
-                    type: string
-                    x-kubernetes-validations:
-                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
-                        64 characters drawn from 0-9 and a-f'
-                      rule: self.matches('^[0-9a-f]{64}$')
-                required:
-                - lastTransitionTime
-                - thumbprint
-                type: object
+                maxLength: 64
+                minLength: 64
+                type: string
+                x-kubernetes-validations:
+                - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                    64 characters drawn from 0-9 and a-f'
+                  rule: self.matches('^[0-9a-f]{64}$')
             type: object
         required:
         - metadata

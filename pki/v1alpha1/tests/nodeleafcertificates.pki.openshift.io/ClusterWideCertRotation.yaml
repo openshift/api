@@ -136,17 +136,17 @@ tests:
           csr:
             signerName: kubernetes.io/-kubelet-serving
       expectedError: "signerName must be a Kubernetes CSR signer name"
-    - name: Should reject a signingCertificate namespace that is not an RFC 1123 subdomain
+    - name: Should reject a signingCertificate namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
         spec:
           signingCertificate:
-            namespace: "Not_Valid"
+            namespace: "openshift.controller.manager.operator"
             name: csr-signer
           csr:
             signerName: kubernetes.io/kubelet-serving
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
   onUpdate:
     - name: Should be able to write a full fleet status through the status subresource
       initial: |
@@ -168,23 +168,13 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          currentSignerNodes:
-            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             nodeCount: 245
-            sampleNodes:
-            - worker-1
-            - worker-2
-          nonCurrentSignerNodes:
+          - signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             nodeCount: 3
-            sampleNodes:
-            - worker-12
-            - worker-41
-            - worker-88
           unobservedNodes:
             nodeCount: 1
-            sampleNodes:
-            - worker-99
-          lastTransitionTime: "2026-12-10T14:25:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -202,23 +192,13 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          currentSignerNodes:
-            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             nodeCount: 245
-            sampleNodes:
-            - worker-1
-            - worker-2
-          nonCurrentSignerNodes:
+          - signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             nodeCount: 3
-            sampleNodes:
-            - worker-12
-            - worker-41
-            - worker-88
           unobservedNodes:
             nodeCount: 1
-            sampleNodes:
-            - worker-99
-          lastTransitionTime: "2026-12-10T14:25:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -226,7 +206,7 @@ tests:
             reason: AsExpected
             message: ""
             lastTransitionTime: "2026-12-10T14:25:00Z"
-    - name: Should be able to write a status with buckets only
+    - name: Should be able to write a status with signerNodes only
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -246,8 +226,9 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          unobservedNodes:
-            nodeCount: 0
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: 249
       expected: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -258,9 +239,10 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          unobservedNodes:
-            nodeCount: 0
-    - name: Should reject a negative nodeCount
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: 249
+    - name: Should reject an empty signerNodes list
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -280,11 +262,9 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          currentSignerNodes:
-            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            nodeCount: -1
-      expectedStatusError: "should be greater than or equal to 0"
-    - name: Should reject more than 10 sampleNodes
+          signerNodes: []
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject more than 8 signerNodes entries
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -304,22 +284,18 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          nonCurrentSignerNodes:
-            nodeCount: 11
-            sampleNodes:
-            - worker-1
-            - worker-2
-            - worker-3
-            - worker-4
-            - worker-5
-            - worker-6
-            - worker-7
-            - worker-8
-            - worker-9
-            - worker-10
-            - worker-11
-      expectedStatusError: "must have at most 10 items"
-    - name: Should reject duplicate sampleNodes
+          signerNodes:
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", nodeCount: 1}
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac", nodeCount: 2}
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad", nodeCount: 3}
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae", nodeCount: 4}
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaf", nodeCount: 5}
+          - {signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0", nodeCount: 6}
+          - {signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", nodeCount: 7}
+          - {signingCertificateThumbprint: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", nodeCount: 8}
+          - {signingCertificateThumbprint: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", nodeCount: 9}
+      expectedStatusError: "must have at most 8 items"
+    - name: Should reject duplicate signerNodes entries
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -339,13 +315,13 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          unobservedNodes:
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: 1
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             nodeCount: 2
-            sampleNodes:
-            - worker-99
-            - worker-99
       expectedStatusError: "Duplicate value"
-    - name: Should reject a sampleNodes entry that is not an RFC 1123 subdomain
+    - name: Should reject a signerNodes entry without a signingCertificateThumbprint
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -365,12 +341,10 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          unobservedNodes:
-            nodeCount: 1
-            sampleNodes:
-            - "Worker_99"
-      expectedStatusError: "node name must be a lowercase RFC 1123 subdomain"
-    - name: Should reject a currentSignerNodes without a signingCertificateThumbprint
+          signerNodes:
+          - nodeCount: 2
+      expectedStatusError: "status.signerNodes[0].signingCertificateThumbprint: Required value"
+    - name: Should reject a signerNodes entry without a nodeCount
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -390,10 +364,10 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          currentSignerNodes:
-            nodeCount: 2
-      expectedStatusError: "status.currentSignerNodes.signingCertificateThumbprint: Required value"
-    - name: Should reject a bucket signingCertificateThumbprint with a non-hex character
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "nodeCount"
+    - name: Should reject a signerNodes entry with a non-hex signingCertificateThumbprint
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeLeafCertificate
@@ -413,10 +387,57 @@ tests:
           csr:
             signerName: kubernetes.io/kubelet-serving
         status:
-          currentSignerNodes:
-            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
             nodeCount: 2
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a negative signernodes nodeCount
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          signerNodes:
+          - signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: -1
+      expectedStatusError: "should be greater than or equal to 0"
+    - name: Should reject a negative unobservedNodes nodeCount
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          unobservedNodes:
+            nodeCount: -1
+      expectedStatusError: "should be greater than or equal to 0"
     - name: Should reject an empty status object
       initial: |
         apiVersion: pki.openshift.io/v1alpha1

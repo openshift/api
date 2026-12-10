@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api-approved.openshift.io: https://github.com/openshift/api/pull/3230
     api.openshift.io/filename-cvo-runlevel: "0000_10"
     api.openshift.io/filename-operator: pki-operator
     api.openshift.io/filename-ordering: "01"
@@ -30,9 +30,6 @@ spec:
           is part of the read-only, live-state pki.openshift.io observation graph:
           the companion controller mutates no Secrets, ConfigMaps, CSRs or Nodes,
           and spec holds references only.
-
-          replace XXXXX with the real openshift/api pull request number once this
-          API has one.
 
           Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
         properties:
@@ -62,18 +59,16 @@ spec:
                 description: |-
                   csr identifies the Kubernetes CertificateSigningRequest workflow that
                   mints these certificates.
-                  This field is required so that fleet inspection attributes certificates
-                  to the correct signer workflow.
+                  This field is required.
                 properties:
                   signerName:
                     description: |-
                       signerName is the exact Kubernetes CSR spec.signerName minting these
                       certificates (for example "kubernetes.io/kubelet-serving").
-                      This field is required so that fleet inspection attributes
-                      certificates to the correct signer workflow.
                       Must be between 1 and 253 characters, a lowercase DNS subdomain, a
                       "/", then a name of alphanumeric characters, '-' and '_' starting and
                       ending with an alphanumeric character or "_".
+                      This field is required.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -139,18 +134,16 @@ spec:
                 description: |-
                   signingCertificate references the canonical SigningCertificate that
                   issues these per-node certificates.
-                  This field is required so the observation controller can partition the
-                  fleet by verification against the signer's live state.
+                  This field is required.
                 properties:
                   name:
                     description: |-
                       name is the metadata.name of the SigningCertificate issuing these
                       per-node certificates.
-                      This field is required so the observation controller resolves exactly
-                      one signing parent for the whole fleet.
                       Must be between 1 and 253 characters and a lowercase RFC 1123
                       subdomain: alphanumeric characters, '-' or '.', starting and ending
                       with an alphanumeric character.
+                      This field is required.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -161,17 +154,16 @@ spec:
                     description: |-
                       namespace is the metadata.namespace of the SigningCertificate issuing
                       these per-node certificates.
-                      This field is required because NodeLeafCertificate is cluster-scoped
-                      and has no namespace of its own to default to.
-                      Must be between 1 and 253 characters and a lowercase RFC 1123
-                      subdomain: alphanumeric characters, '-' or '.', starting and ending
-                      with an alphanumeric character.
-                    maxLength: 253
+                      Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+                      lowercase alphanumeric characters or '-', starting with an alphabetic
+                      character and ending with an alphanumeric character.
+                      This field is required.
+                    maxLength: 63
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
-                    - message: namespace must be a lowercase RFC 1123 subdomain
-                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                    - message: namespace must be a lowercase RFC 1123 label
+                      rule: self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')
                 required:
                 - name
                 - namespace
@@ -196,7 +188,7 @@ spec:
                   The only known condition type is "Ready". Ready is "True" when the
                   companion controller resolved spec.signingCertificate at the
                   condition's observedGeneration and completed fleet inspection;
-                  lagging or offline Nodes are reported via nonCurrentSignerNodes and
+                  lagging or offline Nodes are reported via signerNodes and
                   unobservedNodes and do not by themselves flip Ready to "False".
                   Known reasons are "AsExpected", "SigningCertificateNotFound" and
                   "ObservationFailed".
@@ -263,115 +255,55 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
-              currentSignerNodes:
+              signerNodes:
                 description: |-
-                  currentSignerNodes summarizes the matching Nodes whose active leaf
-                  certificate cryptographically verified against the referenced
-                  SigningCertificate's live status.current. The bucket also records the
-                  exact signer thumbprint verified against, which prevents stale-status
-                  races right after a signer rotation.
+                  signerNodes aggregates the inspected matching Nodes by the signer
+                  thumbprint their active leaf certificate cryptographically verifies
+                  against, one entry per distinct thumbprint. The fleet is converged on
+                  the referenced signer only when signerNodes holds a single entry for
+                  that signer's live thumbprint: stale-signer entries during a rotation
+                  must not be mistaken for convergence.
+                  Entries are unique by signingCertificateThumbprint.
+                  When set, must have at least 1 entry and must not exceed 8 entries.
                   When omitted, fleet inspection has not produced a result yet.
-                properties:
-                  nodeCount:
-                    description: |-
-                      nodeCount is the total number of matching Nodes in this bucket.
-                      This field is required so the bucket is a complete, O(1) summary;
-                      sampleNodes alone may be truncated.
-                      Must be at least 0.
-                    format: int32
-                    minimum: 0
-                    type: integer
-                  sampleNodes:
-                    description: |-
-                      sampleNodes is a bounded sample of metadata.names of Nodes in this
-                      bucket, for inspection and debugging; it makes no completeness
-                      guarantee.
-                      When set, must not exceed 10 entries, and entries must be unique.
-                      When omitted, no sample names are included; nodeCount still reflects
-                      the entire bucket.
-                      Each entry must be between 1 and 253 characters and a lowercase RFC
-                      1123 subdomain: alphanumeric characters, '-' or '.', starting and
-                      ending with an alphanumeric character.
-                    items:
-                      maxLength: 253
-                      minLength: 1
+                items:
+                  description: |-
+                    NodeLeafCertificateSignerNode summarizes the matching Nodes whose active
+                    leaf certificate verifies against one particular signer thumbprint.
+                  properties:
+                    nodeCount:
+                      description: |-
+                        nodeCount is the total number of inspected matching Nodes in this
+                        bucket.
+                        Must be at least 0.
+                        This field is required.
+                      format: int32
+                      minimum: 0
+                      type: integer
+                    signingCertificateThumbprint:
+                      description: |-
+                        signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER
+                        thumbprint of the SigningCertificate certificate that the summarized
+                        Nodes' active leaf certificates verified against.
+                        Must be exactly 64 characters drawn from 0-9 and a-f.
+                        This field is required.
+                      maxLength: 64
+                      minLength: 64
                       type: string
                       x-kubernetes-validations:
-                      - message: node name must be a lowercase RFC 1123 subdomain
-                        rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
-                    maxItems: 10
-                    type: array
-                    x-kubernetes-list-type: set
-                  signingCertificateThumbprint:
-                    description: |-
-                      signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER
-                      thumbprint of the referenced SigningCertificate's live status.current
-                      certificate that the summarized Nodes verified against. Recording the
-                      exact verified thumbprint (rather than just a count) prevents
-                      stale-status races right after a signer rotation.
-                      Must be exactly 64 characters drawn from 0-9 and a-f.
-                    maxLength: 64
-                    minLength: 64
-                    type: string
-                    x-kubernetes-validations:
-                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
-                        64 characters drawn from 0-9 and a-f'
-                      rule: self.matches('^[0-9a-f]{64}$')
-                required:
-                - nodeCount
+                      - message: 'must be a lowercase hexadecimal SHA-256 digest:
+                          exactly 64 characters drawn from 0-9 and a-f'
+                        rule: self.matches('^[0-9a-f]{64}$')
+                  required:
+                  - nodeCount
+                  - signingCertificateThumbprint
+                  type: object
+                maxItems: 8
+                minItems: 1
+                type: array
+                x-kubernetes-list-map-keys:
                 - signingCertificateThumbprint
-                type: object
-              lastTransitionTime:
-                description: |-
-                  lastTransitionTime is the RFC 3339 timestamp of the most recent change
-                  to any of the three fleet buckets. This is the only top-level status
-                  timestamp in the pki.openshift.io API group.
-                  When omitted, no bucket has ever been written.
-                format: date-time
-                type: string
-              nonCurrentSignerNodes:
-                description: |-
-                  nonCurrentSignerNodes summarizes the inspected matching Nodes whose
-                  active certificate did not verify against
-                  currentSignerNodes.signingCertificateThumbprint, for example Nodes
-                  still holding certificates signed by a prior signer mid-rotation.
-                  Rotation orchestration fails closed on a non-zero nodeCount during
-                  contraction.
-                  When omitted, fleet inspection has not produced a result yet.
-                properties:
-                  nodeCount:
-                    description: |-
-                      nodeCount is the total number of matching Nodes in this bucket.
-                      This field is required so the bucket is a complete, O(1) summary;
-                      sampleNodes alone may be truncated.
-                      Must be at least 0.
-                    format: int32
-                    minimum: 0
-                    type: integer
-                  sampleNodes:
-                    description: |-
-                      sampleNodes is a bounded sample of metadata.names of Nodes in this
-                      bucket, for inspection and debugging; it makes no completeness
-                      guarantee.
-                      When set, must not exceed 10 entries, and entries must be unique.
-                      When omitted, no sample names are included; nodeCount still reflects
-                      the entire bucket.
-                      Each entry must be between 1 and 253 characters and a lowercase RFC
-                      1123 subdomain: alphanumeric characters, '-' or '.', starting and
-                      ending with an alphanumeric character.
-                    items:
-                      maxLength: 253
-                      minLength: 1
-                      type: string
-                      x-kubernetes-validations:
-                      - message: node name must be a lowercase RFC 1123 subdomain
-                        rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
-                    maxItems: 10
-                    type: array
-                    x-kubernetes-list-type: set
-                required:
-                - nodeCount
-                type: object
+                x-kubernetes-list-type: map
               unobservedNodes:
                 description: |-
                   unobservedNodes summarizes the matching Nodes whose certificate could
@@ -381,34 +313,13 @@ spec:
                 properties:
                   nodeCount:
                     description: |-
-                      nodeCount is the total number of matching Nodes in this bucket.
-                      This field is required so the bucket is a complete, O(1) summary;
-                      sampleNodes alone may be truncated.
+                      nodeCount is the total number of matching Nodes that could not be
+                      inspected.
                       Must be at least 0.
+                      This field is required.
                     format: int32
                     minimum: 0
                     type: integer
-                  sampleNodes:
-                    description: |-
-                      sampleNodes is a bounded sample of metadata.names of Nodes in this
-                      bucket, for inspection and debugging; it makes no completeness
-                      guarantee.
-                      When set, must not exceed 10 entries, and entries must be unique.
-                      When omitted, no sample names are included; nodeCount still reflects
-                      the entire bucket.
-                      Each entry must be between 1 and 253 characters and a lowercase RFC
-                      1123 subdomain: alphanumeric characters, '-' or '.', starting and
-                      ending with an alphanumeric character.
-                    items:
-                      maxLength: 253
-                      minLength: 1
-                      type: string
-                      x-kubernetes-validations:
-                      - message: node name must be a lowercase RFC 1123 subdomain
-                        rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
-                    maxItems: 10
-                    type: array
-                    x-kubernetes-list-type: set
                 required:
                 - nodeCount
                 type: object

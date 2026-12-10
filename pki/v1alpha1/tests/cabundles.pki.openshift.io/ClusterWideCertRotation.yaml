@@ -177,6 +177,19 @@ tests:
             caBundle:
               name: nested-bundle
       expectedError: "spec.configMap.key: Required value"
+    - name: Should reject a configMap key with invalid characters
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: "ca bundle.crt"
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      expectedError: "key must consist of alphanumeric characters"
     - name: Should reject an invalid source type
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -315,6 +328,20 @@ tests:
               namespace: openshift-config
               name: user-ca-bundle
       expectedError: "spec.sources[0].configMap.key"
+    - name: Should reject a ConfigMap source key with invalid characters
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: ConfigMap
+            configMap:
+              name: user-ca-bundle
+              key: "ca/bundle.crt"
+      expectedError: "key must consist of alphanumeric characters"
     - name: Should reject a backing configMap name that is not an RFC 1123 subdomain
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -328,7 +355,7 @@ tests:
             caBundle:
               name: nested-bundle
       expectedError: "name must be a lowercase RFC 1123 subdomain"
-    - name: Should reject a source namespace that is not an RFC 1123 subdomain
+    - name: Should reject a source namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: CABundle
@@ -339,9 +366,23 @@ tests:
           sources:
           - type: SigningCertificate
             signingCertificate:
-              namespace: "Not_Valid"
+              namespace: "openshift.config"
               name: csr-signer
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
+    - name: Should reject a source namespace longer than 63 characters
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              namespace: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              name: csr-signer
+      expectedError: "Too long: may not be more than 63 bytes"
   onUpdate:
     - name: Should be able to write a full status through the status subresource
       initial: |
@@ -367,12 +408,10 @@ tests:
             signingCertificate:
               name: csr-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            certificateThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          certificateThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
@@ -392,17 +431,65 @@ tests:
             signingCertificate:
               name: csr-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            certificateThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          certificateThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
             observedGeneration: 1
             reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+    - name: Should be able to write a conditions-only status
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+        status:
+          conditions:
+          - type: Ready
+            status: "False"
+            observedGeneration: 1
+            reason: ConfigMapNotFound
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+        status:
+          conditions:
+          - type: Ready
+            status: "False"
+            observedGeneration: 1
+            reason: ConfigMapNotFound
             message: ""
             lastTransitionTime: "2026-12-10T14:05:00Z"
     - name: Should reject a canonical thumbprint with a non-hex character
@@ -429,9 +516,7 @@ tests:
             caBundle:
               name: nested-bundle
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject an empty certificateThumbprints list
       initial: |
@@ -457,10 +542,8 @@ tests:
             caBundle:
               name: nested-bundle
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            certificateThumbprints: []
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          certificateThumbprints: []
       expectedStatusError: "should have at least 1 items"
     - name: Should reject duplicate certificateThumbprints
       initial: |
@@ -486,12 +569,10 @@ tests:
             caBundle:
               name: nested-bundle
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            certificateThumbprints:
-            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          certificateThumbprints:
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
       expectedStatusError: "Duplicate value"
     - name: Should reject a certificateThumbprint that is too short
       initial: |
@@ -517,11 +598,9 @@ tests:
             caBundle:
               name: nested-bundle
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            certificateThumbprints:
-            - "abc"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          certificateThumbprints:
+          - "abc"
       expectedStatusError: "in body should be at least"
     - name: Should reject an empty status object
       initial: |

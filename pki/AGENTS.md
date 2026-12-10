@@ -25,12 +25,12 @@ Secret/ConfigMap or the fixed workload they describe) and three cluster-scoped
 
 | Kind | Scope | Backing source | Upstream edges (`spec`) | Convergence signal (`status`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `SigningCertificate` | Namespaced | `Secret` (`tls.crt`) | optional parent `signingCertificate` | `current.thumbprint`, optional `current.signingCertificateThumbprint` |
-| `CABundle` | Namespaced | `ConfigMap` (`key`) | `sources[]` (`SigningCertificate` \| `CABundle` \| `ConfigMap`) | `current.thumbprint` (canonical), `current.certificateThumbprints[]` |
-| `LeafCertificate` | Namespaced | `Secret` (`TLS` \| `Kubeconfig`) | `signingCertificate` | `current.thumbprint`, `current.signingCertificateThumbprint` |
-| `NodeLeafCertificate` | Cluster | Node disk (CSR-backed) | `signingCertificate`, `csr.signerName`, `nodeSelector` | the three fleet buckets |
+| `SigningCertificate` | Namespaced | `Secret` (`tls.crt`) | optional parent `signingCertificate` | `thumbprint`, optional `signingCertificateThumbprint` |
+| `CABundle` | Namespaced | `ConfigMap` (`key`) | `sources[]` (`SigningCertificate` \| `CABundle` \| `ConfigMap`) | `thumbprint` (canonical), `certificateThumbprints[]` |
+| `LeafCertificate` | Namespaced | `Secret` (`key`: PEM chain or kubeconfig) | `signingCertificate` | `thumbprint`, optional `signingCertificateThumbprint` |
+| `NodeLeafCertificate` | Cluster | Node disk (CSR-backed) | `signingCertificate`, `csr.signerName`, `nodeSelector` | `signerNodes[]` buckets + `unobservedNodes` |
 | `SigningKey` | Namespaced | `secrets.staged` + `secrets.active` | none | `staged`/`active` thumbprints, `observedActiveThumbprints` |
-| `PublicKeyBundle` | Namespaced | `ConfigMap` (one `.pub` key per data key) | `sources[]` (single `SigningKey` for now) | `current.thumbprint` (canonical), `current.publicKeyThumbprints[]` |
+| `PublicKeyBundle` | Namespaced | `ConfigMap` (one `.pub` key per data key) | `sources[]` (single `SigningKey` for now) | `thumbprint` (canonical), `publicKeyThumbprints[]` |
 | `Verifier` | Namespaced | Workload runtime | `caBundles[]`, `publicKeyBundles[]` (≥1 combined) | per-bundle `observedThumbprints` |
 | `NodeVerifier` | Cluster | Host / `DaemonSet` runtime | `caBundles[]`, `nodeSelector` | per-bucket `observedThumbprints`, `unobservedNodes` |
 | `Presenter` | Namespaced | Workload runtime | `leafCertificates[]` | per-leaf `observedThumbprints` |
@@ -77,10 +77,10 @@ validation (exactly 64 characters, `[0-9a-f]`):
   signer rotation never flips `Ready` to `False`.
 - Signer-match convergence is reported separately: `LeafCertificate` and
   intermediate `SigningCertificate` populate
-  `status.current.signingCertificateThumbprint` **only** when the artifact
-  cryptographically verifies against the referenced signer's live
-  `status.current` (omitted mid-rotation); `NodeLeafCertificate` partitions
-  the fleet into `currentSignerNodes` / `nonCurrentSignerNodes` /
+  `status.signingCertificateThumbprint` **only** when the artifact
+  cryptographically verifies against the referenced signer's live current
+  certificate (omitted mid-rotation); `NodeLeafCertificate` aggregates the fleet
+  into `signerNodes[]` buckets keyed by verified signer thumbprint plus
   `unobservedNodes`.
 - Exclusive convergence for `Verifier`/`NodeVerifier`/`Presenter`/
   `NodePresenter` means `observedThumbprints == [target]` — a list *containing*
@@ -92,10 +92,9 @@ validation (exactly 64 characters, `[0-9a-f]`):
 - Deep-copy distributions (resourcesynccontroller copies, per-namespace
   `kube-root-ca.crt`, service-ca injections) are **never** modeled; only
   canonical source Secrets and ConfigMaps are.
-- Timestamps: per-entry `lastTransitionTime` inside status lists; the only
-  top-level status `lastTransitionTime` is on `NodeLeafCertificate` (most
-  recent change to any fleet bucket). There is no top-level
-  `status.observedGeneration` — each condition carries its own.
+- Timestamps: there are no status `lastTransitionTime` fields outside
+  `metav1.Condition`. There is no top-level `status.observedGeneration` — each
+  condition carries its own.
 
 ## 6. Feature gating & shipping
 
@@ -109,9 +108,11 @@ validation (exactly 64 characters, `[0-9a-f]`):
   glob in `hack/update-payload-crds.sh`; `hack/verify-payload-crds.sh` keeps it
   in sync. The `release.openshift.io/feature-set` annotation is derived
   automatically during generation.
-- All kinds are `v1alpha1` with compatibility level 4; the
-  `api-approved.openshift.io` marker and the gate's enhancement PR are
-  placeholders with TODO comments, replaced by the API owner at PR time.
+- All kinds are `v1alpha1` with compatibility level 4. The
+  `api-approved.openshift.io` markers point at
+  https://github.com/openshift/api/pull/3230; the gate's enhancement PR is
+  still a placeholder with a TODO comment, to be replaced once the
+  enhancement has a pull request.
 
 ## 7. Relationships
 

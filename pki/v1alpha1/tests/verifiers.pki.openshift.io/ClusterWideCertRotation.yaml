@@ -165,15 +165,15 @@ tests:
           caBundles:
           - namespace: openshift-kube-apiserver
       expectedError: "spec.caBundles[0].name: Required value"
-    - name: Should reject a publicKeyBundles namespace that is not an RFC 1123 subdomain
+    - name: Should reject a publicKeyBundles namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: Verifier
         spec:
           publicKeyBundles:
-          - namespace: "Not_Valid"
+          - namespace: "openshift.kube.apiserver.operator"
             name: bound-sa-token-signing-certs
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
     - name: Should reject a caBundles name that is not an RFC 1123 subdomain
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -211,13 +211,11 @@ tests:
             name: client-ca
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
           publicKeyBundles:
           - namespace: openshift-kube-apiserver-operator
             name: bound-sa-token-signing-certs
             observedThumbprints:
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -241,13 +239,11 @@ tests:
             name: client-ca
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
           publicKeyBundles:
           - namespace: openshift-kube-apiserver-operator
             name: bound-sa-token-signing-certs
             observedThumbprints:
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
           conditions:
           - type: Ready
             status: "True"
@@ -277,7 +273,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expected: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: Verifier
@@ -292,7 +287,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
     - name: Should reject duplicate status caBundles entries
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -312,10 +306,8 @@ tests:
           caBundles:
           - namespace: openshift-kube-apiserver
             name: client-ca
-            lastTransitionTime: "2026-12-10T14:05:00Z"
           - namespace: openshift-kube-apiserver
             name: client-ca
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject more than 8 observedThumbprints
       initial: |
@@ -346,7 +338,6 @@ tests:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expectedStatusError: "must have at most 8 items"
     - name: Should reject duplicate observedThumbprints
       initial: |
@@ -370,7 +361,6 @@ tests:
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject an observedThumbprint with a non-hex character
       initial: |
@@ -393,7 +383,6 @@ tests:
             name: client-ca
             observedThumbprints:
             - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject an empty observedThumbprints list
       initial: |
@@ -415,30 +404,7 @@ tests:
           - namespace: openshift-kube-apiserver
             name: client-ca
             observedThumbprints: []
-            lastTransitionTime: "2026-12-10T14:05:00Z"
       expectedStatusError: "should have at least 1 items"
-    - name: Should reject a status entry without lastTransitionTime
-      initial: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: Verifier
-        spec:
-          caBundles:
-          - namespace: openshift-kube-apiserver
-            name: client-ca
-      updated: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: Verifier
-        spec:
-          caBundles:
-          - namespace: openshift-kube-apiserver
-            name: client-ca
-        status:
-          caBundles:
-          - namespace: openshift-kube-apiserver
-            name: client-ca
-            observedThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      expectedStatusError: "status.caBundles[0].lastTransitionTime: Required value"
     - name: Should reject an empty status object
       initial: |
         apiVersion: pki.openshift.io/v1alpha1

@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api-approved.openshift.io: https://github.com/openshift/api/pull/3230
     api.openshift.io/filename-cvo-runlevel: "0000_10"
     api.openshift.io/filename-operator: pki-operator
     api.openshift.io/filename-ordering: "01"
@@ -28,9 +28,6 @@ spec:
           live-state pki.openshift.io observation graph: the companion controller
           mutates no Secrets, ConfigMaps or workloads, and spec holds references
           only.
-
-          replace XXXXX with the real openshift/api pull request number once this
-          API has one.
 
           Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
         properties:
@@ -60,20 +57,17 @@ spec:
                 description: |-
                   configMap identifies the canonical backing ConfigMap in the same
                   namespace. Every ConfigMap data key is read and must hold exactly one
-                  PEM-encoded public key (for example service-account-001.pub), which is
-                  why no data key is named here.
-                  This field is required so the observation controller can read the
-                  canonical key material.
+                  PEM-encoded public key (for example service-account-001.pub).
+                  This field is required.
                 properties:
                   name:
                     description: |-
                       name is the metadata.name of the same-namespace ConfigMap holding the
                       public key bundle, one PEM public key per data key.
-                      This field is required so the observation controller can read the
-                      canonical key material.
                       Must be between 1 and 253 characters and a lowercase RFC 1123
                       subdomain: alphanumeric characters, '-' or '.', starting and ending
                       with an alphanumeric character.
+                      This field is required.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -86,10 +80,7 @@ spec:
               sources:
                 description: |-
                   sources lists the upstream inputs coalesced into spec.configMap.
-                  It mirrors the CABundle sources union and is extensible to further
-                  source kinds in future, but is currently constrained to exactly one
-                  entry of type "SigningKey", so the bundle always has a declared and
-                  unambiguous provenance.
+                  It is currently constrained to exactly one entry of type "SigningKey".
                   Must contain exactly 1 entry.
                   This field is required.
                 items:
@@ -108,11 +99,10 @@ spec:
                         name:
                           description: |-
                             name is the metadata.name of the upstream SigningKey.
-                            This field is required whenever the signingKey member is selected, so
-                            that the entry resolves to exactly one signing key resource.
                             Must be between 1 and 253 characters and a lowercase RFC 1123
                             subdomain: alphanumeric characters, '-' or '.', starting and ending
                             with an alphanumeric character.
+                            This field is required.
                           maxLength: 253
                           minLength: 1
                           type: string
@@ -124,15 +114,15 @@ spec:
                             namespace is the metadata.namespace of the upstream SigningKey.
                             When omitted, the reference defaults to this resource's
                             metadata.namespace.
-                            When set, must be between 1 and 253 characters and a lowercase RFC 1123
-                            subdomain: alphanumeric characters, '-' or '.', starting and ending
-                            with an alphanumeric character.
-                          maxLength: 253
+                            When set, must be between 1 and 63 characters and a lowercase RFC 1123
+                            label: lowercase alphanumeric characters or '-', starting with an
+                            alphabetic character and ending with an alphanumeric character.
+                          maxLength: 63
                           minLength: 1
                           type: string
                           x-kubernetes-validations:
-                          - message: namespace must be a lowercase RFC 1123 subdomain
-                            rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                          - message: namespace must be a lowercase RFC 1123 label
+                            rule: self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')
                       required:
                       - name
                       type: object
@@ -144,8 +134,7 @@ spec:
                         "SigningKey", the public key set is derived from the live staged and
                         active state of the SigningKey resource named by the signingKey
                         member. The union is extensible to further source kinds in future.
-                        This field is required so that every entry resolves to exactly one
-                        upstream input.
+                        This field is required.
                       enum:
                       - SigningKey
                       type: string
@@ -245,62 +234,44 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
-              current:
+              publicKeyThumbprints:
                 description: |-
-                  current reflects the live public keys observed across all data keys of
-                  spec.configMap.
+                  publicKeyThumbprints is the sorted, deduplicated list of lowercase
+                  hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently
+                  present in spec.configMap. Entries are unique; list order is not
+                  significant.
+                  When set, must have at least 1 entry and must not exceed 16 entries,
+                  and each entry must be exactly 64 characters drawn from 0-9 and a-f.
+                  When omitted, the individual public key thumbprints of the bundle
+                  have not been reported yet.
+                items:
+                  maxLength: 64
+                  minLength: 64
+                  type: string
+                  x-kubernetes-validations:
+                  - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                      64 characters drawn from 0-9 and a-f'
+                    rule: self.matches('^[0-9a-f]{64}$')
+                maxItems: 16
+                minItems: 1
+                type: array
+                x-kubernetes-list-type: set
+              thumbprint:
+                description: |-
+                  thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
+                  the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER
+                  public key thumbprints are deduplicated, sorted lexicographically,
+                  joined with "\n", and hashed again. This makes the digest insensitive
+                  to key order and duplicates within the bundle.
+                  Must be exactly 64 characters drawn from 0-9 and a-f.
                   When omitted, the backing ConfigMap has not been observed yet.
-                properties:
-                  lastTransitionTime:
-                    description: |-
-                      lastTransitionTime is the RFC 3339 timestamp of the most recent change
-                      to current.thumbprint.
-                      This field is required so consumers can detect every live-state change.
-                    format: date-time
-                    type: string
-                  publicKeyThumbprints:
-                    description: |-
-                      publicKeyThumbprints is the sorted, deduplicated list of lowercase
-                      hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently
-                      present across spec.configMap, so consumers can check for individual
-                      trust anchors (for example, whether a newly staged key has been added)
-                      without re-parsing the bundle. Entries are unique; list order is not
-                      significant.
-                      When set, must have at least 1 entry and must not exceed 16 entries,
-                      and each entry must be exactly 64 characters drawn from 0-9 and a-f.
-                      When omitted, the individual public key thumbprints of the bundle
-                      have not been reported yet.
-                    items:
-                      maxLength: 64
-                      minLength: 64
-                      type: string
-                      x-kubernetes-validations:
-                      - message: 'must be a lowercase hexadecimal SHA-256 digest:
-                          exactly 64 characters drawn from 0-9 and a-f'
-                        rule: self.matches('^[0-9a-f]{64}$')
-                    maxItems: 16
-                    minItems: 1
-                    type: array
-                    x-kubernetes-list-type: set
-                  thumbprint:
-                    description: |-
-                      thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
-                      the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER
-                      public key thumbprints are deduplicated, sorted lexicographically,
-                      joined with "\n", and hashed again. This makes the digest insensitive
-                      to key order and duplicates within the bundle.
-                      Must be exactly 64 characters drawn from 0-9 and a-f.
-                    maxLength: 64
-                    minLength: 64
-                    type: string
-                    x-kubernetes-validations:
-                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
-                        64 characters drawn from 0-9 and a-f'
-                      rule: self.matches('^[0-9a-f]{64}$')
-                required:
-                - lastTransitionTime
-                - thumbprint
-                type: object
+                maxLength: 64
+                minLength: 64
+                type: string
+                x-kubernetes-validations:
+                - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                    64 characters drawn from 0-9 and a-f'
+                  rule: self.matches('^[0-9a-f]{64}$')
             type: object
         required:
         - metadata

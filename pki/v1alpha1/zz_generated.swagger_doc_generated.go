@@ -12,7 +12,7 @@ package v1alpha1
 
 // AUTO-GENERATED FUNCTIONS START HERE
 var map_CABundle = map[string]string{
-	"":         "CABundle observes a live PEM-encoded certificate authority bundle held in a canonical same-namespace ConfigMap, and reports the aggregate trust material it contains. The upstream inputs coalesced into the bundle are declared explicitly in spec.sources so the observation graph can be traversed deterministically. CABundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "CABundle observes a live PEM-encoded certificate authority bundle held in a canonical same-namespace ConfigMap, and reports the aggregate trust material it contains. The upstream inputs coalesced into the bundle are declared explicitly in spec.sources so the observation graph can be traversed deterministically. CABundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the observed CA bundle and its upstream trust inputs.",
 	"status":   "status reports the live CA bundle observed in spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
@@ -24,8 +24,8 @@ func (CABundle) SwaggerDoc() map[string]string {
 
 var map_CABundleConfigMap = map[string]string{
 	"":     "CABundleConfigMap references the canonical ConfigMap backing a CABundle.",
-	"name": "name is the metadata.name of the same-namespace ConfigMap holding the PEM-encoded CA bundle. This field is required so the observation controller can read the canonical bundle material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"key":  "key is the ConfigMap data key holding the PEM bundle (typically \"ca-bundle.crt\"). This field is required because the backing ConfigMap is not validated against a single well-known key. Must be between 1 and 253 characters.",
+	"name": "name is the metadata.name of the same-namespace ConfigMap holding the PEM-encoded CA bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+	"key":  "key is the ConfigMap data key holding the PEM bundle (typically \"ca-bundle.crt\"). Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 }
 
 func (CABundleConfigMap) SwaggerDoc() map[string]string {
@@ -44,7 +44,7 @@ func (CABundleList) SwaggerDoc() map[string]string {
 
 var map_CABundleSource = map[string]string{
 	"":                   "CABundleSource is a discriminated union declaring one upstream trust input coalesced into the CABundle's backing ConfigMap. Each member is required when the discriminator type selects it, and forbidden otherwise.",
-	"type":               "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the live certificate of the SigningCertificate named by the signingCertificate member is coalesced into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required so that every entry resolves to exactly one upstream input.",
+	"type":               "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the live certificate of the SigningCertificate named by the signingCertificate member is coalesced into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
 	"signingCertificate": "signingCertificate references the upstream SigningCertificate whose live certificate is coalesced into this bundle. Required when type is \"SigningCertificate\", and forbidden otherwise.",
 	"caBundle":           "caBundle references a nested, aggregated CABundle whose contents are coalesced into this bundle. Required when type is \"CABundle\", and forbidden otherwise.",
 	"configMap":          "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
@@ -56,8 +56,8 @@ func (CABundleSource) SwaggerDoc() map[string]string {
 
 var map_CABundleSourceCABundle = map[string]string{
 	"":          "CABundleSourceCABundle references a nested, aggregated CABundle coalesced into a CABundle.",
-	"namespace": "namespace is the metadata.namespace of the nested CABundle. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the nested CABundle. This field is required whenever the caBundle member is selected, so that the entry resolves to exactly one aggregated bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the nested CABundle. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the nested CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (CABundleSourceCABundle) SwaggerDoc() map[string]string {
@@ -66,9 +66,9 @@ func (CABundleSourceCABundle) SwaggerDoc() map[string]string {
 
 var map_CABundleSourceConfigMap = map[string]string{
 	"":          "CABundleSourceConfigMap references a raw ConfigMap holding unmanaged, user-supplied CA material coalesced into a CABundle.",
-	"namespace": "namespace is the metadata.namespace of the upstream ConfigMap. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). This field is required whenever the configMap member is selected, so that the entry resolves to exactly one ConfigMap. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"key":       "key is the ConfigMap data key holding the PEM bundle. This field is required whenever the configMap member is selected, because unmanaged ConfigMaps are not validated against a single well-known key. Must be between 1 and 253 characters.",
+	"namespace": "namespace is the metadata.namespace of the upstream ConfigMap. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+	"key":       "key is the ConfigMap data key holding the PEM bundle. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 }
 
 func (CABundleSourceConfigMap) SwaggerDoc() map[string]string {
@@ -77,8 +77,8 @@ func (CABundleSourceConfigMap) SwaggerDoc() map[string]string {
 
 var map_CABundleSourceSigningCertificate = map[string]string{
 	"":          "CABundleSourceSigningCertificate references an upstream SigningCertificate coalesced into a CABundle.",
-	"namespace": "namespace is the metadata.namespace of the upstream SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the upstream SigningCertificate. This field is required whenever the signingCertificate member is selected, so that the entry resolves to exactly one signer. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the upstream SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the upstream SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (CABundleSourceSigningCertificate) SwaggerDoc() map[string]string {
@@ -87,8 +87,8 @@ func (CABundleSourceSigningCertificate) SwaggerDoc() map[string]string {
 
 var map_CABundleSpec = map[string]string{
 	"":          "CABundleSpec references the canonical artifacts backing a CABundle and declares its upstream trust inputs.",
-	"configMap": "configMap identifies the canonical backing ConfigMap in the same namespace holding the PEM-encoded CA certificate bundle. Distribution copies (for example resourcesynccontroller copies or per-namespace kube-root-ca.crt ConfigMaps) are not modeled; this field is required to point at the canonical source.",
-	"sources":   "sources explicitly declares the upstream trust inputs coalesced into spec.configMap, enabling composable aggregation of SigningCertificate resources, nested CABundle resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required so the bundle contents always have a declared provenance.",
+	"configMap": "configMap identifies the canonical backing ConfigMap in the same namespace holding the PEM-encoded CA certificate bundle. This field is required.",
+	"sources":   "sources explicitly declares the upstream trust inputs coalesced into spec.configMap: SigningCertificate resources, nested CABundle resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 }
 
 func (CABundleSpec) SwaggerDoc() map[string]string {
@@ -96,28 +96,18 @@ func (CABundleSpec) SwaggerDoc() map[string]string {
 }
 
 var map_CABundleStatus = map[string]string{
-	"":           "CABundleStatus is the observed state of a CABundle. When set, at least one property must be set: status is never an empty object.",
-	"current":    "current reflects the live CA bundle observed in spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
-	"conditions": "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read and parsed the backing ConfigMap key at the condition's observedGeneration; it is separated from signer-match convergence, which is reported only via the current thumbprints. Known reasons are \"AsExpected\", \"ConfigMapNotFound\", \"KeyNotFound\" and \"InvalidBundle\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+	"":                       "CABundleStatus is the observed state of a CABundle. When set, at least one property must be set: status is never an empty object.",
+	"thumbprint":             "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing ConfigMap has not been observed yet.",
+	"certificateThumbprints": "certificateThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 DER thumbprints of all certificates currently present in spec.configMap. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 64 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual certificate thumbprints of the bundle have not been reported yet.",
+	"conditions":             "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read and parsed the backing ConfigMap key at the condition's observedGeneration. The observed bundle contents are reported separately via the thumbprint fields. Known reasons are \"AsExpected\", \"ConfigMapNotFound\", \"KeyNotFound\" and \"InvalidBundle\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 }
 
 func (CABundleStatus) SwaggerDoc() map[string]string {
 	return map_CABundleStatus
 }
 
-var map_CABundleStatusCurrent = map[string]string{
-	"":                       "CABundleStatusCurrent describes the live CA bundle observed in spec.configMap.",
-	"thumbprint":             "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"certificateThumbprints": "certificateThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 DER thumbprints of all certificates currently present in spec.configMap, so consumers can check for individual trust anchors (for example, whether a newly rotated signer has been added) without re-parsing the bundle. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 64 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual certificate thumbprints of the bundle have not been reported yet.",
-	"lastTransitionTime":     "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint. This field is required so consumers can detect every live-state change.",
-}
-
-func (CABundleStatusCurrent) SwaggerDoc() map[string]string {
-	return map_CABundleStatusCurrent
-}
-
 var map_LeafCertificate = map[string]string{
-	"":         "LeafCertificate observes a live leaf (end-entity) certificate held in a canonical Secret in its namespace, and reports the signer it was issued by. LeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "LeafCertificate observes a live leaf (end-entity) certificate held in a canonical Secret in its namespace, and reports the signer it was issued by. LeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the observed leaf certificate and the signer that issues it.",
 	"status":   "status reports the live leaf certificate and its trust relationship with the referenced signer. When omitted, the backing Secret has not been observed yet.",
@@ -125,15 +115,6 @@ var map_LeafCertificate = map[string]string{
 
 func (LeafCertificate) SwaggerDoc() map[string]string {
 	return map_LeafCertificate
-}
-
-var map_LeafCertificateKubeconfig = map[string]string{
-	"":    "LeafCertificateKubeconfig locates the kubeconfig inside a Kubeconfig-type Secret.",
-	"key": "key is the Secret data key holding the kubeconfig whose client-certificate-data carries the leaf certificate. This field is required whenever the kubeconfig member is selected, because kubeconfig Secrets have no single well-known key. Must be between 1 and 253 characters.",
-}
-
-func (LeafCertificateKubeconfig) SwaggerDoc() map[string]string {
-	return map_LeafCertificateKubeconfig
 }
 
 var map_LeafCertificateList = map[string]string{
@@ -147,10 +128,9 @@ func (LeafCertificateList) SwaggerDoc() map[string]string {
 }
 
 var map_LeafCertificateSecret = map[string]string{
-	"":           "LeafCertificateSecret identifies the canonical Secret backing a LeafCertificate. The secret member is a discriminated union selecting where in the Secret the certificate material is read from. The kubeconfig member is required when type is \"Kubeconfig\", and forbidden otherwise.",
-	"name":       "name is the metadata.name of the same-namespace Secret holding the leaf certificate. This field is required so the observation controller can read the canonical certificate material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"type":       "type selects where in the Secret the leaf certificate material is read from. Valid values are \"TLS\" and \"Kubeconfig\". When set to \"TLS\", the PEM certificate chain is read from the standard \"tls.crt\" key of the Secret. When set to \"Kubeconfig\", the kubeconfig stored in the Secret is read from the data key named by the kubeconfig member, and the certificate is taken from its client-certificate-data field. This field is required so that every leaf resolves to exactly one backing artifact layout.",
-	"kubeconfig": "kubeconfig names the Secret data key holding the kubeconfig to parse when type is \"Kubeconfig\". Required when type is \"Kubeconfig\", and forbidden otherwise (when type is \"TLS\" the certificate is read from \"tls.crt\" instead). The data key it names must be a valid Secret key of between 1 and 253 characters.",
+	"":     "LeafCertificateSecret identifies the canonical Secret backing a LeafCertificate.",
+	"name": "name is the metadata.name of the same-namespace Secret holding the leaf certificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+	"key":  "key is the Secret data key holding the leaf certificate material: either a PEM-encoded certificate chain (for example \"tls.crt\"), or a kubeconfig whose client-certificate-data field carries the certificate. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 }
 
 func (LeafCertificateSecret) SwaggerDoc() map[string]string {
@@ -159,8 +139,8 @@ func (LeafCertificateSecret) SwaggerDoc() map[string]string {
 
 var map_LeafCertificateSigningCertificate = map[string]string{
 	"":          "LeafCertificateSigningCertificate references the SigningCertificate that issues a LeafCertificate.",
-	"namespace": "namespace is the metadata.namespace of the SigningCertificate that issues this leaf certificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the SigningCertificate that issues this leaf certificate. This field is required so the observation controller resolves exactly one signing parent. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the SigningCertificate that issues this leaf certificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the SigningCertificate that issues this leaf certificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (LeafCertificateSigningCertificate) SwaggerDoc() map[string]string {
@@ -169,8 +149,8 @@ func (LeafCertificateSigningCertificate) SwaggerDoc() map[string]string {
 
 var map_LeafCertificateSpec = map[string]string{
 	"":                   "LeafCertificateSpec references the canonical artifacts backing a LeafCertificate.",
-	"signingCertificate": "signingCertificate references the canonical SigningCertificate that issues this leaf certificate. Cross-namespace references are supported and must target the canonical signer resource. This field is required so the observation controller can verify the leaf cryptographically against the signer's live state.",
-	"secret":             "secret identifies the canonical backing Secret holding this leaf certificate in the same namespace. Distribution copies created by resourcesynccontroller or the service-ca injector are not modeled; this field is required to point at the canonical source.",
+	"signingCertificate": "signingCertificate references the canonical SigningCertificate that issues this leaf certificate. Cross-namespace references are supported and must target the canonical signer resource. This field is required.",
+	"secret":             "secret identifies the canonical backing Secret holding this leaf certificate in the same namespace. This field is required.",
 }
 
 func (LeafCertificateSpec) SwaggerDoc() map[string]string {
@@ -178,28 +158,18 @@ func (LeafCertificateSpec) SwaggerDoc() map[string]string {
 }
 
 var map_LeafCertificateStatus = map[string]string{
-	"":           "LeafCertificateStatus is the observed state of a LeafCertificate. When set, at least one property must be set: status is never an empty object.",
-	"current":    "current reflects the live leaf certificate currently stored in spec.secret. When omitted, the backing Secret has not been observed yet.",
-	"conditions": "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller read and parsed spec.secret and resolved and read spec.signingCertificate at the condition's observedGeneration. It is separated from signer-match status, which is reported only via current.signingCertificateThumbprint. Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\" and \"SigningCertificateNotFound\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+	"":                             "LeafCertificateStatus is the observed state of a LeafCertificate. When set, at least one property must be set: status is never an empty object.",
+	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded leaf certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing Secret has not been observed yet.",
+	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's current certificate, populated only when this leaf cryptographically verifies against that live current signer. It is omitted mid-rotation while the leaf is still validly signed by a prior signer; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
+	"conditions":                   "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller read and parsed spec.secret and resolved and read spec.signingCertificate at the condition's observedGeneration. It is separated from signer-match status, which is reported only via the signingCertificateThumbprint field. Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\" and \"SigningCertificateNotFound\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 }
 
 func (LeafCertificateStatus) SwaggerDoc() map[string]string {
 	return map_LeafCertificateStatus
 }
 
-var map_LeafCertificateStatusCurrent = map[string]string{
-	"":                             "LeafCertificateStatusCurrent describes the live leaf certificate currently stored in spec.secret.",
-	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded leaf certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's status.current certificate, populated only when this leaf cryptographically verifies against that live current signer. It is omitted mid-rotation while the leaf is still validly signed by a prior signer; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
-	"lastTransitionTime":           "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint or current.signingCertificateThumbprint. This field is required so consumers can detect every live-state change.",
-}
-
-func (LeafCertificateStatusCurrent) SwaggerDoc() map[string]string {
-	return map_LeafCertificateStatusCurrent
-}
-
 var map_NodeLeafCertificate = map[string]string{
-	"":         "NodeLeafCertificate observes per-node CSR-backed leaf certificates that are unique per Node (for example kubelet serving or client certificates, or OVN-Kubernetes IPsec certificates) across the fleet selected by spec.nodeSelector. It is cluster-scoped because it models state that scales per-node, and it is self-presenting: there is deliberately no companion Presenter or NodePresenter resource for it. NodeLeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps, CSRs or Nodes, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "NodeLeafCertificate observes per-node CSR-backed leaf certificates that are unique per Node (for example kubelet serving or client certificates, or OVN-Kubernetes IPsec certificates) across the fleet selected by spec.nodeSelector. It is cluster-scoped because it models state that scales per-node, and it is self-presenting: there is deliberately no companion Presenter or NodePresenter resource for it. NodeLeafCertificate is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps, CSRs or Nodes, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the signer, the Kubernetes CSR workflow minting the certificates, and the fleet expected to hold them.",
 	"status":   "status reports the O(1) fleet aggregation of observed per-node certificates. When omitted, the fleet has not been inspected yet.",
@@ -211,22 +181,11 @@ func (NodeLeafCertificate) SwaggerDoc() map[string]string {
 
 var map_NodeLeafCertificateCSR = map[string]string{
 	"":           "NodeLeafCertificateCSR identifies the Kubernetes CSR workflow minting a fleet of per-node leaf certificates.",
-	"signerName": "signerName is the exact Kubernetes CSR spec.signerName minting these certificates (for example \"kubernetes.io/kubelet-serving\"). This field is required so that fleet inspection attributes certificates to the correct signer workflow. Must be between 1 and 253 characters, a lowercase DNS subdomain, a \"/\", then a name of alphanumeric characters, '-' and '_' starting and ending with an alphanumeric character or \"_\".",
+	"signerName": "signerName is the exact Kubernetes CSR spec.signerName minting these certificates (for example \"kubernetes.io/kubelet-serving\"). Must be between 1 and 253 characters, a lowercase DNS subdomain, a \"/\", then a name of alphanumeric characters, '-' and '_' starting and ending with an alphanumeric character or \"_\". This field is required.",
 }
 
 func (NodeLeafCertificateCSR) SwaggerDoc() map[string]string {
 	return map_NodeLeafCertificateCSR
-}
-
-var map_NodeLeafCertificateCurrentSignerNodes = map[string]string{
-	"":                             "NodeLeafCertificateCurrentSignerNodes summarizes the Nodes whose active certificate verified against the live current signer.",
-	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of the referenced SigningCertificate's live status.current certificate that the summarized Nodes verified against. Recording the exact verified thumbprint (rather than just a count) prevents stale-status races right after a signer rotation. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"nodeCount":                    "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes":                  "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-}
-
-func (NodeLeafCertificateCurrentSignerNodes) SwaggerDoc() map[string]string {
-	return map_NodeLeafCertificateCurrentSignerNodes
 }
 
 var map_NodeLeafCertificateList = map[string]string{
@@ -239,20 +198,20 @@ func (NodeLeafCertificateList) SwaggerDoc() map[string]string {
 	return map_NodeLeafCertificateList
 }
 
-var map_NodeLeafCertificateNonCurrentSignerNodes = map[string]string{
-	"":            "NodeLeafCertificateNonCurrentSignerNodes summarizes the inspected Nodes whose active certificate did not verify against the current signer.",
-	"nodeCount":   "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+var map_NodeLeafCertificateSignerNode = map[string]string{
+	"":                             "NodeLeafCertificateSignerNode summarizes the matching Nodes whose active leaf certificate verifies against one particular signer thumbprint.",
+	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of the SigningCertificate certificate that the summarized Nodes' active leaf certificates verified against. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
+	"nodeCount":                    "nodeCount is the total number of inspected matching Nodes in this bucket. Must be at least 0. This field is required.",
 }
 
-func (NodeLeafCertificateNonCurrentSignerNodes) SwaggerDoc() map[string]string {
-	return map_NodeLeafCertificateNonCurrentSignerNodes
+func (NodeLeafCertificateSignerNode) SwaggerDoc() map[string]string {
+	return map_NodeLeafCertificateSignerNode
 }
 
 var map_NodeLeafCertificateSigningCertificate = map[string]string{
 	"":          "NodeLeafCertificateSigningCertificate references the SigningCertificate issuing a fleet of per-node leaf certificates.",
-	"namespace": "namespace is the metadata.namespace of the SigningCertificate issuing these per-node certificates. This field is required because NodeLeafCertificate is cluster-scoped and has no namespace of its own to default to. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the SigningCertificate issuing these per-node certificates. This field is required so the observation controller resolves exactly one signing parent for the whole fleet. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the SigningCertificate issuing these per-node certificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the SigningCertificate issuing these per-node certificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (NodeLeafCertificateSigningCertificate) SwaggerDoc() map[string]string {
@@ -261,8 +220,8 @@ func (NodeLeafCertificateSigningCertificate) SwaggerDoc() map[string]string {
 
 var map_NodeLeafCertificateSpec = map[string]string{
 	"":                   "NodeLeafCertificateSpec references the signer and CSR workflow behind a fleet of per-node leaf certificates.",
-	"signingCertificate": "signingCertificate references the canonical SigningCertificate that issues these per-node certificates. This field is required so the observation controller can partition the fleet by verification against the signer's live state.",
-	"csr":                "csr identifies the Kubernetes CertificateSigningRequest workflow that mints these certificates. This field is required so that fleet inspection attributes certificates to the correct signer workflow.",
+	"signingCertificate": "signingCertificate references the canonical SigningCertificate that issues these per-node certificates. This field is required.",
+	"csr":                "csr identifies the Kubernetes CertificateSigningRequest workflow that mints these certificates. This field is required.",
 	"nodeSelector":       "nodeSelector optionally selects the subset of Nodes expected to hold this certificate, following the standard LabelSelector semantics. When omitted, all Nodes in the cluster are expected to hold it.",
 }
 
@@ -271,12 +230,10 @@ func (NodeLeafCertificateSpec) SwaggerDoc() map[string]string {
 }
 
 var map_NodeLeafCertificateStatus = map[string]string{
-	"":                      "NodeLeafCertificateStatus reports the O(1) fleet aggregation of observed per-node certificates, partitioned into three mutually exclusive buckets over all Nodes matching spec.nodeSelector. When set, at least one property must be set: status is never an empty object.",
-	"currentSignerNodes":    "currentSignerNodes summarizes the matching Nodes whose active leaf certificate cryptographically verified against the referenced SigningCertificate's live status.current. The bucket also records the exact signer thumbprint verified against, which prevents stale-status races right after a signer rotation. When omitted, fleet inspection has not produced a result yet.",
-	"nonCurrentSignerNodes": "nonCurrentSignerNodes summarizes the inspected matching Nodes whose active certificate did not verify against currentSignerNodes.signingCertificateThumbprint, for example Nodes still holding certificates signed by a prior signer mid-rotation. Rotation orchestration fails closed on a non-zero nodeCount during contraction. When omitted, fleet inspection has not produced a result yet.",
-	"unobservedNodes":       "unobservedNodes summarizes the matching Nodes whose certificate could not be inspected, for example Nodes that are NotReady or unreachable. Rotation orchestration applies its dead-node policy to this bucket. When omitted, fleet inspection has not produced a result yet.",
-	"lastTransitionTime":    "lastTransitionTime is the RFC 3339 timestamp of the most recent change to any of the three fleet buckets. This is the only top-level status timestamp in the pki.openshift.io API group. When omitted, no bucket has ever been written.",
-	"conditions":            "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved spec.signingCertificate at the condition's observedGeneration and completed fleet inspection; lagging or offline Nodes are reported via nonCurrentSignerNodes and unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\", \"SigningCertificateNotFound\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+	"":                "NodeLeafCertificateStatus reports the O(1) fleet aggregation of observed per-node certificates over all Nodes matching spec.nodeSelector. When set, at least one property must be set: status is never an empty object.",
+	"signerNodes":     "signerNodes aggregates the inspected matching Nodes by the signer thumbprint their active leaf certificate cryptographically verifies against, one entry per distinct thumbprint. The fleet is converged on the referenced signer only when signerNodes holds a single entry for that signer's live thumbprint: stale-signer entries during a rotation must not be mistaken for convergence. Entries are unique by signingCertificateThumbprint. When set, must have at least 1 entry and must not exceed 8 entries. When omitted, fleet inspection has not produced a result yet.",
+	"unobservedNodes": "unobservedNodes summarizes the matching Nodes whose certificate could not be inspected, for example Nodes that are NotReady or unreachable. Rotation orchestration applies its dead-node policy to this bucket. When omitted, fleet inspection has not produced a result yet.",
+	"conditions":      "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved spec.signingCertificate at the condition's observedGeneration and completed fleet inspection; lagging or offline Nodes are reported via signerNodes and unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\", \"SigningCertificateNotFound\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 }
 
 func (NodeLeafCertificateStatus) SwaggerDoc() map[string]string {
@@ -284,9 +241,8 @@ func (NodeLeafCertificateStatus) SwaggerDoc() map[string]string {
 }
 
 var map_NodeLeafCertificateUnobservedNodes = map[string]string{
-	"":            "NodeLeafCertificateUnobservedNodes summarizes the matching Nodes whose certificate could not be inspected.",
-	"nodeCount":   "nodeCount is the total number of matching Nodes in this bucket. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"":          "NodeLeafCertificateUnobservedNodes summarizes the matching Nodes whose certificate could not be inspected.",
+	"nodeCount": "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 }
 
 func (NodeLeafCertificateUnobservedNodes) SwaggerDoc() map[string]string {
@@ -294,7 +250,7 @@ func (NodeLeafCertificateUnobservedNodes) SwaggerDoc() map[string]string {
 }
 
 var map_NodePresenter = map[string]string{
-	"":         "NodePresenter observes the certificates presented by per-node workloads, covering per-node DaemonSets presenting a shared Secret-backed LeafCertificate (for example node-exporter, dns-default, ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The presented state is aggregated per referenced leaf into O(1) buckets keyed by leaf thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodePresenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "NodePresenter observes the certificates presented by per-node workloads, covering per-node DaemonSets presenting a shared Secret-backed LeafCertificate (for example node-exporter, dns-default, ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The presented state is aggregated per referenced leaf into O(1) buckets keyed by leaf thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodePresenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the presented leaf certificates and the fleet expected to present them.",
 	"status":   "status reports the O(1) fleet-aggregated presented state for each referenced leaf certificate. When omitted, the fleet has not been inspected yet.",
@@ -315,10 +271,9 @@ func (NodePresenterList) SwaggerDoc() map[string]string {
 }
 
 var map_NodePresenterObservedThumbprint = map[string]string{
-	"":            "NodePresenterObservedThumbprint summarizes the matching Nodes holding one particular presented leaf thumbprint.",
-	"thumbprint":  "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certs[0] presented by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"nodeCount":   "nodeCount is the total number of inspected matching Nodes presenting this thumbprint. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"":           "NodePresenterObservedThumbprint summarizes the matching Nodes holding one particular presented leaf thumbprint.",
+	"thumbprint": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certs[0] presented by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
+	"nodeCount":  "nodeCount is the total number of inspected matching Nodes presenting this thumbprint. Must be at least 0. This field is required.",
 }
 
 func (NodePresenterObservedThumbprint) SwaggerDoc() map[string]string {
@@ -328,7 +283,7 @@ func (NodePresenterObservedThumbprint) SwaggerDoc() map[string]string {
 var map_NodePresenterSpec = map[string]string{
 	"":                 "NodePresenterSpec references the leaf certificates presented on each matching Node.",
 	"nodeSelector":     "nodeSelector optionally selects the subset of Nodes expected to run this presenter, following the standard LabelSelector semantics. When omitted, all Nodes in the cluster are expected to present the referenced certificates.",
-	"leafCertificates": "leafCertificates lists the canonical LeafCertificate resources presented on each matching Node. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the presented state is always fully declared.",
+	"leafCertificates": "leafCertificates lists the canonical LeafCertificate resources presented on each matching Node. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 }
 
 func (NodePresenterSpec) SwaggerDoc() map[string]string {
@@ -337,8 +292,8 @@ func (NodePresenterSpec) SwaggerDoc() map[string]string {
 
 var map_NodePresenterSpecLeafCertificate = map[string]string{
 	"":          "NodePresenterSpecLeafCertificate references a canonical LeafCertificate presented on each matching Node.",
-	"namespace": "namespace is the metadata.namespace of the referenced LeafCertificate. This field is required because NodePresenter is cluster-scoped and has no namespace of its own to default to, and because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced LeafCertificate. This field is required so the observation controller resolves exactly one leaf certificate per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the referenced LeafCertificate. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the referenced LeafCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (NodePresenterSpecLeafCertificate) SwaggerDoc() map[string]string {
@@ -346,7 +301,7 @@ func (NodePresenterSpecLeafCertificate) SwaggerDoc() map[string]string {
 }
 
 var map_NodePresenterStatus = map[string]string{
-	"":                 "NodePresenterStatus is the observed state of a NodePresenter. There is intentionally no top-level status timestamp: each entry carries its own lastTransitionTime. When set, at least one property must be set: status is never an empty object.",
+	"":                 "NodePresenterStatus is the observed state of a NodePresenter. When set, at least one property must be set: status is never an empty object.",
 	"leafCertificates": "leafCertificates reports the O(1) fleet-aggregated presented state for each referenced LeafCertificate. Entries are unique by [namespace, name] and correspond to spec.leafCertificates. When set, must not exceed 32 entries. When omitted, no leaf state has been observed yet.",
 	"unobservedNodes":  "unobservedNodes summarizes the matching Nodes whose presented certificate could not be inspected, for example Nodes that are NotReady or unreachable. Rotation orchestration applies its dead-node policy to this bucket. When omitted, no fleet inspection has produced a result yet.",
 	"conditions":       "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when fleet inspection of every referenced leaf certificate completed at the condition's observedGeneration; Nodes that could not be inspected are reported via unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
@@ -358,10 +313,9 @@ func (NodePresenterStatus) SwaggerDoc() map[string]string {
 
 var map_NodePresenterStatusLeafCertificate = map[string]string{
 	"":                    "NodePresenterStatusLeafCertificate reports the fleet-aggregated presented state of one referenced LeafCertificate across the matching Nodes.",
-	"namespace":           "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":                "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace":           "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":                "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 	"observedThumbprints": "observedThumbprints aggregates the inspected matching Nodes by the active leaf certificate thumbprint (lowercase hexadecimal SHA-256 digest of the DER-encoded certs[0]) they present, one bucket per distinct thumbprint. The leaf target is converged only when this list holds a single bucket for it and unobservedNodes satisfies the rotation policy: a bucket holding the target alongside stale-thumbprint buckets must not be mistaken for convergence. Entries are unique by thumbprint. When set, must have at least 1 entry and must not exceed 8 entries. When omitted, no Node has been inspected for this leaf yet.",
-	"lastTransitionTime":  "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
 }
 
 func (NodePresenterStatusLeafCertificate) SwaggerDoc() map[string]string {
@@ -369,9 +323,8 @@ func (NodePresenterStatusLeafCertificate) SwaggerDoc() map[string]string {
 }
 
 var map_NodePresenterUnobservedNodes = map[string]string{
-	"":            "NodePresenterUnobservedNodes summarizes the matching Nodes whose presented certificate could not be inspected.",
-	"nodeCount":   "nodeCount is the total number of matching Nodes that could not be inspected. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"":          "NodePresenterUnobservedNodes summarizes the matching Nodes whose presented certificate could not be inspected.",
+	"nodeCount": "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 }
 
 func (NodePresenterUnobservedNodes) SwaggerDoc() map[string]string {
@@ -379,7 +332,7 @@ func (NodePresenterUnobservedNodes) SwaggerDoc() map[string]string {
 }
 
 var map_NodeVerifier = map[string]string{
-	"":         "NodeVerifier observes the trust state of per-node verifying workloads, covering both host daemons (for example kubelet, cri-o, or host IPsec) and per-node DaemonSets (for example ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The trust state is aggregated per referenced bundle into O(1) buckets keyed by bundle thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodeVerifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "NodeVerifier observes the trust state of per-node verifying workloads, covering both host daemons (for example kubelet, cri-o, or host IPsec) and per-node DaemonSets (for example ovnkube-node or machine-config-daemon), across the fleet selected by spec.nodeSelector. The trust state is aggregated per referenced bundle into O(1) buckets keyed by bundle thumbprint, with Nodes that could not be inspected quarantined in unobservedNodes. NodeVerifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the per-node trust bundles and the fleet expected to hold them.",
 	"status":   "status reports the O(1) fleet-aggregated trust state for each referenced bundle. When omitted, the fleet has not been inspected yet.",
@@ -400,10 +353,9 @@ func (NodeVerifierList) SwaggerDoc() map[string]string {
 }
 
 var map_NodeVerifierObservedThumbprint = map[string]string{
-	"":            "NodeVerifierObservedThumbprint summarizes the matching Nodes holding one particular bundle thumbprint.",
-	"thumbprint":  "thumbprint is the lowercase hexadecimal SHA-256 canonical digest of the CABundle held by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"nodeCount":   "nodeCount is the total number of inspected matching Nodes holding this thumbprint. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"":           "NodeVerifierObservedThumbprint summarizes the matching Nodes holding one particular bundle thumbprint.",
+	"thumbprint": "thumbprint is the lowercase hexadecimal SHA-256 canonical digest of the CABundle held by the summarized Nodes. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
+	"nodeCount":  "nodeCount is the total number of inspected matching Nodes holding this thumbprint. Must be at least 0. This field is required.",
 }
 
 func (NodeVerifierObservedThumbprint) SwaggerDoc() map[string]string {
@@ -413,7 +365,7 @@ func (NodeVerifierObservedThumbprint) SwaggerDoc() map[string]string {
 var map_NodeVerifierSpec = map[string]string{
 	"":             "NodeVerifierSpec references the CA bundles verified on each matching Node.",
 	"nodeSelector": "nodeSelector optionally selects the subset of Nodes expected to hold these trust bundles, following the standard LabelSelector semantics. When omitted, all Nodes in the cluster are expected to hold them.",
-	"caBundles":    "caBundles lists the canonical CABundle resources verified on each matching Node. Only X.509 CA bundle verification is modeled on this kind. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the per-node verification workload is always fully declared.",
+	"caBundles":    "caBundles lists the canonical CABundle resources verified on each matching Node. Only X.509 CA bundle verification is modeled on this kind. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 }
 
 func (NodeVerifierSpec) SwaggerDoc() map[string]string {
@@ -422,8 +374,8 @@ func (NodeVerifierSpec) SwaggerDoc() map[string]string {
 
 var map_NodeVerifierSpecCABundle = map[string]string{
 	"":          "NodeVerifierSpecCABundle references a canonical CABundle verified on each matching Node.",
-	"namespace": "namespace is the metadata.namespace of the referenced CABundle. This field is required because NodeVerifier is cluster-scoped and has no namespace of its own to default to, and because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced CABundle. This field is required so the observation controller resolves exactly one bundle per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the referenced CABundle. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the referenced CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (NodeVerifierSpecCABundle) SwaggerDoc() map[string]string {
@@ -431,7 +383,7 @@ func (NodeVerifierSpecCABundle) SwaggerDoc() map[string]string {
 }
 
 var map_NodeVerifierStatus = map[string]string{
-	"":                "NodeVerifierStatus is the observed state of a NodeVerifier. There is intentionally no top-level status timestamp: each entry carries its own lastTransitionTime. When set, at least one property must be set: status is never an empty object.",
+	"":                "NodeVerifierStatus is the observed state of a NodeVerifier. When set, at least one property must be set: status is never an empty object.",
 	"caBundles":       "caBundles reports the O(1) fleet-aggregated trust state for each referenced CABundle. Entries are unique by [namespace, name] and correspond to spec.caBundles. When set, must not exceed 32 entries. When omitted, no bundle state has been observed yet.",
 	"unobservedNodes": "unobservedNodes summarizes the matching Nodes whose trust state could not be inspected, for example Nodes that are NotReady or unreachable. Rotation orchestration applies its dead-node policy to this bucket. When omitted, no fleet inspection has produced a result yet.",
 	"conditions":      "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when fleet inspection of every referenced bundle completed at the condition's observedGeneration; Nodes that could not be inspected are reported via unobservedNodes and do not by themselves flip Ready to \"False\". Known reasons are \"AsExpected\" and \"ObservationFailed\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
@@ -443,10 +395,9 @@ func (NodeVerifierStatus) SwaggerDoc() map[string]string {
 
 var map_NodeVerifierStatusCABundle = map[string]string{
 	"":                    "NodeVerifierStatusCABundle reports the fleet-aggregated trust state of one referenced CABundle across the matching Nodes.",
-	"namespace":           "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":                "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace":           "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":                "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 	"observedThumbprints": "observedThumbprints aggregates the inspected matching Nodes by the canonical CABundle thumbprint they hold, one bucket per distinct thumbprint. The bundle target is converged only when this list holds a single bucket for it and unobservedNodes satisfies the rotation policy: a bucket holding the target alongside stale-thumbprint buckets must not be mistaken for convergence. Entries are unique by thumbprint. When set, must have at least 1 entry and must not exceed 8 entries. When omitted, no Node has been inspected for this bundle yet.",
-	"lastTransitionTime":  "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
 }
 
 func (NodeVerifierStatusCABundle) SwaggerDoc() map[string]string {
@@ -454,9 +405,8 @@ func (NodeVerifierStatusCABundle) SwaggerDoc() map[string]string {
 }
 
 var map_NodeVerifierUnobservedNodes = map[string]string{
-	"":            "NodeVerifierUnobservedNodes summarizes the matching Nodes whose trust state could not be inspected.",
-	"nodeCount":   "nodeCount is the total number of matching Nodes that could not be inspected. This field is required so the bucket is a complete, O(1) summary; sampleNodes alone may be truncated. Must be at least 0.",
-	"sampleNodes": "sampleNodes is a bounded sample of metadata.names of Nodes in this bucket, for inspection and debugging; it makes no completeness guarantee. When set, must not exceed 10 entries, and entries must be unique. When omitted, no sample names are included; nodeCount still reflects the entire bucket. Each entry must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"":          "NodeVerifierUnobservedNodes summarizes the matching Nodes whose trust state could not be inspected.",
+	"nodeCount": "nodeCount is the total number of matching Nodes that could not be inspected. Must be at least 0. This field is required.",
 }
 
 func (NodeVerifierUnobservedNodes) SwaggerDoc() map[string]string {
@@ -464,7 +414,7 @@ func (NodeVerifierUnobservedNodes) SwaggerDoc() map[string]string {
 }
 
 var map_Presenter = map[string]string{
-	"":         "Presenter observes the certificates a fixed, low-cardinality workload presents in TLS handshakes (serving or client): together, metadata.namespace and metadata.name identify the workload (for example a Deployment, StatefulSet or StaticPod). The presented state is checked against the LeafCertificate references in spec, and status reports which leaf thumbprints the workload's replicas actually present. Reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Presenter captures workload identity and runtime presented state only. Presenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "Presenter observes the certificates a fixed, low-cardinality workload presents in TLS handshakes (serving or client): together, metadata.namespace and metadata.name identify the workload (for example a Deployment, StatefulSet or StaticPod). The presented state is checked against the LeafCertificate references in spec, and status reports which leaf thumbprints the workload's replicas actually present. Reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Presenter captures workload identity and runtime presented state only. Presenter is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the leaf certificates the workload presents.",
 	"status":   "status reports the runtime presented state observed across the replicas of the workload. When omitted, the workload has not been inspected yet.",
@@ -486,7 +436,7 @@ func (PresenterList) SwaggerDoc() map[string]string {
 
 var map_PresenterSpec = map[string]string{
 	"":                 "PresenterSpec declares the leaf certificates presented by a workload.",
-	"leafCertificates": "leafCertificates lists the canonical LeafCertificate resources presented by this workload in serving or client TLS handshakes. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required so the presented state is always fully declared.",
+	"leafCertificates": "leafCertificates lists the canonical LeafCertificate resources presented by this workload in serving or client TLS handshakes. Entries are unique by [namespace, name]; when set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 }
 
 func (PresenterSpec) SwaggerDoc() map[string]string {
@@ -495,8 +445,8 @@ func (PresenterSpec) SwaggerDoc() map[string]string {
 
 var map_PresenterSpecLeafCertificate = map[string]string{
 	"":          "PresenterSpecLeafCertificate references a canonical LeafCertificate presented by a workload.",
-	"namespace": "namespace is the metadata.namespace of the referenced LeafCertificate. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced LeafCertificate. This field is required so the observation controller resolves exactly one leaf certificate per entry. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the referenced LeafCertificate. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the referenced LeafCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (PresenterSpecLeafCertificate) SwaggerDoc() map[string]string {
@@ -515,10 +465,9 @@ func (PresenterStatus) SwaggerDoc() map[string]string {
 
 var map_PresenterStatusLeafCertificate = map[string]string{
 	"":                    "PresenterStatusLeafCertificate reports the runtime presented state of one referenced LeafCertificate across all replicas of a presenting workload.",
-	"namespace":           "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":                "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace":           "namespace is the metadata.namespace of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":                "name is the metadata.name of the referenced LeafCertificate, as declared in spec.leafCertificates. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 	"observedThumbprints": "observedThumbprints is the sorted, deduplicated list of active leaf certificate thumbprints (lowercase hexadecimal SHA-256 digests of the DER-encoded certs[0]) currently presented across all running replicas of the workload. The leaf target is converged only when this list holds exactly one entry equal to it: during a rolling rotation the list holds both the old and new leaf thumbprints, which must not be mistaken for convergence. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 8 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the presented state of this leaf across the workload's replicas has not been inspected yet.",
-	"lastTransitionTime":  "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
 }
 
 func (PresenterStatusLeafCertificate) SwaggerDoc() map[string]string {
@@ -526,7 +475,7 @@ func (PresenterStatusLeafCertificate) SwaggerDoc() map[string]string {
 }
 
 var map_PublicKeyBundle = map[string]string{
-	"":         "PublicKeyBundle observes a live bundle of PEM-encoded asymmetric public keys (for example, the public key set used to verify service-account tokens) held in a canonical same-namespace ConfigMap, with one public key per ConfigMap data key. PublicKeyBundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "PublicKeyBundle observes a live bundle of PEM-encoded asymmetric public keys (for example, the public key set used to verify service-account tokens) held in a canonical same-namespace ConfigMap, with one public key per ConfigMap data key. PublicKeyBundle is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the observed public key bundle and its upstream inputs.",
 	"status":   "status reports the live public keys observed in spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
@@ -538,7 +487,7 @@ func (PublicKeyBundle) SwaggerDoc() map[string]string {
 
 var map_PublicKeyBundleConfigMap = map[string]string{
 	"":     "PublicKeyBundleConfigMap references the canonical ConfigMap backing a PublicKeyBundle.",
-	"name": "name is the metadata.name of the same-namespace ConfigMap holding the public key bundle, one PEM public key per data key. This field is required so the observation controller can read the canonical key material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"name": "name is the metadata.name of the same-namespace ConfigMap holding the public key bundle, one PEM public key per data key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (PublicKeyBundleConfigMap) SwaggerDoc() map[string]string {
@@ -557,7 +506,7 @@ func (PublicKeyBundleList) SwaggerDoc() map[string]string {
 
 var map_PublicKeyBundleSource = map[string]string{
 	"":           "PublicKeyBundleSource is a discriminated union declaring one upstream input coalesced into the PublicKeyBundle's backing ConfigMap. The signingKey member is required when the discriminator type selects it, and forbidden otherwise.",
-	"type":       "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningKey\", the only supported value. When set to \"SigningKey\", the public key set is derived from the live staged and active state of the SigningKey resource named by the signingKey member. The union is extensible to further source kinds in future. This field is required so that every entry resolves to exactly one upstream input.",
+	"type":       "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningKey\", the only supported value. When set to \"SigningKey\", the public key set is derived from the live staged and active state of the SigningKey resource named by the signingKey member. The union is extensible to further source kinds in future. This field is required.",
 	"signingKey": "signingKey references the upstream SigningKey whose live staged and active public keys are coalesced into this bundle. Required when type is \"SigningKey\", and forbidden otherwise.",
 }
 
@@ -567,8 +516,8 @@ func (PublicKeyBundleSource) SwaggerDoc() map[string]string {
 
 var map_PublicKeyBundleSourceSigningKey = map[string]string{
 	"":          "PublicKeyBundleSourceSigningKey references an upstream SigningKey coalesced into a PublicKeyBundle.",
-	"namespace": "namespace is the metadata.namespace of the upstream SigningKey. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the upstream SigningKey. This field is required whenever the signingKey member is selected, so that the entry resolves to exactly one signing key resource. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the upstream SigningKey. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the upstream SigningKey. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (PublicKeyBundleSourceSigningKey) SwaggerDoc() map[string]string {
@@ -577,8 +526,8 @@ func (PublicKeyBundleSourceSigningKey) SwaggerDoc() map[string]string {
 
 var map_PublicKeyBundleSpec = map[string]string{
 	"":          "PublicKeyBundleSpec references the canonical artifacts backing a PublicKeyBundle and declares its upstream inputs.",
-	"configMap": "configMap identifies the canonical backing ConfigMap in the same namespace. Every ConfigMap data key is read and must hold exactly one PEM-encoded public key (for example service-account-001.pub), which is why no data key is named here. This field is required so the observation controller can read the canonical key material.",
-	"sources":   "sources lists the upstream inputs coalesced into spec.configMap. It mirrors the CABundle sources union and is extensible to further source kinds in future, but is currently constrained to exactly one entry of type \"SigningKey\", so the bundle always has a declared and unambiguous provenance. Must contain exactly 1 entry. This field is required.",
+	"configMap": "configMap identifies the canonical backing ConfigMap in the same namespace. Every ConfigMap data key is read and must hold exactly one PEM-encoded public key (for example service-account-001.pub). This field is required.",
+	"sources":   "sources lists the upstream inputs coalesced into spec.configMap. It is currently constrained to exactly one entry of type \"SigningKey\". Must contain exactly 1 entry. This field is required.",
 }
 
 func (PublicKeyBundleSpec) SwaggerDoc() map[string]string {
@@ -586,28 +535,18 @@ func (PublicKeyBundleSpec) SwaggerDoc() map[string]string {
 }
 
 var map_PublicKeyBundleStatus = map[string]string{
-	"":           "PublicKeyBundleStatus is the observed state of a PublicKeyBundle. When set, at least one property must be set: status is never an empty object.",
-	"current":    "current reflects the live public keys observed across all data keys of spec.configMap. When omitted, the backing ConfigMap has not been observed yet.",
-	"conditions": "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read spec.configMap and parsed all of its public keys into SPKI DER form at the condition's observedGeneration. Known reasons are \"AsExpected\", \"ConfigMapNotFound\" and \"InvalidPublicKey\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+	"":                     "PublicKeyBundleStatus is the observed state of a PublicKeyBundle. When set, at least one property must be set: status is never an empty object.",
+	"thumbprint":           "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER public key thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to key order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing ConfigMap has not been observed yet.",
+	"publicKeyThumbprints": "publicKeyThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently present in spec.configMap. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 16 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual public key thumbprints of the bundle have not been reported yet.",
+	"conditions":           "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller successfully read spec.configMap and parsed all of its public keys into SPKI DER form at the condition's observedGeneration. Known reasons are \"AsExpected\", \"ConfigMapNotFound\" and \"InvalidPublicKey\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 }
 
 func (PublicKeyBundleStatus) SwaggerDoc() map[string]string {
 	return map_PublicKeyBundleStatus
 }
 
-var map_PublicKeyBundleStatusCurrent = map[string]string{
-	"":                     "PublicKeyBundleStatusCurrent describes the live public keys observed in spec.configMap.",
-	"thumbprint":           "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER public key thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to key order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"publicKeyThumbprints": "publicKeyThumbprints is the sorted, deduplicated list of lowercase hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently present across spec.configMap, so consumers can check for individual trust anchors (for example, whether a newly staged key has been added) without re-parsing the bundle. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 16 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the individual public key thumbprints of the bundle have not been reported yet.",
-	"lastTransitionTime":   "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint. This field is required so consumers can detect every live-state change.",
-}
-
-func (PublicKeyBundleStatusCurrent) SwaggerDoc() map[string]string {
-	return map_PublicKeyBundleStatusCurrent
-}
-
 var map_SigningCertificate = map[string]string{
-	"":         "SigningCertificate observes a live X.509 signing (certificate authority) certificate held in a canonical same-namespace Secret, and reports its cryptographic relationship to an optional parent signer. Together with the other pki.openshift.io kinds it forms a read-only, live-state observation graph over the cluster's PKI: the companion controller resolves the references in spec, parses the backing artifacts, and reports what it sees in status. It mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "SigningCertificate observes a live X.509 signing (certificate authority) certificate held in a canonical same-namespace Secret, and reports its cryptographic relationship to an optional parent signer. Together with the other pki.openshift.io kinds it forms a read-only, live-state observation graph over the cluster's PKI: the companion controller resolves the references in spec, parses the backing artifacts, and reports what it sees in status. It mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the observed signing certificate and, for intermediate signers, the parent that issues it.",
 	"status":   "status reports the live signing certificate and its trust relationship with the parent signer. When omitted, the backing Secret has not been observed yet.",
@@ -629,8 +568,8 @@ func (SigningCertificateList) SwaggerDoc() map[string]string {
 
 var map_SigningCertificateParentSigningCertificate = map[string]string{
 	"":          "SigningCertificateParentSigningCertificate references the parent SigningCertificate that issues an intermediate signing certificate.",
-	"namespace": "namespace is the metadata.namespace of the parent SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the parent SigningCertificate. This field is required whenever signingCertificate is specified, so that intermediate signers resolve to exactly one parent. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the parent SigningCertificate. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the parent SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (SigningCertificateParentSigningCertificate) SwaggerDoc() map[string]string {
@@ -639,7 +578,7 @@ func (SigningCertificateParentSigningCertificate) SwaggerDoc() map[string]string
 
 var map_SigningCertificateSecret = map[string]string{
 	"":     "SigningCertificateSecret references the canonical Secret backing a SigningCertificate.",
-	"name": "name is the metadata.name of the same-namespace Secret holding the signing certificate in its \"tls.crt\" key. This field is required so the observation controller can read the canonical certificate material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"name": "name is the metadata.name of the same-namespace Secret holding the signing certificate in its \"tls.crt\" key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (SigningCertificateSecret) SwaggerDoc() map[string]string {
@@ -648,7 +587,7 @@ func (SigningCertificateSecret) SwaggerDoc() map[string]string {
 
 var map_SigningCertificateSpec = map[string]string{
 	"":                   "SigningCertificateSpec references the canonical artifacts of the observed signing certificate.",
-	"secret":             "secret identifies the canonical backing Secret in the same namespace that holds this signing certificate. The certificate is always read from the standard TLS key \"tls.crt\" of that Secret. Distribution copies created by resourcesynccontroller or other sync mechanisms are not modeled; this field is required to point at the canonical source.",
+	"secret":             "secret identifies the canonical backing Secret in the same namespace that holds this signing certificate. The certificate is always read from the standard TLS key \"tls.crt\" of that Secret. This field is required.",
 	"signingCertificate": "signingCertificate references the parent SigningCertificate that issues this certificate, when this resource models an intermediate signer (for example, csr-signer issued by csr-signer-signer). The reference must target the canonical parent resource; cross-namespace references are supported. When omitted, this signer is a root or self-signed signer and no parent verification is performed.",
 }
 
@@ -657,28 +596,18 @@ func (SigningCertificateSpec) SwaggerDoc() map[string]string {
 }
 
 var map_SigningCertificateStatus = map[string]string{
-	"":           "SigningCertificateStatus is the observed state of a SigningCertificate. When set, at least one property must be set: status is never an empty object.",
-	"current":    "current reflects the live signing certificate currently stored in spec.secret. It is updated immediately when spec.secret changes, even while a split signing workload is still rolling out, so downstream trust propagation can proceed in parallel with the signer rollout. When omitted, the backing Secret has not been observed yet.",
-	"conditions": "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved the spec references and read and parsed the backing artifact at the condition's observedGeneration; specifically:\n 1. spec.secret was read and parsed at observedGeneration,\n 2. for intermediate signers, spec.signingCertificate was resolved and\n    readable, and\n 3. for split signers (multiple signing replicas, such as csr-signer or\n    the service-ca signer), all active signing replicas have loaded\n    status.current.thumbprint.\nReady holds \"False\" with reason \"SignerRolloutInProgress\" while signing replicas are still converging onto status.current.thumbprint; this is separated from the cryptographic parent verification reported via current.signingCertificateThumbprint, which never flips Ready to \"False\". Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\", \"SigningCertificateNotFound\" and \"SignerRolloutInProgress\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
+	"":                             "SigningCertificateStatus is the observed state of a SigningCertificate. When set, at least one property must be set: status is never an empty object.",
+	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded active signing certificate, always computed over certs[0] in the PEM chain read from spec.secret. It is updated immediately when spec.secret changes, even while a split signing workload is still rolling out. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the backing Secret has not been observed yet.",
+	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's current certificate. It is populated only for intermediate signers, and only when this certificate cryptographically verifies against that live current parent. It is omitted for root signers and during a rotation while the certificate is still signed by a prior parent; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
+	"conditions":                   "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when the companion controller resolved the spec references and read and parsed the backing artifact at the condition's observedGeneration; specifically:\n 1. spec.secret was read and parsed at observedGeneration,\n 2. for intermediate signers, spec.signingCertificate was resolved and\n    readable, and\n 3. for split signers (multiple signing replicas, such as csr-signer or\n    the service-ca signer), all active signing replicas have loaded\n    status.thumbprint.\nReady holds \"False\" with reason \"SignerRolloutInProgress\" while signing replicas are still converging onto status.thumbprint; this is separated from the cryptographic parent verification reported via signingCertificateThumbprint, which never flips Ready to \"False\". Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidCertificate\", \"SigningCertificateNotFound\" and \"SignerRolloutInProgress\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
 }
 
 func (SigningCertificateStatus) SwaggerDoc() map[string]string {
 	return map_SigningCertificateStatus
 }
 
-var map_SigningCertificateStatusCurrent = map[string]string{
-	"":                             "SigningCertificateStatusCurrent describes the live signing certificate currently stored in spec.secret.",
-	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded active signing certificate, always computed over certs[0] in the PEM chain read from spec.secret. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"signingCertificateThumbprint": "signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER thumbprint of spec.signingCertificate's status.current certificate. It is populated only for intermediate signers, and only when this certificate cryptographically verifies against that live current parent. It is omitted for root signers and during a rotation while the certificate is still signed by a prior parent; omitting this field does not flip Ready to \"False\". When set, must be exactly 64 characters drawn from 0-9 and a-f.",
-	"lastTransitionTime":           "lastTransitionTime is the RFC 3339 timestamp of the most recent change to current.thumbprint or current.signingCertificateThumbprint. This field is required so consumers can detect every live-state change.",
-}
-
-func (SigningCertificateStatusCurrent) SwaggerDoc() map[string]string {
-	return map_SigningCertificateStatusCurrent
-}
-
 var map_SigningKey = map[string]string{
-	"":         "SigningKey observes a live raw asymmetric signing key (for example a bound or legacy service-account token signing key) held in canonical Secrets, across the staged and active slots of its rotation workflow. SigningKey is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "SigningKey observes a live raw asymmetric signing key (for example a bound or legacy service-account token signing key) held in canonical Secrets, across the staged and active slots of its rotation workflow. SigningKey is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the canonical staged and active Secrets of the signing key.",
 	"status":   "status reports the live staged and active key material and the thumbprints currently loaded by the signing workload. When omitted, the backing Secrets have not been observed yet.",
@@ -700,9 +629,9 @@ func (SigningKeyList) SwaggerDoc() map[string]string {
 
 var map_SigningKeySecretRef = map[string]string{
 	"":          "SigningKeySecretRef references a canonical Secret holding raw signing-key material.",
-	"namespace": "namespace is the metadata.namespace of the referenced Secret. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced Secret. This field is required so the observation controller can read the canonical key material. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"key":       "key is the Secret data key holding the raw private key material. This field is required because raw asymmetric signing keys have no standard Secret key (unlike TLS certificate Secrets). Must be between 1 and 253 characters.",
+	"namespace": "namespace is the metadata.namespace of the referenced Secret. When omitted, the reference defaults to this resource's metadata.namespace. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character.",
+	"name":      "name is the metadata.name of the referenced Secret. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+	"key":       "key is the Secret data key holding the raw private key material. Must be between 1 and 253 characters and consist of alphanumeric characters, '-', '_' or '.'. This field is required.",
 }
 
 func (SigningKeySecretRef) SwaggerDoc() map[string]string {
@@ -711,8 +640,8 @@ func (SigningKeySecretRef) SwaggerDoc() map[string]string {
 
 var map_SigningKeySecrets = map[string]string{
 	"":       "SigningKeySecrets references the staged and active Secrets of a SigningKey.",
-	"staged": "staged references the canonical Secret where newly generated private keys are staged before promotion. This field is required so the staging slot is always observed.",
-	"active": "active references the canonical Secret promoted for live signing after all downstream PublicKeyBundle verifiers trust the staged public key. This field is required so the active slot is always observed.",
+	"staged": "staged references the canonical Secret where newly generated private keys are staged before promotion. This field is required.",
+	"active": "active references the canonical Secret promoted for live signing after all downstream PublicKeyBundle verifiers trust the staged public key. This field is required.",
 }
 
 func (SigningKeySecrets) SwaggerDoc() map[string]string {
@@ -721,7 +650,7 @@ func (SigningKeySecrets) SwaggerDoc() map[string]string {
 
 var map_SigningKeySpec = map[string]string{
 	"":        "SigningKeySpec references the canonical Secrets backing a SigningKey.",
-	"secrets": "secrets identifies the canonical staged and active Secrets holding this raw asymmetric signing key. Operand distribution copies are not modeled, and per the canonical-sources rule only the canonical Secrets are referenced. This field is required so both slots of the key rotation workflow are always observed.",
+	"secrets": "secrets identifies the canonical staged and active Secrets holding this raw asymmetric signing key. This field is required.",
 }
 
 func (SigningKeySpec) SwaggerDoc() map[string]string {
@@ -730,7 +659,7 @@ func (SigningKeySpec) SwaggerDoc() map[string]string {
 
 var map_SigningKeyStatus = map[string]string{
 	"":                          "SigningKeyStatus is the observed state of a SigningKey. When set, at least one property must be set: status is never an empty object.",
-	"staged":                    "staged reflects the live private key currently stored in spec.secrets.staged. The desired downstream PublicKeyBundle key set is always the union of the staged and active thumbprints, so consumers treat both slots as trusted while a new key is staged. When omitted, the staged Secret has not been observed yet.",
+	"staged":                    "staged reflects the live private key currently stored in spec.secrets.staged. When omitted, the staged Secret has not been observed yet.",
 	"active":                    "active reflects the live private key currently stored in spec.secrets.active, the key promoted for live signing. When omitted, the active Secret has not been observed yet.",
 	"observedActiveThumbprints": "observedActiveThumbprints is the sorted, deduplicated list of SPKI DER thumbprints currently loaded in memory across all running replicas of the signing workload. The rotation workflow progresses through: staged only (staged=K2, active=K1, observedActiveThumbprints=[K1]), promoting (staged=K2, active=K2, observedActiveThumbprints=[K1, K2]), and converged (staged=K2, active=K2, observedActiveThumbprints=[K2], Ready=True). Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 8 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, no signing replica state has been inspected yet.",
 	"conditions":                "conditions reports the most recently observed state of this resource. When set, must have at least 1 entry and must not exceed 8 entries, unique by type. When omitted, no conditions have been reported yet. The only known condition type is \"Ready\". Ready is \"True\" when both Secrets were read and parsed at the condition's observedGeneration and all active signing replicas have converged onto status.active.thumbprint (observedActiveThumbprints equals the active thumbprint alone). Ready holds \"False\" with reason \"SignerRolloutInProgress\" during an active-key rollout while replicas are still converging. Known reasons are \"AsExpected\", \"SecretNotFound\", \"InvalidKey\" and \"SignerRolloutInProgress\". There is no top-level observedGeneration; each condition's observedGeneration reports the generation of the spec most recently processed.",
@@ -741,9 +670,8 @@ func (SigningKeyStatus) SwaggerDoc() map[string]string {
 }
 
 var map_SigningKeyStatusActive = map[string]string{
-	"":                   "SigningKeyStatusActive describes the live private key currently stored in spec.secrets.active.",
-	"thumbprint":         "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"lastTransitionTime": "lastTransitionTime is the RFC 3339 timestamp of the most recent change to active.thumbprint. This field is required so consumers can detect every live-state change.",
+	"":           "SigningKeyStatusActive describes the live private key currently stored in spec.secrets.active.",
+	"thumbprint": "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 }
 
 func (SigningKeyStatusActive) SwaggerDoc() map[string]string {
@@ -751,9 +679,8 @@ func (SigningKeyStatusActive) SwaggerDoc() map[string]string {
 }
 
 var map_SigningKeyStatusStaged = map[string]string{
-	"":                   "SigningKeyStatusStaged describes the live private key currently stored in spec.secrets.staged.",
-	"thumbprint":         "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f.",
-	"lastTransitionTime": "lastTransitionTime is the RFC 3339 timestamp of the most recent change to staged.thumbprint. This field is required so consumers can detect every live-state change.",
+	"":           "SigningKeyStatusStaged describes the live private key currently stored in spec.secrets.staged.",
+	"thumbprint": "thumbprint is the lowercase hexadecimal SHA-256 digest of the derived public key's SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280). It is algorithm-agnostic and invariant across PEM block headers. Must be exactly 64 characters drawn from 0-9 and a-f. This field is required.",
 }
 
 func (SigningKeyStatusStaged) SwaggerDoc() map[string]string {
@@ -761,7 +688,7 @@ func (SigningKeyStatusStaged) SwaggerDoc() map[string]string {
 }
 
 var map_Verifier = map[string]string{
-	"":         "Verifier observes the trust state of a fixed, low-cardinality verifying workload (for example a StaticPod, Deployment or StatefulSet): together, metadata.namespace and metadata.name identify the workload. The workload is verified against the trust bundles referenced from spec, and status reports which bundle thumbprints its replicas have actually loaded. The reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Verifier captures workload identity and runtime trust state only. Verifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nreplace XXXXX with the real openshift/api pull request number once this API has one.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
+	"":         "Verifier observes the trust state of a fixed, low-cardinality verifying workload (for example a StaticPod, Deployment or StatefulSet): together, metadata.namespace and metadata.name identify the workload. The workload is verified against the trust bundles referenced from spec, and status reports which bundle thumbprints its replicas have actually loaded. The reload mechanics (hot reload, static-pod revision rollout, or otherwise) are deliberately not modeled: Verifier captures workload identity and runtime trust state only. Verifier is part of the read-only, live-state pki.openshift.io observation graph: the companion controller mutates no Secrets, ConfigMaps or workloads, and spec holds references only.\n\nCompatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.",
 	"metadata": "metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
 	"spec":     "spec holds the references identifying the trust bundles the workload verifies with.",
 	"status":   "status reports the runtime trust state observed across the replicas of the workload. When omitted, the workload has not been inspected yet.",
@@ -782,7 +709,7 @@ func (VerifierList) SwaggerDoc() map[string]string {
 }
 
 var map_VerifierSpec = map[string]string{
-	"":                 "VerifierSpec declares the trust bundles a verifying workload uses. The two lists are individually optional, but at least one entry must be present across them combined: a verifier that verifies nothing is a configuration error.",
+	"":                 "VerifierSpec declares the trust bundles a verifying workload uses. The two lists are individually optional, but at least one entry must be present across them combined.",
 	"caBundles":        "caBundles lists the canonical CABundle resources used by the workload for X.509 TLS verification. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]. When set, must have at least 1 entry and must not exceed 32 entries. When omitted, the workload uses no X.509 CA bundles; at least one entry must then be present in publicKeyBundles.",
 	"publicKeyBundles": "publicKeyBundles lists the canonical PublicKeyBundle resources used by the workload for asymmetric token signature verification. References must target canonical source or aggregator resources. Entries are unique by [namespace, name]. When set, must have at least 1 entry and must not exceed 32 entries. When omitted, the workload uses no public key bundles; at least one entry must then be present in caBundles.",
 }
@@ -793,8 +720,8 @@ func (VerifierSpec) SwaggerDoc() map[string]string {
 
 var map_VerifierSpecCABundle = map[string]string{
 	"":          "VerifierSpecCABundle references a canonical CABundle verified by a workload.",
-	"namespace": "namespace is the metadata.namespace of the referenced CABundle. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced CABundle. This field is required so the observation controller resolves exactly one bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the referenced CABundle. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the referenced CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (VerifierSpecCABundle) SwaggerDoc() map[string]string {
@@ -803,8 +730,8 @@ func (VerifierSpecCABundle) SwaggerDoc() map[string]string {
 
 var map_VerifierSpecPublicKeyBundle = map[string]string{
 	"":          "VerifierSpecPublicKeyBundle references a canonical PublicKeyBundle verified by a workload.",
-	"namespace": "namespace is the metadata.namespace of the referenced PublicKeyBundle. It is required (even when equal to this resource's metadata.namespace) because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":      "name is the metadata.name of the referenced PublicKeyBundle. This field is required so the observation controller resolves exactly one bundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace": "namespace is the metadata.namespace of the referenced PublicKeyBundle. It is required even when equal to this resource's metadata.namespace. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the referenced PublicKeyBundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (VerifierSpecPublicKeyBundle) SwaggerDoc() map[string]string {
@@ -824,10 +751,9 @@ func (VerifierStatus) SwaggerDoc() map[string]string {
 
 var map_VerifierStatusCABundle = map[string]string{
 	"":                    "VerifierStatusCABundle reports the runtime trust state of one referenced CABundle across all replicas of a verifying workload.",
-	"namespace":           "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":                "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace":           "namespace is the metadata.namespace of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":                "name is the metadata.name of the referenced CABundle, as declared in spec.caBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 	"observedThumbprints": "observedThumbprints is the sorted, deduplicated list of canonical CABundle thumbprints active across all running replicas of the workload. The bundle target is converged only when this list holds exactly one entry equal to it: during a rolling rotation the list holds both the old and new bundle thumbprints, which must not be mistaken for convergence. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 8 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the runtime state of this bundle across the workload's replicas has not been inspected yet.",
-	"lastTransitionTime":  "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
 }
 
 func (VerifierStatusCABundle) SwaggerDoc() map[string]string {
@@ -836,10 +762,9 @@ func (VerifierStatusCABundle) SwaggerDoc() map[string]string {
 
 var map_VerifierStatusPublicKeyBundle = map[string]string{
 	"":                    "VerifierStatusPublicKeyBundle reports the runtime trust state of one referenced PublicKeyBundle across all replicas of a verifying workload.",
-	"namespace":           "namespace is the metadata.namespace of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
-	"name":                "name is the metadata.name of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. This field is required because the entries are keyed by [namespace, name]. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character.",
+	"namespace":           "namespace is the metadata.namespace of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. Must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":                "name is the metadata.name of the referenced PublicKeyBundle, as declared in spec.publicKeyBundles. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 	"observedThumbprints": "observedThumbprints is the sorted, deduplicated list of canonical PublicKeyBundle thumbprints active across all running replicas of the workload. The bundle target is converged only when this list holds exactly one entry equal to it: during a rolling rotation the list holds both the old and new bundle thumbprints, which must not be mistaken for convergence. Entries are unique; list order is not significant. When set, must have at least 1 entry and must not exceed 8 entries, and each entry must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the runtime state of this bundle across the workload's replicas has not been inspected yet.",
-	"lastTransitionTime":  "lastTransitionTime is the RFC 3339 timestamp of the most recent change to this entry's observedThumbprints. This field is required so consumers can detect every live-state change.",
 }
 
 func (VerifierStatusPublicKeyBundle) SwaggerDoc() map[string]string {

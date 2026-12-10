@@ -135,7 +135,7 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
       expectedError: "name must be a lowercase RFC 1123 subdomain"
-    - name: Should reject a signingKey namespace that is not an RFC 1123 subdomain
+    - name: Should reject a signingKey namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: PublicKeyBundle
@@ -145,9 +145,9 @@ tests:
           sources:
           - type: SigningKey
             signingKey:
-              namespace: "Not_Valid"
+              namespace: "openshift.kube.apiserver.operator"
               name: bound-service-account-signing-key
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
   onUpdate:
     - name: Should be able to write a full status through the status subresource
       initial: |
@@ -171,12 +171,10 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            publicKeyThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          publicKeyThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
@@ -195,12 +193,10 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            publicKeyThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          publicKeyThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
@@ -230,10 +226,8 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            publicKeyThumbprints: []
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          publicKeyThumbprints: []
       expectedStatusError: "should have at least 1 items"
     - name: Should reject duplicate publicKeyThumbprints
       initial: |
@@ -257,12 +251,10 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            publicKeyThumbprints:
-            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          publicKeyThumbprints:
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
       expectedStatusError: "Duplicate value"
     - name: Should reject a publicKeyThumbprint with a non-hex character
       initial: |
@@ -286,11 +278,9 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            publicKeyThumbprints:
-            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          publicKeyThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject a canonical thumbprint that is too short
       initial: |
@@ -314,35 +304,8 @@ tests:
             signingKey:
               name: bound-service-account-signing-key
         status:
-          current:
-            thumbprint: "abc"
-            lastTransitionTime: "2026-12-10T14:05:00Z"
+          thumbprint: "abc"
       expectedStatusError: "in body should be at least"
-    - name: Should reject a current without lastTransitionTime
-      initial: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: PublicKeyBundle
-        spec:
-          configMap:
-            name: bound-sa-token-signing-certs
-          sources:
-          - type: SigningKey
-            signingKey:
-              name: bound-service-account-signing-key
-      updated: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: PublicKeyBundle
-        spec:
-          configMap:
-            name: bound-sa-token-signing-certs
-          sources:
-          - type: SigningKey
-            signingKey:
-              name: bound-service-account-signing-key
-        status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      expectedStatusError: "status.current.lastTransitionTime: Required value"
     - name: Should reject an empty status object
       initial: |
         apiVersion: pki.openshift.io/v1alpha1

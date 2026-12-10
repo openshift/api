@@ -51,18 +51,8 @@ func (in CABundleStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleStatusCurrent) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.CABundleStatusCurrent"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in LeafCertificate) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1alpha1.LeafCertificate"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
-func (in LeafCertificateKubeconfig) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.LeafCertificateKubeconfig"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -91,11 +81,6 @@ func (in LeafCertificateStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in LeafCertificateStatusCurrent) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.LeafCertificateStatusCurrent"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in NodeLeafCertificate) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1alpha1.NodeLeafCertificate"
 }
@@ -106,18 +91,13 @@ func (in NodeLeafCertificateCSR) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in NodeLeafCertificateCurrentSignerNodes) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.NodeLeafCertificateCurrentSignerNodes"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in NodeLeafCertificateList) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1alpha1.NodeLeafCertificateList"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in NodeLeafCertificateNonCurrentSignerNodes) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.NodeLeafCertificateNonCurrentSignerNodes"
+func (in NodeLeafCertificateSignerNode) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1alpha1.NodeLeafCertificateSignerNode"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -286,11 +266,6 @@ func (in PublicKeyBundleStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in PublicKeyBundleStatusCurrent) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.PublicKeyBundleStatusCurrent"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in SigningCertificate) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1alpha1.SigningCertificate"
 }
@@ -318,11 +293,6 @@ func (in SigningCertificateSpec) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in SigningCertificateStatus) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1alpha1.SigningCertificateStatus"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertificateStatusCurrent) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1alpha1.SigningCertificateStatusCurrent"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.

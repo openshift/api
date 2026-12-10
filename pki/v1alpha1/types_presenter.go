@@ -7,7 +7,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=presenters,scope=Namespaced
 // +kubebuilder:subresource:status
-// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/XXXXX
+// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/3230
 // +openshift:file-pattern=cvoRunLevel=0000_10,operatorName=pki-operator,operatorOrdering=01
 // +openshift:enable:FeatureGate=ClusterWideCertRotation
 // +openshift:compatibility-gen:level=4
@@ -24,10 +24,6 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // live-state pki.openshift.io observation graph: the companion controller
 // mutates no Secrets, ConfigMaps or workloads, and spec holds references
 // only.
-//
-// TODO: the api-approved.openshift.io annotation above is a placeholder;
-// replace XXXXX with the real openshift/api pull request number once this
-// API has one.
 //
 // Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
 type Presenter struct {
@@ -47,7 +43,7 @@ type Presenter struct {
 	// replicas of the workload.
 	// When omitted, the workload has not been inspected yet.
 	// +optional
-	Status PresenterStatus `json:"status,omitempty,omitzero"`
+	Status PresenterStatus `json:"status,omitzero"`
 }
 
 // PresenterSpec declares the leaf certificates presented by a workload.
@@ -56,8 +52,7 @@ type PresenterSpec struct {
 	// presented by this workload in serving or client TLS handshakes.
 	// Entries are unique by [namespace, name]; when set, must have at least
 	// 1 entry and must not exceed 32 entries.
-	// This field is required so the presented state is always fully
-	// declared.
+	// This field is required.
 	// +listType=map
 	// +listMapKey=namespace
 	// +listMapKey=name
@@ -71,24 +66,23 @@ type PresenterSpec struct {
 // presented by a workload.
 type PresenterSpecLeafCertificate struct {
 	// namespace is the metadata.namespace of the referenced
-	// LeafCertificate. It is required (even when equal to this resource's
-	// metadata.namespace) because the entries are keyed by
-	// [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// LeafCertificate. It is required even when equal to this resource's
+	// metadata.namespace.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced LeafCertificate.
-	// This field is required so the observation controller resolves exactly
-	// one leaf certificate per entry.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -139,24 +133,22 @@ type PresenterStatus struct {
 type PresenterStatusLeafCertificate struct {
 	// namespace is the metadata.namespace of the referenced
 	// LeafCertificate, as declared in spec.leafCertificates.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced LeafCertificate, as
 	// declared in spec.leafCertificates.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -183,12 +175,6 @@ type PresenterStatusLeafCertificate struct {
 	// +kubebuilder:validation:items:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +optional
 	ObservedThumbprints []string `json:"observedThumbprints,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to this entry's observedThumbprints.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 const (

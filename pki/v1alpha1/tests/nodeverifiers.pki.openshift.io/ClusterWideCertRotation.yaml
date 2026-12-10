@@ -85,15 +85,15 @@ tests:
           - namespace: openshift-kube-apiserver-operator
             name: kube-apiserver-to-kubelet-client-ca
       expectedError: "Duplicate value"
-    - name: Should reject a caBundles namespace that is not an RFC 1123 subdomain
+    - name: Should reject a caBundles namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: NodeVerifier
         spec:
           caBundles:
-          - namespace: "Not_Valid"
+          - namespace: "openshift.kube.apiserver.operator"
             name: kube-apiserver-to-kubelet-client-ca
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
     - name: Should reject a caBundles name that is not an RFC 1123 subdomain
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -128,15 +128,8 @@ tests:
               nodeCount: 246
             - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               nodeCount: 3
-              sampleNodes:
-              - worker-12
-              - worker-41
-              - worker-88
-            lastTransitionTime: "2026-12-10T14:30:00Z"
           unobservedNodes:
             nodeCount: 1
-            sampleNodes:
-            - worker-99
           conditions:
           - type: Ready
             status: "True"
@@ -160,15 +153,8 @@ tests:
               nodeCount: 246
             - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               nodeCount: 3
-              sampleNodes:
-              - worker-12
-              - worker-41
-              - worker-88
-            lastTransitionTime: "2026-12-10T14:30:00Z"
           unobservedNodes:
             nodeCount: 1
-            sampleNodes:
-            - worker-99
           conditions:
           - type: Ready
             status: "True"
@@ -200,7 +186,6 @@ tests:
               nodeCount: 1
             - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               nodeCount: 2
-            lastTransitionTime: "2026-12-10T14:30:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject an empty observedThumbprints bucket list
       initial: |
@@ -222,7 +207,6 @@ tests:
           - namespace: openshift-kube-apiserver-operator
             name: kube-apiserver-to-kubelet-client-ca
             observedThumbprints: []
-            lastTransitionTime: "2026-12-10T14:30:00Z"
       expectedStatusError: "should have at least 1 items"
     - name: Should reject a bucket thumbprint with a non-hex character
       initial: |
@@ -246,7 +230,6 @@ tests:
             observedThumbprints:
             - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
               nodeCount: 1
-            lastTransitionTime: "2026-12-10T14:30:00Z"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject a bucket without a nodeCount
       initial: |
@@ -269,7 +252,6 @@ tests:
             name: kube-apiserver-to-kubelet-client-ca
             observedThumbprints:
             - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:30:00Z"
       expectedStatusError: "nodeCount"
     - name: Should reject a negative nodeCount
       initial: |
@@ -290,37 +272,6 @@ tests:
           unobservedNodes:
             nodeCount: -1
       expectedStatusError: "should be greater than or equal to 0"
-    - name: Should reject more than 10 sampleNodes
-      initial: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: NodeVerifier
-        spec:
-          caBundles:
-          - namespace: openshift-kube-apiserver-operator
-            name: kube-apiserver-to-kubelet-client-ca
-      updated: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: NodeVerifier
-        spec:
-          caBundles:
-          - namespace: openshift-kube-apiserver-operator
-            name: kube-apiserver-to-kubelet-client-ca
-        status:
-          unobservedNodes:
-            nodeCount: 11
-            sampleNodes:
-            - worker-1
-            - worker-2
-            - worker-3
-            - worker-4
-            - worker-5
-            - worker-6
-            - worker-7
-            - worker-8
-            - worker-9
-            - worker-10
-            - worker-11
-      expectedStatusError: "must have at most 10 items"
     - name: Should reject a duplicate status caBundles entry
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -340,10 +291,8 @@ tests:
           caBundles:
           - namespace: openshift-kube-apiserver-operator
             name: kube-apiserver-to-kubelet-client-ca
-            lastTransitionTime: "2026-12-10T14:30:00Z"
           - namespace: openshift-kube-apiserver-operator
             name: kube-apiserver-to-kubelet-client-ca
-            lastTransitionTime: "2026-12-10T14:30:00Z"
       expectedStatusError: "Duplicate value"
     - name: Should reject an empty status object
       initial: |

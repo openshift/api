@@ -19,7 +19,7 @@ A future **Rotation Orchestrator** (and CLI tooling such as `oc` TLS documentati
 ### 2.2 Hybrid Namespace & Cluster Scope
 The 10 CRDs are partitioned by **operational cardinality**, not arbitrarily:
 * **7 Namespaced CRDs** (`SigningCertificate`, `CABundle`, `LeafCertificate`, `SigningKey`, `PublicKeyBundle`, `Verifier`, `Presenter`): Co-located with their canonical backing `Secret`/`ConfigMap` or fixed/low-cardinality workload (`StaticPod`, `Deployment`, `StatefulSet`). Preserves namespace RBAC/ownership boundaries and avoids globally unique naming collisions across platform operators.
-* **3 Cluster-Scoped `Node*` CRDs** (`NodeLeafCertificate`, `NodeVerifier`, `NodePresenter`): Model anything scaling per-node—both host daemons (`kubelet`, `cri-o`, host IPsec) and per-node `DaemonSet`s (`ovnkube-node`, `node-exporter`, `machine-config-daemon`). All three share `spec.nodeSelector` and O(1) fleet aggregation (`nodeCount`, bounded `sampleNodes[]`, and top-level `unobservedNodes`) so the Rotation controller can apply one uniform dead-node policy across the entire fleet.
+* **3 Cluster-Scoped `Node*` CRDs** (`NodeLeafCertificate`, `NodeVerifier`, `NodePresenter`): Model anything scaling per-node—both host daemons (`kubelet`, `cri-o`, host IPsec) and per-node `DaemonSet`s (`ovnkube-node`, `node-exporter`, `machine-config-daemon`). All three share `spec.nodeSelector` and O(1) fleet aggregation (`nodeCount` and top-level `unobservedNodes`) so the Rotation controller can apply one uniform dead-node policy across the entire fleet.
 
 ### 2.3 Canonical Sources Only (No Distribution Copies)
 Only canonical source `Secret`s and `ConfigMap`s are modeled. Synced copies created by `resourcesynccontroller`, `service-ca` injectors, and per-namespace `kube-root-ca.crt` ConfigMaps are excluded. Modeling distribution copies turns a ~60–100 object cluster PKI graph into thousands of objects on multi-tenant clusters without adding verification fidelity.
@@ -28,9 +28,9 @@ Only canonical source `Secret`s and `ConfigMap`s are modeled. Synced copies crea
 Trust relationships are declared explicitly in `spec` (`CABundle.spec.sources[]`, `PublicKeyBundle.spec.sources[]`, `signingCertificate`, `caBundles[]`, `publicKeyBundles[]`, `leafCertificates[]`) rather than reverse-engineered from `ConfigMap` bytes. This guarantees deterministic topology traversal for contraction safety checks and automated `oc` documentation generation, and handles user-supplied CAs cleanly.
 
 ### 2.5 Separated Observation Health vs. Signer-Match Convergence
-Because `status.previous[]` is omitted, a signer rotation (`S1 -> S2`) immediately changes `SigningCertificate.status.current` to `S2` while existing leaves are still validly signed by `S1`. To prevent normal rotations from triggering false-positive cluster-wide alerts:
+Because `status.previous[]` is omitted, a signer rotation (`S1 -> S2`) immediately changes `SigningCertificate.status.thumbprint` to `S2` while existing leaves are still validly signed by `S1`. To prevent normal rotations from triggering false-positive cluster-wide alerts:
 * **`Ready: True`** means the controller successfully resolved `spec` references and parsed the backing artifact/fleet state.
-* **Signer-match confirmation** is reported separately: `LeafCertificate` and intermediate `SigningCertificate` populate `status.current.signingCertificateThumbprint` *only* when cryptographically verified against the referenced signer's live `status.current` (omitting it otherwise). `NodeLeafCertificate` partitions inspected nodes into `currentSignerNodes` (tagged with the verified signer thumbprint) and `nonCurrentSignerNodes`.
+* **Signer-match confirmation** is reported separately: `LeafCertificate` and intermediate `SigningCertificate` populate `status.signingCertificateThumbprint` *only* when cryptographically verified against the referenced signer's live current certificate (omitting it otherwise). `NodeLeafCertificate` aggregates inspected nodes into the `signerNodes[]` list keyed by the verified signer thumbprint.
 
 ### 2.6 Unified Consumer APIs
 `Verifier`, `NodeVerifier`, `Presenter`, and `NodePresenter` model **workload identity**, not reload mechanics. Whether a component uses hot-reload, `StaticPod` revision rollouts, or MCO node reboots is encapsulated inside internal controller implementations so the API never breaks when a component upgrades its reload mechanism.
@@ -69,12 +69,12 @@ Asymmetric Signing Key Branch (ServiceAccount Tokens):
 
 | CRD | Scope | Backing Source | Upstream Graph Edges (`spec`) | Primary Convergence Signal (`status`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **`SigningCertificate`** | Namespaced | `Secret` (`tls.crt`) | Optional parent `signingCertificate` | `current.thumbprint`, optional `current.signingCertificateThumbprint`, `Ready: True` (includes split-signer rollout) |
-| **`CABundle`** | Namespaced | `ConfigMap` (`key`) | `sources[]` (`SigningCertificate` \| `CABundle` \| `ConfigMap`) | `current.thumbprint` (canonical), `certificateThumbprints[]`, `Ready: True` |
-| **`LeafCertificate`** | Namespaced | `Secret` (`TLS` \| `Kubeconfig`) | `signingCertificate` | `current.thumbprint`, `current.signingCertificateThumbprint == S2`, `Ready: True` |
-| **`NodeLeafCertificate`** | Cluster | Node disk (CSR-backed) | `signingCertificate`, `csr.signerName`, `nodeSelector` | `currentSignerNodes.signingCertificateThumbprint == S2`, `nonCurrentSignerNodes.nodeCount == 0`, `unobservedNodes` policy, `Ready: True` |
+| **`SigningCertificate`** | Namespaced | `Secret` (`tls.crt`) | Optional parent `signingCertificate` | `thumbprint`, optional `signingCertificateThumbprint`, `Ready: True` (includes split-signer rollout) |
+| **`CABundle`** | Namespaced | `ConfigMap` (`key`) | `sources[]` (`SigningCertificate` \| `CABundle` \| `ConfigMap`) | `thumbprint` (canonical), `certificateThumbprints[]`, `Ready: True` |
+| **`LeafCertificate`** | Namespaced | `Secret` (`key`: PEM chain or kubeconfig) | `signingCertificate` | `thumbprint`, `signingCertificateThumbprint == S2`, `Ready: True` |
+| **`NodeLeafCertificate`** | Cluster | Node disk (CSR-backed) | `signingCertificate`, `csr.signerName`, `nodeSelector` | single `signerNodes` entry for `S2` (no stale-signer entries), `unobservedNodes` policy, `Ready: True` |
 | **`SigningKey`** | Namespaced | `secrets.staged` + `secrets.active` | None | `staged.thumbprint`, `active.thumbprint`, `observedActiveThumbprints == [K2]`, `Ready: True` |
-| **`PublicKeyBundle`** | Namespaced | `ConfigMap` (`.pub` keys) | `sources[]` (single `SigningKey` ref initially) | `current.thumbprint` (canonical), `publicKeyThumbprints[]`, `Ready: True` |
+| **`PublicKeyBundle`** | Namespaced | `ConfigMap` (`.pub` keys) | `sources[]` (single `SigningKey` ref initially) | `thumbprint` (canonical), `publicKeyThumbprints[]`, `Ready: True` |
 | **`Verifier`** | Namespaced | Workload runtime | `caBundles[]`, `publicKeyBundles[]` ($\ge 1$ combined) | Per-bundle `observedThumbprints == [targetHash]`, `Ready: True` |
 | **`NodeVerifier`** | Cluster | Host / `DaemonSet` runtime | `caBundles[]`, `nodeSelector` | Single `observedThumbprints` bucket for `targetHash`, `unobservedNodes` policy, `Ready: True` |
 | **`Presenter`** | Namespaced | Workload runtime | `leafCertificates[]` | Per-leaf `observedThumbprints == [targetLeaf]`, `Ready: True` |
@@ -87,8 +87,8 @@ Asymmetric Signing Key Branch (ServiceAccount Tokens):
 Because the 10 primitives are read-only, the future **Rotation Controller** owns all actuation (driving legacy operators, Secrets, or ConfigMaps) and uses these CRDs strictly as its topology and convergence sensors.
 
 ### 4.1 Core Orchestration Invariants
-1. **Level-Triggered Baselines (Never Edge-Triggered):** Before actuating any rotation, the Rotation controller persists the pre-rotation `baselineThumbprint` (`S1`, `L1`, or `K1`) in `Rotation.status`. Convergence is always checked via level-triggered state comparison (`current.thumbprint != baseline`), making the controller resilient to restarts.
-2. **Split-Signer Rollout Gate:** For signers with separate signing workloads (`csr-signer` in `kube-controller-manager`, `service-ca`), `SigningCertificate.status.current` updates as soon as the `Secret` changes so trust expansion can run in parallel, while `Ready` stays `False` (`SignerRolloutInProgress`) until all signing replicas load `S2`. Leaf rotation must wait for **both** trust convergence **and** `SigningCertificate` `Ready: True`.
+1. **Level-Triggered Baselines (Never Edge-Triggered):** Before actuating any rotation, the Rotation controller persists the pre-rotation `baselineThumbprint` (`S1`, `L1`, or `K1`) in `Rotation.status`. Convergence is always checked via level-triggered state comparison (`status.thumbprint != baseline`), making the controller resilient to restarts.
+2. **Split-Signer Rollout Gate:** For signers with separate signing workloads (`csr-signer` in `kube-controller-manager`, `service-ca`), `SigningCertificate.status.thumbprint` updates as soon as the `Secret` changes so trust expansion can run in parallel, while `Ready` stays `False` (`SignerRolloutInProgress`) until all signing replicas load `S2`. Leaf rotation must wait for **both** trust convergence **and** `SigningCertificate` `Ready: True`.
 3. **Exclusive Convergence:** A `Verifier` or `Presenter` is converged to target `T` **only** when `observedThumbprints == [T]` (not merely *contains* `T`, which would pass during rolling skew `[T_old, T_new]`). Cluster-scoped `Node*` CRDs require a single bucket for `T` plus `unobservedNodes` within the Rotation's dead-node policy.
 4. **Safe Shared-Bundle Contraction:** `CABundle`s are append-only during expansion. To drop stale certs without breaking concurrent rotations on shared bundles (e.g., `client-ca` aggregating multiple signers), the Rotation controller either **(a)** surgically removes only its recorded `baselineThumbprint` (`S1`), or **(b)** runs a full `Actual - Desired` sweep only when *every* upstream `SigningCertificate` source is idle and 100% of its leaves have converged to `current`.
 5. **`PublicKeyBundle` Desired-Set Rule:** The live desired set for a `PublicKeyBundle` is always `union(SigningKey.status.staged, SigningKey.status.active)`. While `K2` is staged (`staged=K2, active=K1`), both keys are retained; once promoted (`staged=K2, active=K2`), the union collapses to `{K2}` so `K1.pub` is cleanly identified as stale.
@@ -96,33 +96,33 @@ Because the 10 primitives are read-only, the future **Rotation Controller** owns
 ---
 
 ### 4.2 Scenario 1: Standard Signer Rotation (`S1 -> S2`)
-1. **Baseline:** Record `baselineThumbprint: S1` from `SigningCertificate.status.current` in `Rotation.status`.
-2. **Actuate Signer:** Trigger legacy rotation of the signer `Secret`. Wait until `SigningCertificate.status.current.thumbprint != S1` (`S2`), and validate cryptographic constraints (algorithm, key size, validity) against the backing `Secret`.
-3. **Trust Expansion:** Wait until `S2` appears in `status.current.certificateThumbprints[]` of every downstream `CABundle` (walking `spec.sources[]` transitively), and every `Verifier` / `NodeVerifier` referencing those bundles converges exclusively onto `[CABundle.status.current.thumbprint]`.
+1. **Baseline:** Record `baselineThumbprint: S1` from `SigningCertificate.status.thumbprint` in `Rotation.status`.
+2. **Actuate Signer:** Trigger legacy rotation of the signer `Secret`. Wait until `SigningCertificate.status.thumbprint != S1` (`S2`), and validate cryptographic constraints (algorithm, key size, validity) against the backing `Secret`.
+3. **Trust Expansion:** Wait until `S2` appears in `status.certificateThumbprints[]` of every downstream `CABundle` (walking `spec.sources[]` transitively), and every `Verifier` / `NodeVerifier` referencing those bundles converges exclusively onto `[CABundle.status.thumbprint]`.
 4. **Signer Rollout Gate:** Confirm `SigningCertificate` reports `Ready: True` (all split-signer replicas loaded `S2`).
 5. **Leaf Rotation:** Trigger rotation of all downstream `LeafCertificate`s and `NodeLeafCertificate`s. Wait until:
-   * Every `LeafCertificate` reports `Ready: True`, `current.signingCertificateThumbprint == S2`, and passes Secret constraint checks.
-   * Every `Presenter` / `NodePresenter` converges exclusively onto `[LeafCertificate.status.current.thumbprint]`.
-   * Every `NodeLeafCertificate` reports `Ready: True`, `currentSignerNodes.signingCertificateThumbprint == S2`, `nonCurrentSignerNodes.nodeCount == 0`, and `unobservedNodes` within policy.
+   * Every `LeafCertificate` reports `Ready: True`, `status.signingCertificateThumbprint == S2`, and passes Secret constraint checks.
+   * Every `Presenter` / `NodePresenter` converges exclusively onto `[LeafCertificate.status.thumbprint]`.
+   * Every `NodeLeafCertificate` reports `Ready: True`, a single `signerNodes` entry for `S2` (no stale-signer entries), and `unobservedNodes` within policy.
 6. **Trust Contraction:** Mutate downstream `CABundle` `ConfigMap`s to strip `S1` (per Invariant 4), then wait for all `Verifier` / `NodeVerifier` CRs to converge exclusively onto the contracted bundle thumbprints.
 
 ### 4.3 Scenario 2: Root $\rightarrow$ Intermediate $\rightarrow$ Leaf Rotation (`R1 -> R2`, `I1 -> I2`, `L1 -> L2`)
 1. **Rotate Root (`R1 -> R2`):** Execute Steps 1–4 of Scenario 1 for the root `SigningCertificate` (`R2` propagated to all `CABundle`s and `Verifier`s; root `Ready: True`).
-2. **Rotate Intermediate (`I1 -> I2`):** Trigger intermediate rotation. Wait until intermediate `SigningCertificate` reports `Ready: True`, `current.thumbprint != I1` (`I2`), and `current.signingCertificateThumbprint == R2`. Wait for `I2` trust expansion across `CABundle`s and `Verifier`s.
+2. **Rotate Intermediate (`I1 -> I2`):** Trigger intermediate rotation. Wait until intermediate `SigningCertificate` reports `Ready: True`, `status.thumbprint != I1` (`I2`), and `status.signingCertificateThumbprint == R2`. Wait for `I2` trust expansion across `CABundle`s and `Verifier`s.
 3. **Rotate Leaves (`L1 -> L2`):** Rotate all leaves under the intermediate until `LeafCertificate`s / `NodeLeafCertificate`s verify against `I2` and all `Presenter`s / `NodePresenter`s converge exclusively.
 4. **Contract:** Strip both `R1` and `I1` from `CABundle`s and wait for `Verifier` / `NodeVerifier` convergence.
 
 ### 4.4 Scenario 3: Leaf-Certificate-Only Rotation (`L1 -> L2` under unchanged `S1`)
-1. **Baseline:** Record `baselineThumbprint: L1` from `LeafCertificate.status.current` in `Rotation.status`; confirm `SigningCertificate` is `S1`.
-2. **Actuate Leaf:** Trigger leaf rotation. Wait until `LeafCertificate.status.current.thumbprint != L1` (`L2`), `current.signingCertificateThumbprint == S1`, `Ready: True`, and Secret constraints pass.
+1. **Baseline:** Record `baselineThumbprint: L1` from `LeafCertificate.status.thumbprint` in `Rotation.status`; confirm `SigningCertificate` is `S1`.
+2. **Actuate Leaf:** Trigger leaf rotation. Wait until `LeafCertificate.status.thumbprint != L1` (`L2`), `status.signingCertificateThumbprint == S1`, `Ready: True`, and Secret constraints pass.
 3. **Presenter Convergence:** Wait until all `Presenter` / `NodePresenter` CRs referencing the leaf converge exclusively onto `[L2]`.
 4. **Complete:** No `CABundle` or `Verifier` changes occur.
-*(Note: For leaf-only rotations on `NodeLeafCertificate` under an unchanged signer `S1`, `currentSignerNodes.signingCertificateThumbprint` remains `S1` throughout. Supporting fleet-wide leaf-only rotations without rotating `csr-signer` later would require adding one O(1) read-only field such as `oldestCertificateNotBefore` to `NodeLeafCertificate.status`.)*
+*(Note: For leaf-only rotations on `NodeLeafCertificate` under an unchanged signer `S1`, the `signerNodes` entry for `S1` persists throughout. Supporting fleet-wide leaf-only rotations without rotating `csr-signer` later would require adding one O(1) read-only field such as `oldestCertificateNotBefore` to `NodeLeafCertificate.status`.)*
 
 ### 4.5 Scenario 4: Asymmetric `SigningKey` Rotation (`K1 -> K2` for SA Tokens)
 1. **Baseline:** Record `baselineThumbprint: K1` from `SigningKey.status.active` in `Rotation.status`.
 2. **Stage New Key:** Trigger key generation into `spec.secrets.staged`. Wait until `SigningKey.status.staged.thumbprint != K1` (`K2`) and validate key constraints on the staged `Secret`. (`status.active` and `observedActiveThumbprints` remain `K1`.)
-3. **Public Key Expansion:** Wait until `K2` appears in `PublicKeyBundle.status.current.publicKeyThumbprints[]` and every `Verifier` referencing that bundle converges exclusively onto `[PublicKeyBundle.status.current.thumbprint]` (plus any external OIDC/STS sync gate).
+3. **Public Key Expansion:** Wait until `K2` appears in `PublicKeyBundle.status.publicKeyThumbprints[]` and every `Verifier` referencing that bundle converges exclusively onto `[PublicKeyBundle.status.thumbprint]` (plus any external OIDC/STS sync gate).
 4. **Promote Active Key:** Promote `K2` to `spec.secrets.active`. Wait until `SigningKey` reports `status.active.thumbprint == K2`, `observedActiveThumbprints == [K2]`, and `Ready: True`.
 5. **Contraction Policy Gate:** Because Kubernetes cannot observe all external consumers of legacy or bound SA tokens, wait for required policy gates (legacy `kubernetes.io/service-account-token` Secret regeneration, kubelet token-projection soak window / node ripple-restart, and/or explicit user acknowledgement).
 6. **Contract `PublicKeyBundle`:** Recompute from live `SigningKey` state (`union(staged, active) = {K2}`), remove `K1.pub` from `PublicKeyBundle.spec.configMap`, and wait for `Verifier`s to converge exclusively.
@@ -167,27 +167,22 @@ spec:
     name: csr-signer-signer
 
 status:
-  # current reflects the live signing certificate currently stored in spec.secret.
+  # thumbprint reflects the live signing certificate currently stored in spec.secret.
   # Updated immediately when spec.secret changes (even while a split signing
   # workload is still rolling out) so downstream trust propagation can proceed
   # in parallel with signer rollout.
   # Optional (omitted until the backing Secret is first observed).
-  current:
-    # thumbprint is the lowercase hex SHA-256 hash of the DER-encoded active signing
-    # certificate (always computed over certs[0] in the PEM chain).
-    thumbprint: <sha256-der-s2>
+  # thumbprint is the lowercase hex SHA-256 hash of the DER-encoded active signing
+  # certificate (always computed over certs[0] in the PEM chain).
+  thumbprint: <sha256-der-s2>
 
-    # signingCertificateThumbprint is the lowercase hex SHA-256 DER thumbprint of
-    # spec.signingCertificate's status.current certificate, populated ONLY for
-    # intermediate signers AND ONLY when this certificate cryptographically verifies
-    # against that live current parent.
-    # Omitted for root signers or mid-rotation while still signed by a prior parent;
-    # omitting this field does NOT flip Ready to "False".
-    signingCertificateThumbprint: <sha256-der-root-r2>
-
-    # lastTransitionTime is the RFC 3339 timestamp of the most recent change to
-    # current.thumbprint or current.signingCertificateThumbprint.
-    lastTransitionTime: "2026-12-10T14:00:00Z"
+  # signingCertificateThumbprint is the lowercase hex SHA-256 DER thumbprint of
+  # spec.signingCertificate's current certificate, populated ONLY for
+  # intermediate signers AND ONLY when this certificate cryptographically verifies
+  # against that live current parent.
+  # Omitted for root signers or mid-rotation while still signed by a prior parent;
+  # omitting this field does NOT flip Ready to "False".
+  signingCertificateThumbprint: <sha256-der-root-r2>
 
   conditions:
     - type: Ready
@@ -195,9 +190,9 @@ status:
       #   1. spec.secret was read and parsed at observedGeneration,
       #   2. if intermediate, spec.signingCertificate was resolved and readable, and
       #   3. for split signers (e.g., csr-signer in kube-controller-manager or
-      #      service-ca), all active signing replicas loaded status.current.thumbprint.
+      #      service-ca), all active signing replicas loaded status.thumbprint.
       # Holds "False" (reason: SignerRolloutInProgress) while signing replicas are
-      # still converging onto status.current.thumbprint.
+      # still converging onto status.thumbprint.
       status: "True"
       observedGeneration: 1
       # Reasons: AsExpected, SecretNotFound, InvalidCertificate,
@@ -256,23 +251,17 @@ spec:
         key: ca-bundle.crt
 
 status:
-  # current reflects the live CA bundle observed in spec.configMap.
+  # thumbprint is the canonical lowercase hex SHA-256 hash of the sorted,
+  # deduplicated DER SHA-256 certificate thumbprints joined with "\n".
   # Optional (omitted until the backing ConfigMap is first observed).
-  current:
-    # thumbprint is the canonical lowercase hex SHA-256 hash of the sorted,
-    # deduplicated DER SHA-256 certificate thumbprints joined with "\n".
-    thumbprint: <canonical-ca-bundle-sha256>
+  thumbprint: <canonical-ca-bundle-sha256>
 
-    # certificateThumbprints is the sorted, deduplicated list of lowercase hex
-    # SHA-256 DER thumbprints of all certificates currently present in spec.configMap.
-    # CRD markers: listType=set.
-    certificateThumbprints:
-      - <sha256-der-s1>
-      - <sha256-der-s2>
-
-    # lastTransitionTime is the RFC 3339 timestamp of the most recent change to
-    # current.thumbprint.
-    lastTransitionTime: "2026-12-10T14:05:00Z"
+  # certificateThumbprints is the sorted, deduplicated list of lowercase hex
+  # SHA-256 DER thumbprints of all certificates currently present in spec.configMap.
+  # CRD markers: listType=set.
+  certificateThumbprints:
+    - <sha256-der-s1>
+    - <sha256-der-s2>
 
   conditions:
     - type: Ready
@@ -310,32 +299,23 @@ spec:
   # Required.
   secret:
     name: prometheus-k8s-tls
-    # type is a discriminated union: "TLS" | "Kubeconfig".
-    #   - TLS: reads PEM chain from "tls.crt".
-    #   - Kubeconfig: parses kubeconfig at kubeconfig.key and reads client-certificate-data.
+    # key is the Secret data key holding the leaf certificate material: either a
+    # PEM-encoded certificate chain (e.g., "tls.crt"), or a kubeconfig whose
+    # client-certificate-data field carries the certificate.
     # Required.
-    type: TLS
-    # kubeconfig is required when type == "Kubeconfig"; forbidden when type == "TLS".
-    # kubeconfig:
-    #   key: kubeconfig
+    key: tls.crt
 
 status:
-  # current reflects the live leaf certificate stored in spec.secret.
+  # thumbprint is the lowercase hex SHA-256 DER hash of certs[0] in spec.secret.
   # Optional (omitted until the backing Secret is first observed).
-  current:
-    # thumbprint is the lowercase hex SHA-256 DER hash of certs[0] in spec.secret.
-    thumbprint: <sha256-der-l2>
+  thumbprint: <sha256-der-l2>
 
-    # signingCertificateThumbprint is the lowercase hex SHA-256 DER thumbprint of
-    # spec.signingCertificate's status.current certificate, populated ONLY when
-    # this leaf cryptographically verifies against that live current signer.
-    # Omitted mid-rotation while still signed by a prior signer; omitting it does
-    # NOT flip Ready to "False".
-    signingCertificateThumbprint: <sha256-der-s2>
-
-    # lastTransitionTime is the RFC 3339 timestamp of the most recent change to
-    # current.thumbprint or current.signingCertificateThumbprint.
-    lastTransitionTime: "2026-12-10T14:15:00Z"
+  # signingCertificateThumbprint is the lowercase hex SHA-256 DER thumbprint of
+  # spec.signingCertificate's current certificate, populated ONLY when
+  # this leaf cryptographically verifies against that live current signer.
+  # Omitted mid-rotation while still signed by a prior signer; omitting it does
+  # NOT flip Ready to "False".
+  signingCertificateThumbprint: <sha256-der-s2>
 
   conditions:
     - type: Ready
@@ -386,41 +366,35 @@ spec:
   #     kubernetes.io/os: linux
 
 status:
-  # Fleet state is partitioned into three mutually exclusive O(1) buckets across
-  # all Nodes matching spec.nodeSelector.
+  # Fleet state is aggregated into O(1) buckets across all Nodes matching
+  # spec.nodeSelector.
 
-  # currentSignerNodes summarizes matching Nodes whose active leaf certificate
-  # cryptographically verified against SigningCertificate.status.current.
-  currentSignerNodes:
-    # signingCertificateThumbprint records the exact SigningCertificate.status.current
-    # thumbprint verified against (prevents stale-status races right after S1 -> S2).
-    signingCertificateThumbprint: <sha256-der-s2>
-    nodeCount: 246
-    # Optional bounded list (e.g., max 10) of Node names.
-    # sampleNodes: []
-
-  # nonCurrentSignerNodes summarizes inspected Nodes whose active certificate did
-  # NOT verify against currentSignerNodes.signingCertificateThumbprint (e.g., Nodes
-  # still holding S1 certs mid-rotation). Fails closed during contraction.
-  nonCurrentSignerNodes:
-    nodeCount: 3
-    sampleNodes: ["worker-12", "worker-41", "worker-88"]
+  # signerNodes aggregates the inspected matching Nodes by the signer thumbprint
+  # their active leaf certificate cryptographically verified against, one entry
+  # per distinct thumbprint. The fleet is converged on the referenced signer only
+  # when signerNodes holds a single entry for that signer's live thumbprint.
+  # CRD markers: optional, listType=map, listMapKey=signingCertificateThumbprint.
+  signerNodes:
+    # signingCertificateThumbprint records the exact SigningCertificate thumbprint
+    # verified against (prevents stale-status races right after S1 -> S2);
+    # nodeCount counts the Nodes verifying against it.
+    - signingCertificateThumbprint: <sha256-der-s2>
+      nodeCount: 246
+    # Stale-signer entries (e.g., Nodes still holding S1 certs mid-rotation)
+    # appear alongside the current entry and fail closed during contraction.
+    - signingCertificateThumbprint: <sha256-der-s1>
+      nodeCount: 3
 
   # unobservedNodes summarizes matching Nodes whose certificate could not be
   # inspected (e.g., NotReady or unreachable Nodes).
   unobservedNodes:
     nodeCount: 1
-    sampleNodes: ["worker-99"]
-
-  # lastTransitionTime is the RFC 3339 timestamp of the most recent change to
-  # any of the three fleet buckets.
-  lastTransitionTime: "2026-12-10T14:25:00Z"
 
   conditions:
     - type: Ready
       # "True" means spec.signingCertificate was resolved/readable at
       # observedGeneration and fleet inspection completed. Lagging or offline Nodes
-      # are reported via nonCurrentSignerNodes and unobservedNodes.
+      # are reported via signerNodes and unobservedNodes.
       status: "True"
       observedGeneration: 1
       # Reasons: AsExpected, SigningCertificateNotFound, ObservationFailed.
@@ -470,12 +444,10 @@ status:
     # thumbprint is the lowercase hex SHA-256 hash of the derived public key's
     # SubjectPublicKeyInfo (SPKI) DER bytes (RFC 5280).
     thumbprint: <sha256-spki-k2>
-    lastTransitionTime: "2026-12-10T14:00:00Z"
 
   # active reflects the live private key currently stored in spec.secrets.active.
   active:
     thumbprint: <sha256-spki-k1>
-    lastTransitionTime: "2026-12-10T10:00:00Z"
 
   # observedActiveThumbprints is a sorted, deduplicated list of SPKI DER thumbprints
   # currently loaded in memory across all running replicas of the signing workload.
@@ -528,20 +500,17 @@ spec:
         name: bound-service-account-signing-key
 
 status:
-  # current reflects the live public keys observed across all keys in spec.configMap.
-  current:
-    # thumbprint is the canonical lowercase hex SHA-256 hash of the sorted,
-    # deduplicated SPKI DER thumbprints joined with "\n".
-    thumbprint: <canonical-pk-bundle-sha256>
+  # thumbprint is the canonical lowercase hex SHA-256 hash of the sorted,
+  # deduplicated SPKI DER thumbprints joined with "\n".
+  # Optional (omitted until the backing ConfigMap is first observed).
+  thumbprint: <canonical-pk-bundle-sha256>
 
-    # publicKeyThumbprints is the sorted, deduplicated list of lowercase hex
-    # SHA-256 SPKI DER thumbprints currently present across spec.configMap.
-    # CRD markers: listType=set.
-    publicKeyThumbprints:
-      - <sha256-spki-k1>
-      - <sha256-spki-k2>
-
-    lastTransitionTime: "2026-12-10T14:05:00Z"
+  # publicKeyThumbprints is the sorted, deduplicated list of lowercase hex
+  # SHA-256 SPKI DER thumbprints currently present across spec.configMap.
+  # CRD markers: listType=set.
+  publicKeyThumbprints:
+    - <sha256-spki-k1>
+    - <sha256-spki-k2>
 
   conditions:
     - type: Ready
@@ -600,12 +569,10 @@ status:
       # running replicas. Converged to target H when observedThumbprints == [H].
       observedThumbprints:
         - <canonical-ca-bundle-sha256>
-      lastTransitionTime: "2026-12-10T14:05:00Z"
     - namespace: openshift-service-ca
       name: signing-cabundle
       observedThumbprints:
         - <canonical-ca-bundle-sha256>
-      lastTransitionTime: "2026-12-10T14:05:00Z"
 
   # publicKeyBundles reports runtime trust state across all replicas for each
   # PublicKeyBundle.
@@ -616,12 +583,10 @@ status:
       # Converged to target H when observedThumbprints == [H].
       observedThumbprints:
         - <canonical-pk-bundle-sha256>
-      lastTransitionTime: "2026-12-10T14:05:00Z"
     - namespace: openshift-kube-controller-manager-operator
       name: sa-token-signing-certs
       observedThumbprints:
         - <canonical-pk-bundle-sha256>
-      lastTransitionTime: "2026-12-10T14:05:00Z"
 
   conditions:
     - type: Ready
@@ -676,20 +641,16 @@ status:
           nodeCount: 246
         - thumbprint: <canonical-ca-bundle-sha256-h1>
           nodeCount: 3
-          sampleNodes: ["worker-12", "worker-41", "worker-88"]
-      lastTransitionTime: "2026-12-10T14:30:00Z"
     - namespace: openshift-kube-apiserver-operator
       name: kube-apiserver-complete-server-ca
       observedThumbprints:
         - thumbprint: <canonical-ca-bundle-sha256-h2>
           nodeCount: 249
-      lastTransitionTime: "2026-12-10T14:30:00Z"
 
   # unobservedNodes summarizes matching Nodes whose trust state could not be
   # inspected (e.g., NotReady or unreachable Nodes).
   unobservedNodes:
     nodeCount: 1
-    sampleNodes: ["worker-99"]
 
   conditions:
     - type: Ready
@@ -733,7 +694,6 @@ status:
       # Converged to target L when observedThumbprints == [L].
       observedThumbprints:
         - <sha256-der-l2>
-      lastTransitionTime: "2026-12-10T14:20:00Z"
 
   conditions:
     - type: Ready
@@ -786,14 +746,11 @@ status:
           nodeCount: 246
         - thumbprint: <sha256-der-l1>
           nodeCount: 3
-          sampleNodes: ["worker-12", "worker-41", "worker-88"]
-      lastTransitionTime: "2026-12-10T14:35:00Z"
 
   # unobservedNodes summarizes matching Nodes whose presented certificate could
   # not be inspected (e.g., NotReady or unreachable Nodes).
   unobservedNodes:
     nodeCount: 1
-    sampleNodes: ["worker-99"]
 
   conditions:
     - type: Ready

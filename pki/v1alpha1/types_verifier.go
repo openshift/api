@@ -7,7 +7,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=verifiers,scope=Namespaced
 // +kubebuilder:subresource:status
-// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/XXXXX
+// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/3230
 // +openshift:file-pattern=cvoRunLevel=0000_10,operatorName=pki-operator,operatorOrdering=01
 // +openshift:enable:FeatureGate=ClusterWideCertRotation
 // +openshift:compatibility-gen:level=4
@@ -22,10 +22,6 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // runtime trust state only. Verifier is part of the read-only, live-state
 // pki.openshift.io observation graph: the companion controller mutates no
 // Secrets, ConfigMaps or workloads, and spec holds references only.
-//
-// TODO: the api-approved.openshift.io annotation above is a placeholder;
-// replace XXXXX with the real openshift/api pull request number once this
-// API has one.
 //
 // Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
 type Verifier struct {
@@ -45,13 +41,12 @@ type Verifier struct {
 	// the workload.
 	// When omitted, the workload has not been inspected yet.
 	// +optional
-	Status VerifierStatus `json:"status,omitempty,omitzero"`
+	Status VerifierStatus `json:"status,omitzero"`
 }
 
 // VerifierSpec declares the trust bundles a verifying workload uses.
 // The two lists are individually optional, but at least one entry must be
-// present across them combined: a verifier that verifies nothing is a
-// configuration error.
+// present across them combined.
 //
 // +kubebuilder:validation:XValidation:rule="has(self.caBundles) || has(self.publicKeyBundles)",message="at least one entry must be specified across caBundles and publicKeyBundles"
 type VerifierSpec struct {
@@ -90,23 +85,22 @@ type VerifierSpec struct {
 // workload.
 type VerifierSpecCABundle struct {
 	// namespace is the metadata.namespace of the referenced CABundle. It is
-	// required (even when equal to this resource's metadata.namespace)
-	// because the entries are keyed by [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// required even when equal to this resource's metadata.namespace.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced CABundle.
-	// This field is required so the observation controller resolves exactly
-	// one bundle.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -118,23 +112,22 @@ type VerifierSpecCABundle struct {
 // verified by a workload.
 type VerifierSpecPublicKeyBundle struct {
 	// namespace is the metadata.namespace of the referenced PublicKeyBundle.
-	// It is required (even when equal to this resource's metadata.namespace)
-	// because the entries are keyed by [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// It is required even when equal to this resource's metadata.namespace.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced PublicKeyBundle.
-	// This field is required so the observation controller resolves exactly
-	// one bundle.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -197,24 +190,22 @@ type VerifierStatus struct {
 type VerifierStatusCABundle struct {
 	// namespace is the metadata.namespace of the referenced CABundle, as
 	// declared in spec.caBundles.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced CABundle, as declared in
 	// spec.caBundles.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -240,12 +231,6 @@ type VerifierStatusCABundle struct {
 	// +kubebuilder:validation:items:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +optional
 	ObservedThumbprints []string `json:"observedThumbprints,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to this entry's observedThumbprints.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 // VerifierStatusPublicKeyBundle reports the runtime trust state of one
@@ -253,24 +238,22 @@ type VerifierStatusCABundle struct {
 type VerifierStatusPublicKeyBundle struct {
 	// namespace is the metadata.namespace of the referenced PublicKeyBundle,
 	// as declared in spec.publicKeyBundles.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced PublicKeyBundle, as
 	// declared in spec.publicKeyBundles.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -296,12 +279,6 @@ type VerifierStatusPublicKeyBundle struct {
 	// +kubebuilder:validation:items:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +optional
 	ObservedThumbprints []string `json:"observedThumbprints,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to this entry's observedThumbprints.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 const (

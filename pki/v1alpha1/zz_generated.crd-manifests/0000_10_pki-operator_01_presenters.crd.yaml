@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api-approved.openshift.io: https://github.com/openshift/api/pull/3230
     api.openshift.io/merged-by-featuregates: "true"
     include.release.openshift.io/ibm-cloud-managed: "true"
     include.release.openshift.io/self-managed-high-availability: "true"
@@ -34,9 +34,6 @@ spec:
           mutates no Secrets, ConfigMaps or workloads, and spec holds references
           only.
 
-          replace XXXXX with the real openshift/api pull request number once this
-          API has one.
-
           Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
         properties:
           apiVersion:
@@ -67,8 +64,7 @@ spec:
                   presented by this workload in serving or client TLS handshakes.
                   Entries are unique by [namespace, name]; when set, must have at least
                   1 entry and must not exceed 32 entries.
-                  This field is required so the presented state is always fully
-                  declared.
+                  This field is required.
                 items:
                   description: |-
                     PresenterSpecLeafCertificate references a canonical LeafCertificate
@@ -77,11 +73,10 @@ spec:
                     name:
                       description: |-
                         name is the metadata.name of the referenced LeafCertificate.
-                        This field is required so the observation controller resolves exactly
-                        one leaf certificate per entry.
                         Must be between 1 and 253 characters and a lowercase RFC 1123
                         subdomain: alphanumeric characters, '-' or '.', starting and ending
                         with an alphanumeric character.
+                        This field is required.
                       maxLength: 253
                       minLength: 1
                       type: string
@@ -91,18 +86,18 @@ spec:
                     namespace:
                       description: |-
                         namespace is the metadata.namespace of the referenced
-                        LeafCertificate. It is required (even when equal to this resource's
-                        metadata.namespace) because the entries are keyed by
-                        [namespace, name].
-                        Must be between 1 and 253 characters and a lowercase RFC 1123
-                        subdomain: alphanumeric characters, '-' or '.', starting and ending
-                        with an alphanumeric character.
-                      maxLength: 253
+                        LeafCertificate. It is required even when equal to this resource's
+                        metadata.namespace.
+                        Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+                        lowercase alphanumeric characters or '-', starting with an alphabetic
+                        character and ending with an alphanumeric character.
+                        This field is required.
+                      maxLength: 63
                       minLength: 1
                       type: string
                       x-kubernetes-validations:
-                      - message: namespace must be a lowercase RFC 1123 subdomain
-                        rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                      - message: namespace must be a lowercase RFC 1123 label
+                        rule: self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')
                   required:
                   - name
                   - namespace
@@ -211,22 +206,14 @@ spec:
                     PresenterStatusLeafCertificate reports the runtime presented state of one
                     referenced LeafCertificate across all replicas of a presenting workload.
                   properties:
-                    lastTransitionTime:
-                      description: |-
-                        lastTransitionTime is the RFC 3339 timestamp of the most recent change
-                        to this entry's observedThumbprints.
-                        This field is required so consumers can detect every live-state change.
-                      format: date-time
-                      type: string
                     name:
                       description: |-
                         name is the metadata.name of the referenced LeafCertificate, as
                         declared in spec.leafCertificates.
-                        This field is required because the entries are keyed by
-                        [namespace, name].
                         Must be between 1 and 253 characters and a lowercase RFC 1123
                         subdomain: alphanumeric characters, '-' or '.', starting and ending
                         with an alphanumeric character.
+                        This field is required.
                       maxLength: 253
                       minLength: 1
                       type: string
@@ -237,17 +224,16 @@ spec:
                       description: |-
                         namespace is the metadata.namespace of the referenced
                         LeafCertificate, as declared in spec.leafCertificates.
-                        This field is required because the entries are keyed by
-                        [namespace, name].
-                        Must be between 1 and 253 characters and a lowercase RFC 1123
-                        subdomain: alphanumeric characters, '-' or '.', starting and ending
-                        with an alphanumeric character.
-                      maxLength: 253
+                        Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+                        lowercase alphanumeric characters or '-', starting with an alphabetic
+                        character and ending with an alphanumeric character.
+                        This field is required.
+                      maxLength: 63
                       minLength: 1
                       type: string
                       x-kubernetes-validations:
-                      - message: namespace must be a lowercase RFC 1123 subdomain
-                        rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                      - message: namespace must be a lowercase RFC 1123 label
+                        rule: self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')
                     observedThumbprints:
                       description: |-
                         observedThumbprints is the sorted, deduplicated list of active leaf
@@ -275,7 +261,6 @@ spec:
                       type: array
                       x-kubernetes-list-type: set
                   required:
-                  - lastTransitionTime
                   - name
                   - namespace
                   type: object

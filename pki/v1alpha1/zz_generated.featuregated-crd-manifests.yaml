@@ -1,6 +1,6 @@
 cabundles.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: cabundles.pki.openshift.io
   Capability: ""
   Category: ""
@@ -23,7 +23,7 @@ cabundles.pki.openshift.io:
 
 leafcertificates.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: leafcertificates.pki.openshift.io
   Capability: ""
   Category: ""
@@ -46,7 +46,7 @@ leafcertificates.pki.openshift.io:
 
 nodeleafcertificates.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: nodeleafcertificates.pki.openshift.io
   Capability: ""
   Category: ""
@@ -69,7 +69,7 @@ nodeleafcertificates.pki.openshift.io:
 
 nodepresenters.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: nodepresenters.pki.openshift.io
   Capability: ""
   Category: ""
@@ -92,7 +92,7 @@ nodepresenters.pki.openshift.io:
 
 nodeverifiers.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: nodeverifiers.pki.openshift.io
   Capability: ""
   Category: ""
@@ -115,7 +115,7 @@ nodeverifiers.pki.openshift.io:
 
 presenters.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: presenters.pki.openshift.io
   Capability: ""
   Category: ""
@@ -138,7 +138,7 @@ presenters.pki.openshift.io:
 
 publickeybundles.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: publickeybundles.pki.openshift.io
   Capability: ""
   Category: ""
@@ -161,7 +161,7 @@ publickeybundles.pki.openshift.io:
 
 signingcertificates.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: signingcertificates.pki.openshift.io
   Capability: ""
   Category: ""
@@ -184,7 +184,7 @@ signingcertificates.pki.openshift.io:
 
 signingkeys.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: signingkeys.pki.openshift.io
   Capability: ""
   Category: ""
@@ -207,7 +207,7 @@ signingkeys.pki.openshift.io:
 
 verifiers.pki.openshift.io:
   Annotations: {}
-  ApprovedPRNumber: https://github.com/openshift/api/pull/XXXXX
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3230
   CRDName: verifiers.pki.openshift.io
   Capability: ""
   Category: ""

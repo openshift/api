@@ -93,7 +93,7 @@ tests:
           signingCertificate:
             namespace: other-namespace
       expectedError: "spec.signingCertificate.name: Required value"
-    - name: Should reject a parent reference namespace that is not an RFC 1123 subdomain
+    - name: Should reject a parent reference namespace that is not an RFC 1123 label
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: SigningCertificate
@@ -101,9 +101,9 @@ tests:
           secret:
             name: csr-signer
           signingCertificate:
-            namespace: "Not_Valid"
+            namespace: "openshift.kube.controller.manager.operator"
             name: csr-signer-signer
-      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+      expectedError: "namespace must be a lowercase RFC 1123 label"
     - name: Should reject a parent reference name that is not an RFC 1123 subdomain
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -135,10 +135,8 @@ tests:
             namespace: openshift-kube-controller-manager-operator
             name: csr-signer-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
@@ -156,10 +154,8 @@ tests:
             namespace: openshift-kube-controller-manager-operator
             name: csr-signer-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           conditions:
           - type: Ready
             status: "True"
@@ -167,7 +163,7 @@ tests:
             reason: AsExpected
             message: ""
             lastTransitionTime: "2026-12-10T14:00:00Z"
-    - name: Should be able to write a current with the optional signingCertificateThumbprint omitted
+    - name: Should be able to write a status with the optional signingCertificateThumbprint omitted
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: SigningCertificate
@@ -181,9 +177,7 @@ tests:
           secret:
             name: csr-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       expected: |
         apiVersion: pki.openshift.io/v1alpha1
         kind: SigningCertificate
@@ -191,26 +185,7 @@ tests:
           secret:
             name: csr-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
-    - name: Should reject a current without lastTransitionTime
-      initial: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: SigningCertificate
-        spec:
-          secret:
-            name: csr-signer
-      updated: |
-        apiVersion: pki.openshift.io/v1alpha1
-        kind: SigningCertificate
-        spec:
-          secret:
-            name: csr-signer
-        status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      expectedStatusError: "status.current.lastTransitionTime: Required value"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     - name: Should reject a thumbprint that is too short
       initial: |
         apiVersion: pki.openshift.io/v1alpha1
@@ -225,9 +200,7 @@ tests:
           secret:
             name: csr-signer
         status:
-          current:
-            thumbprint: "abc"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "abc"
       expectedStatusError: "in body should be at least"
     - name: Should reject a thumbprint that is not lowercase hexadecimal
       initial: |
@@ -243,9 +216,7 @@ tests:
           secret:
             name: csr-signer
         status:
-          current:
-            thumbprint: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject a signingCertificateThumbprint with a non-hex character
       initial: |
@@ -261,10 +232,8 @@ tests:
           secret:
             name: csr-signer
         status:
-          current:
-            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
-            lastTransitionTime: "2026-12-10T14:00:00Z"
+          thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
       expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
     - name: Should reject an empty status object
       initial: |

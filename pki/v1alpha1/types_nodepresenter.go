@@ -8,7 +8,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=nodepresenters,scope=Cluster
 // +kubebuilder:subresource:status
-// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/XXXXX
+// +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/3230
 // +openshift:file-pattern=cvoRunLevel=0000_10,operatorName=pki-operator,operatorOrdering=01
 // +openshift:enable:FeatureGate=ClusterWideCertRotation
 // +openshift:compatibility-gen:level=4
@@ -23,10 +23,6 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // live-state pki.openshift.io observation graph: the companion controller
 // mutates no Secrets, ConfigMaps or workloads, and spec holds references
 // only.
-//
-// TODO: the api-approved.openshift.io annotation above is a placeholder;
-// replace XXXXX with the real openshift/api pull request number once this
-// API has one.
 //
 // Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
 type NodePresenter struct {
@@ -46,7 +42,7 @@ type NodePresenter struct {
 	// referenced leaf certificate.
 	// When omitted, the fleet has not been inspected yet.
 	// +optional
-	Status NodePresenterStatus `json:"status,omitempty,omitzero"`
+	Status NodePresenterStatus `json:"status,omitzero"`
 }
 
 // NodePresenterSpec references the leaf certificates presented on each
@@ -63,8 +59,7 @@ type NodePresenterSpec struct {
 	// presented on each matching Node. Entries are unique by
 	// [namespace, name]; when set, must have at least 1 entry and must not
 	// exceed 32 entries.
-	// This field is required so the presented state is always fully
-	// declared.
+	// This field is required.
 	// +listType=map
 	// +listMapKey=namespace
 	// +listMapKey=name
@@ -79,24 +74,21 @@ type NodePresenterSpec struct {
 type NodePresenterSpecLeafCertificate struct {
 	// namespace is the metadata.namespace of the referenced
 	// LeafCertificate.
-	// This field is required because NodePresenter is cluster-scoped and has
-	// no namespace of its own to default to, and because the entries are
-	// keyed by [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced LeafCertificate.
-	// This field is required so the observation controller resolves exactly
-	// one leaf certificate per entry.
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -105,8 +97,6 @@ type NodePresenterSpecLeafCertificate struct {
 }
 
 // NodePresenterStatus is the observed state of a NodePresenter.
-// There is intentionally no top-level status timestamp: each entry carries
-// its own lastTransitionTime.
 // When set, at least one property must be set: status is never an empty
 // object.
 // +kubebuilder:validation:MinProperties=1
@@ -129,7 +119,7 @@ type NodePresenterStatus struct {
 	// Rotation orchestration applies its dead-node policy to this bucket.
 	// When omitted, no fleet inspection has produced a result yet.
 	// +optional
-	UnobservedNodes NodePresenterUnobservedNodes `json:"unobservedNodes,omitempty,omitzero"`
+	UnobservedNodes NodePresenterUnobservedNodes `json:"unobservedNodes,omitzero"`
 
 	// conditions reports the most recently observed state of this resource.
 	// When set, must have at least 1 entry and must not exceed 8 entries,
@@ -157,24 +147,22 @@ type NodePresenterStatus struct {
 type NodePresenterStatusLeafCertificate struct {
 	// namespace is the metadata.namespace of the referenced
 	// LeafCertificate, as declared in spec.leafCertificates.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
-	// Must be between 1 and 253 characters and a lowercase RFC 1123
-	// subdomain: alphanumeric characters, '-' or '.', starting and ending
-	// with an alphanumeric character.
+	// Must be between 1 and 63 characters and a lowercase RFC 1123 label:
+	// lowercase alphanumeric characters or '-', starting with an alphabetic
+	// character and ending with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="namespace must be a lowercase RFC 1123 subdomain"
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z]([-a-z0-9]*[a-z0-9])?$')",message="namespace must be a lowercase RFC 1123 label"
 	// +required
 	Namespace string `json:"namespace,omitempty"`
 
 	// name is the metadata.name of the referenced LeafCertificate, as
 	// declared in spec.leafCertificates.
-	// This field is required because the entries are keyed by
-	// [namespace, name].
 	// Must be between 1 and 253 characters and a lowercase RFC 1123
 	// subdomain: alphanumeric characters, '-' or '.', starting and ending
 	// with an alphanumeric character.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
@@ -197,12 +185,6 @@ type NodePresenterStatusLeafCertificate struct {
 	// +kubebuilder:validation:MaxItems=8
 	// +optional
 	ObservedThumbprints []NodePresenterObservedThumbprint `json:"observedThumbprints,omitempty"`
-
-	// lastTransitionTime is the RFC 3339 timestamp of the most recent change
-	// to this entry's observedThumbprints.
-	// This field is required so consumers can detect every live-state change.
-	// +required
-	LastTransitionTime metav1.Time `json:"lastTransitionTime"`
 }
 
 // NodePresenterObservedThumbprint summarizes the matching Nodes holding one
@@ -211,6 +193,7 @@ type NodePresenterObservedThumbprint struct {
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the
 	// DER-encoded certs[0] presented by the summarized Nodes.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
+	// This field is required.
 	// +kubebuilder:validation:MinLength=64
 	// +kubebuilder:validation:MaxLength=64
 	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
@@ -219,29 +202,11 @@ type NodePresenterObservedThumbprint struct {
 
 	// nodeCount is the total number of inspected matching Nodes presenting
 	// this thumbprint.
-	// This field is required so the bucket is a complete, O(1) summary;
-	// sampleNodes alone may be truncated.
 	// Must be at least 0.
+	// This field is required.
 	// +kubebuilder:validation:Minimum=0
 	// +required
 	NodeCount int32 `json:"nodeCount,omitempty"`
-
-	// sampleNodes is a bounded sample of metadata.names of Nodes in this
-	// bucket, for inspection and debugging; it makes no completeness
-	// guarantee.
-	// When set, must not exceed 10 entries, and entries must be unique.
-	// When omitted, no sample names are included; nodeCount still reflects
-	// the entire bucket.
-	// Each entry must be between 1 and 253 characters and a lowercase RFC
-	// 1123 subdomain: alphanumeric characters, '-' or '.', starting and
-	// ending with an alphanumeric character.
-	// +listType=set
-	// +kubebuilder:validation:MaxItems=10
-	// +kubebuilder:validation:items:MinLength=1
-	// +kubebuilder:validation:items:MaxLength=253
-	// +kubebuilder:validation:items:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="node name must be a lowercase RFC 1123 subdomain"
-	// +optional
-	SampleNodes []string `json:"sampleNodes,omitempty"`
 }
 
 // NodePresenterUnobservedNodes summarizes the matching Nodes whose presented
@@ -249,29 +214,11 @@ type NodePresenterObservedThumbprint struct {
 type NodePresenterUnobservedNodes struct {
 	// nodeCount is the total number of matching Nodes that could not be
 	// inspected.
-	// This field is required so the bucket is a complete, O(1) summary;
-	// sampleNodes alone may be truncated.
 	// Must be at least 0.
+	// This field is required.
 	// +kubebuilder:validation:Minimum=0
 	// +required
 	NodeCount int32 `json:"nodeCount,omitempty"`
-
-	// sampleNodes is a bounded sample of metadata.names of Nodes in this
-	// bucket, for inspection and debugging; it makes no completeness
-	// guarantee.
-	// When set, must not exceed 10 entries, and entries must be unique.
-	// When omitted, no sample names are included; nodeCount still reflects
-	// the entire bucket.
-	// Each entry must be between 1 and 253 characters and a lowercase RFC
-	// 1123 subdomain: alphanumeric characters, '-' or '.', starting and
-	// ending with an alphanumeric character.
-	// +listType=set
-	// +kubebuilder:validation:MaxItems=10
-	// +kubebuilder:validation:items:MinLength=1
-	// +kubebuilder:validation:items:MaxLength=253
-	// +kubebuilder:validation:items:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="node name must be a lowercase RFC 1123 subdomain"
-	// +optional
-	SampleNodes []string `json:"sampleNodes,omitempty"`
 }
 
 const (

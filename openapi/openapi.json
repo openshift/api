@@ -41540,6 +41540,687 @@
         }
       }
     },
+    "com.github.openshift.api.pki.v1.AdditionalTrustBundleDefinitionsReference": {
+      "description": "AdditionalTrustBundleDefinitionsReference identifies a cluster-scoped additional trust bundle definition by name.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required cluster-wide name of the additional trust bundle definition. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundle": {
+      "description": "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCert objects, including those resolved transitively through other CABundleDefinitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard object's metadata. the name will always be CABundleDefinition.name-<.status.nextOrdinal>",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "description": "spec is the required desired configuration of the certificate authority bundle.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleSpec"
+        },
+        "status": {
+          "description": "status is the observed state of the certificate authority bundle. It is optional and, when omitted, no state has been observed yet.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleStatus"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleConsumer": {
+      "description": "CABundleConsumer represents a consumer of certificate authority bundles.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard object's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "description": "spec is the required desired configuration of the certificate authority bundle consumer.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleConsumerSpec"
+        },
+        "status": {
+          "description": "status is the observed state of the certificate authority bundle consumer. It is optional and, when omitted, no state has been observed yet.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleConsumerStatus"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleConsumerList": {
+      "description": "CABundleConsumerList is a collection of certificate authority bundle consumers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "items": {
+          "description": "items contains the certificate authority bundle consumers in the list.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleConsumer"
+          }
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard list's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleConsumerSpec": {
+      "description": "CABundleConsumerSpec defines the desired state of a certificate authority bundle consumer.",
+      "type": "object",
+      "properties": {
+        "ManagedBy": {
+          "description": "ManagedBy field indicates the controller that manages an item Job. The format will be openshift.io/<foo>-controller. This field is immutable.",
+          "type": "string"
+        },
+        "caBundle": {
+          "description": "caBundle references a cluster-scoped CABundleDefinition by name. It is optional. When omitted, no certificate authority bundle is requested.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionReference"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleConsumerStatus": {
+      "description": "CABundleConsumerStatus defines the observed state of a certificate authority bundle consumer.",
+      "type": "object",
+      "properties": {
+        "caBundles": {
+          "description": "caBundles identifies the certificate authority bundles observed by the consumer. It is optional. When omitted, no certificate authority bundles have been reported. Each name may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleStatusReference"
+          },
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "conditions": {
+          "description": "conditions describe the current state of the certificate authority bundle consumer. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Condition"
+          },
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleDefinition": {
+      "description": "CABundleDefinition defines a certificate authority bundle assembled from signing certificate definitions and other certificate authority bundle definitions. Controllers resolve these references transitively and snapshot the resulting SigningCert references into a CABundle.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard object's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "description": "spec is the required desired configuration of the certificate authority bundle definition.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionSpec"
+        },
+        "status": {
+          "description": "status is the observed state of the certificate authority bundle definition. It is optional and, when omitted, no state has been observed yet.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionStatus"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleDefinitionList": {
+      "description": "CABundleDefinitionList is a collection of certificate authority bundle definitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "items": {
+          "description": "items contains the certificate authority bundle definitions in the list.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinition"
+          }
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard list's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleDefinitionReference": {
+      "description": "CABundleDefinitionReference identifies a CABundleDefinition by name.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the CABundleDefinition in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleDefinitionSpec": {
+      "description": "CABundleDefinitionSpec defines the desired state of a certificate authority bundle definition.",
+      "type": "object",
+      "properties": {
+        "additionalTrustBundleDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.AdditionalTrustBundleDefinitionsReference"
+          }
+        },
+        "caBundleDefinitions": {
+          "description": "caBundleDefinitions references other CABundleDefinition objects by their cluster-wide names. Controllers resolve their signing certificate definitions transitively together with signingCertDefinitions when creating a CABundle snapshot. It is optional. When omitted, only directly referenced signing certificate definitions are used. Each name may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionReference"
+          },
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "configMapRef": {
+          "description": "configMapRef references the ConfigMap containing the CA bundle by its required name and namespace. It is optional. When omitted, no ConfigMap is explicitly referenced.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.ConfigMapReference"
+        },
+        "signingCertDefinitions": {
+          "description": "signingCertDefinitions references SigningCertDefinition objects by their cluster-wide names. It is optional. When omitted, signing certificate definitions are resolved only through caBundleDefinitions. Each name may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertDefinitionReference"
+          },
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleDefinitionStatus": {
+      "description": "CABundleDefinitionStatus defines the observed state of a certificate authority bundle definition.",
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "description": "conditions describe the current state of the certificate authority bundle definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Condition"
+          },
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "nextCABundleOrdinal": {
+          "description": "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted.",
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleList": {
+      "description": "CABundleList is a collection of certificate authority bundles.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "items": {
+          "description": "items contains the certificate authority bundles in the list.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundle"
+          }
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard list's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleReference": {
+      "description": "CABundleReference identifies a CABundle by name in the desired configuration.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the CABundle in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleSpec": {
+      "description": "CABundleSpec defines the desired state of a certificate authority bundle.",
+      "type": "object",
+      "properties": {
+        "signingCerts": {
+          "description": "Each name may appear multiple times with distinct keys/digests. We need to represent the distinct CABundles included here We",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertStatusReference"
+          },
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleStatus": {
+      "description": "CABundleStatus defines the observed state of a certificate authority bundle.",
+      "type": "object",
+      "properties": {
+        "caBundleDigest": {
+          "description": "caBundleDigest is the aggregate digest of all publicKeyDigest values in status.signingCerts. It is optional. When omitted, no bundle digest has been reported.",
+          "type": "string"
+        },
+        "conditions": {
+          "description": "conditions describe the current state of the certificate authority bundle. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Condition"
+          },
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.CABundleStatusReference": {
+      "description": "CABundleStatusReference identifies a CABundle observed by a consumer.",
+      "type": "object",
+      "required": [
+        "name",
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "description": "count is the number of instances are using this CABundle.",
+          "type": "integer",
+          "format": "int64",
+          "default": 0
+        },
+        "name": {
+          "description": "name is the required name of the CABundle in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.ConfigMapReference": {
+      "description": "ConfigMapReference identifies a ConfigMap by its namespace and name.",
+      "type": "object",
+      "required": [
+        "namespace",
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the ConfigMap. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        },
+        "namespace": {
+          "description": "namespace is the required namespace of the ConfigMap. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SecretReference": {
+      "description": "SecretReference identifies a Secret by its namespace and name.",
+      "type": "object",
+      "required": [
+        "namespace",
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the Secret. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        },
+        "namespace": {
+          "description": "namespace is the required namespace of the Secret. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCert": {
+      "description": "SigningCert represents a signing certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard object's metadata. the name will always be SigningCertDefinition.name-<.status.nextOrdinal",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "description": "spec is the required desired configuration of the signing certificate.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertSpec"
+        },
+        "status": {
+          "description": "status is the observed state of the signing certificate. It is optional and, when omitted, no state has been observed yet.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertStatus"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinition": {
+      "description": "SigningCertDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard object's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "description": "spec is the required desired configuration of the signing certificate definition.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertDefinitionSpec"
+        },
+        "status": {
+          "description": "status is the observed state of the signing certificate definition. It is optional and, when omitted, no state has been observed yet.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertDefinitionStatus"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinitionList": {
+      "description": "SigningCertDefinitionList is a collection of signing certificate definitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "items": {
+          "description": "items contains the signing certificate definitions in the list.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertDefinition"
+          }
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard list's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinitionReference": {
+      "description": "SigningCertDefinitionReference identifies a SigningCertDefinition by name.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinitionSpec": {
+      "description": "SigningCertDefinitionSpec defines the desired state of a signing certificate definition.",
+      "type": "object",
+      "required": [
+        "secretRef"
+      ],
+      "properties": {
+        "secretRef": {
+          "description": "secretRef is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SecretReference"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinitionStatus": {
+      "description": "SigningCertDefinitionStatus defines the observed state of a signing certificate definition.",
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "description": "conditions describe the current state of the signing certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Condition"
+          },
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "nextSigningCertOrdinal": {
+          "description": "nextSigningCertOrdinal is the ordinal to use for the next signing certificate. It is optional and defaults to zero when omitted.",
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertDefinitionStatusReference": {
+      "description": "SigningCertDefinitionStatusReference identifies a signing certificate definition and an observed public-key digest.",
+      "type": "object",
+      "required": [
+        "name",
+        "publicKeyDigest"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        },
+        "publicKeyDigest": {
+          "description": "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertList": {
+      "description": "SigningCertList is a collection of signing certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "items": {
+          "description": "items contains the signing certificates in the list.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCert"
+          }
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "metadata is the standard list's metadata.",
+          "default": {},
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertSpec": {
+      "description": "SigningCertSpec defines the desired state of a signing certificate.",
+      "type": "object",
+      "required": [
+        "signingCertDefinitionRef"
+      ],
+      "properties": {
+        "algorithm": {
+          "description": "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "digest is the desired digest of the signing certificate. It is optional. When omitted, no digest is specified.",
+          "type": "string"
+        },
+        "secretRef": {
+          "description": "secretRef references the Secret containing the signing certificate by name and namespace. It is optional. When omitted, no Secret is explicitly referenced.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SecretReference"
+        },
+        "signingCertDefinitionRef": {
+          "description": "signingCertDefinitionRef is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertDefinitionReference"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertStatus": {
+      "description": "SigningCertStatus defines the observed state of a signing certificate.",
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "description": "conditions describe the current state of the signing certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Condition"
+          },
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
+    },
+    "com.github.openshift.api.pki.v1.SigningCertStatusReference": {
+      "description": "SigningCertStatusReference identifies a signing certificate and its observed public-key digest.",
+      "type": "object",
+      "required": [
+        "name",
+        "publicKeyDigest"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is the required name of the SigningCert in the cluster. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        },
+        "publicKeyDigest": {
+          "description": "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
     "com.github.openshift.api.project.v1.Project": {
       "description": "Projects are the unit of isolation and collaboration in OpenShift. A project has one or more members, a quota on the resources that the project may consume, and the security controls on the resources in the project. Within a project, members may have different roles - project administrators can set membership, editors can create and manage the resources, and viewers can see but not access running containers. In a normal cluster project administrators are not able to alter their quotas - that is restricted to cluster administrators.\n\nListing or watching projects will return only projects the user has the reader role on.\n\nAn OpenShift project is an alternative representation of a Kubernetes namespace. Projects are exposed as editable to end users while namespaces are not. Direct creation of a project is typically restricted to administrators, while end users should use the requestproject resource.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
       "type": "object",

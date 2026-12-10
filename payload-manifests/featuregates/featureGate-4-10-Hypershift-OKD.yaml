@@ -110,6 +110,9 @@
                         "name": "ClusterVersionOperatorConfiguration"
                     },
                     {
+                        "name": "ClusterWideCertRotation"
+                    },
+                    {
                         "name": "CompositePodGroup"
                     },
                     {

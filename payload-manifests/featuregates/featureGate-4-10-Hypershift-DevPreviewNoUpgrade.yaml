@@ -35,6 +35,9 @@
                         "name": "ClusterAPIOperator"
                     },
                     {
+                        "name": "ClusterWideCertRotation"
+                    },
+                    {
                         "name": "CompositePodGroup"
                     },
                     {

@@ -308,7 +308,7 @@ spec:
                 description: |-
                   digestedImagePushSpec describes the fully qualified push spec produced by this build.
                   The format of the push spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
-                  The host may be a domain name (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
+                  The host must be a domain name containing at least one '.' (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
                   Any number of path components may appear between the host and the image name.
                   Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
                   The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
@@ -321,9 +321,9 @@ spec:
                     suffix, where '<digest>' is 64 characters long
                   rule: (self.split('@').size() == 2 && self.split('@')[1].matches('^sha256:[a-f0-9]{64}$'))
                 - message: the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name
-                    format, where host is a domain name, IPv4, or IPv6 address in
-                    brackets
-                  rule: (self.split('@')[0].matches('^(?:(?:[a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])(?:\\.(?:[a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]))*|\\[(?:[a-fA-F0-9:]+)\\])(?::[0-9]+)?/[a-z0-9]+(?:(?:[._]|__|[-]+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:[._]|__|[-]+)[a-z0-9]+)*)*$'))
+                    format, where host is a domain name containing at least one '.',
+                    an IPv4 address, or an IPv6 address in brackets
+                  rule: (self.split('@')[0].matches('^(?:(?:[a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])(?:\\.(?:[a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]))+|\\[(?:[a-fA-F0-9:]+)\\])(?::[0-9]+)?/[a-z0-9]+(?:(?:[._]|__|[-]+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:[._]|__|[-]+)[a-z0-9]+)*)*$'))
               relatedObjects:
                 description: |-
                   relatedObjects is a list of references to ephemeral objects such as ConfigMaps or Secrets that are meant to be consumed while the build process runs.

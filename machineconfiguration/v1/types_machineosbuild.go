@@ -113,7 +113,7 @@ type MachineOSBuildStatus struct {
 	BuildEnd *metav1.Time `json:"buildEnd,omitempty"`
 	// digestedImagePushSpec describes the fully qualified push spec produced by this build.
 	// The format of the push spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
-	// The host may be a domain name (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com), an IPv4 address, or an IPv6 address in brackets, optionally followed by a port.
 	// Any number of path components may appear between the host and the image name.
 	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
 	// The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.

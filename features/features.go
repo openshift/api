@@ -730,6 +730,15 @@ var (
 					enable(inClusterProfile(SelfManaged), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 					mustRegister()
 
+	// TODO: Replace the placeholder enhancement URL before merging.
+	FeatureGateClusterWideCertRotation = newFeatureGate("ClusterWideCertRotation").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("Bryce Palmer").
+						productScope(ocpSpecific).
+						enhancementPR("https://github.com/openshift/enhancements/pull/0").
+						enable(inTechPreviewNoUpgrade()).
+						mustRegister()
+
 	FeatureShortCertRotation = newFeatureGate("ShortCertRotation").
 					reportProblemsToJiraComponent("kube-apiserver").
 					contactPerson("vrutkovs").

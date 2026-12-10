@@ -320,9 +320,6 @@
                         "name": "EventTTL"
                     },
                     {
-                        "name": "ExternalOIDC"
-                    },
-                    {
                         "name": "ExternalOIDCWithUIDAndExtraClaimMappings"
                     },
                     {

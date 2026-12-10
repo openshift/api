@@ -296,14 +296,6 @@ var (
 						enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 						mustRegister()
 
-	FeatureGateExternalOIDC = newFeatureGate("ExternalOIDC").
-				reportProblemsToJiraComponent("authentication").
-				contactPerson("liouk").
-				productScope(ocpSpecific).
-				enhancementPR("https://github.com/openshift/enhancements/pull/1596").
-				enable(inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-				mustRegister()
-
 	FeatureGateAuthenticationComponentProxy = newFeatureGate("AuthenticationComponentProxy").
 						reportProblemsToJiraComponent("authentication").
 						contactPerson("liouk").

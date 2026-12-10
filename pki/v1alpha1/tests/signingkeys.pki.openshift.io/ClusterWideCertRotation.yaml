@@ -1,0 +1,445 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] SigningKey"
+crdName: signingkeys.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a SigningKey with same-namespace references
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+    - name: Should be able to create a SigningKey with cross-namespace references
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              namespace: openshift-kube-apiserver-operator
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              namespace: openshift-kube-apiserver
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              namespace: openshift-kube-apiserver-operator
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              namespace: openshift-kube-apiserver
+              name: bound-service-account-signing-key
+              key: service-account.key
+    - name: Should reject a SigningKey without secrets
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec: {}
+      expectedError: "spec.secrets: Required value"
+    - name: Should reject a SigningKey without a staged secret
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "spec.secrets.staged: Required value"
+    - name: Should reject a SigningKey without an active secret
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "spec.secrets.active: Required value"
+    - name: Should reject a staged secret without a key
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "spec.secrets.staged.key: Required value"
+    - name: Should reject an empty secret data key
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: ""
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "in body should be at least"
+    - name: Should reject a secret name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: "Not_Valid"
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a secret namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              namespace: "Not_Valid"
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          staged:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+          active:
+            thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T10:00:00Z"
+          observedActiveThumbprints:
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          staged:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+          active:
+            thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T10:00:00Z"
+          observedActiveThumbprints:
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+    - name: Should be able to write a mid-rollout observedActiveThumbprints skew
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          active:
+            thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T10:00:00Z"
+          observedActiveThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          active:
+            thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T10:00:00Z"
+          observedActiveThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    - name: Should reject an empty observedActiveThumbprints list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          observedActiveThumbprints: []
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject duplicate observedActiveThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          observedActiveThumbprints:
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject an observedActiveThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          observedActiveThumbprints:
+          - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a staged thumbprint that is too short
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          staged:
+            thumbprint: "abc"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expectedStatusError: "in body should be at least"
+    - name: Should reject a staged status without lastTransitionTime
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status:
+          staged:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "status.staged.lastTransitionTime: Required value"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should be able to promote the active secret day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: bound-service-account-signing-key
+              key: service-account.key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningKey
+        spec:
+          secrets:
+            staged:
+              name: next-bound-service-account-signing-key
+              key: service-account.key
+            active:
+              name: next-bound-service-account-signing-key
+              key: service-account.key

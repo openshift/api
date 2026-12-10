@@ -973,6 +973,18 @@ var (
 					enable(inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
 					mustRegister()
 
+	// ClusterWideCertRotation enables the pki.openshift.io API group, a read-only
+	// live-state observation graph over the cluster's PKI, and (in a future phase)
+	// the cluster-wide certificate rotation orchestration built on top of it.
+	// TODO: replace the enhancement PR with a real one once it exists.
+	FeatureGateClusterWideCertRotation = newFeatureGate("ClusterWideCertRotation").
+						reportProblemsToJiraComponent("kube-apiserver").
+						contactPerson("bpalmer").
+						productScope(ocpSpecific).
+						enhancementPR("https://github.com/openshift/enhancements/pull/0").
+						enable(inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
+						mustRegister()
+
 	FeatureGateClusterAPIControlPlaneInstall = newFeatureGate("ClusterAPIControlPlaneInstall").
 							reportProblemsToJiraComponent("Installer / openshift-installer").
 							contactPerson("patrickdillon").

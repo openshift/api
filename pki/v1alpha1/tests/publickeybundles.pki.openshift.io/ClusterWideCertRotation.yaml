@@ -1,0 +1,432 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] PublicKeyBundle"
+crdName: publickeybundles.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal PublicKeyBundle
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+    - name: Should be able to create a PublicKeyBundle with a cross-namespace SigningKey reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              namespace: openshift-kube-apiserver-operator
+              name: bound-service-account-signing-key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              namespace: openshift-kube-apiserver-operator
+              name: bound-service-account-signing-key
+    - name: Should reject a PublicKeyBundle without sources
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+      expectedError: "spec.sources: Required value"
+    - name: Should reject an empty sources list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject more than one source
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+          - type: SigningKey
+            signingKey:
+              name: other-signing-key
+      expectedError: "must have at most 1 item"
+    - name: Should reject an invalid source type
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: CABundle
+      expectedError: 'supported values: "SigningKey"'
+    - name: Should reject type SigningKey without the signingKey member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+      expectedError: "signingKey is required when type is SigningKey, and forbidden otherwise"
+    - name: Should reject a signingKey without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              namespace: openshift-kube-apiserver-operator
+      expectedError: "spec.sources[0].signingKey.name: Required value"
+    - name: Should reject a PublicKeyBundle without a configMap reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      expectedError: "spec.configMap: Required value"
+    - name: Should reject a configMap name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: "Not_Valid"
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a signingKey namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              namespace: "Not_Valid"
+              name: bound-service-account-signing-key
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            publicKeyThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            publicKeyThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+    - name: Should reject an empty publicKeyThumbprints list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            publicKeyThumbprints: []
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject duplicate publicKeyThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            publicKeyThumbprints:
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject a publicKeyThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            publicKeyThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a canonical thumbprint that is too short
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "abc"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "in body should be at least"
+    - name: Should reject a current without lastTransitionTime
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "status.current.lastTransitionTime: Required value"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should reject more than 8 conditions
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+        status:
+          conditions:
+          - {type: Cond1, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond2, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond3, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond4, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond5, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond6, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond7, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond8, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+          - {type: Cond9, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:05:00Z"}
+      expectedStatusError: "must have at most 8 items"
+    - name: Should be able to repoint the signingKey source day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: bound-service-account-signing-key
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: alternate-signing-key
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: PublicKeyBundle
+        spec:
+          configMap:
+            name: bound-sa-token-signing-certs
+          sources:
+          - type: SigningKey
+            signingKey:
+              name: alternate-signing-key

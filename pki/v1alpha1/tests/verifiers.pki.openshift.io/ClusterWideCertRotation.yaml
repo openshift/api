@@ -1,0 +1,484 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] Verifier"
+crdName: verifiers.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal Verifier with only caBundles
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+    - name: Should be able to create a minimal Verifier with only publicKeyBundles
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+    - name: Should be able to create a Verifier with both bundle kinds
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          - namespace: openshift-service-ca
+            name: signing-cabundle
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+          - namespace: openshift-kube-controller-manager-operator
+            name: sa-token-signing-certs
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          - namespace: openshift-service-ca
+            name: signing-cabundle
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+          - namespace: openshift-kube-controller-manager-operator
+            name: sa-token-signing-certs
+    - name: Should reject an empty spec with neither bundle list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec: {}
+      expectedError: "at least one entry must be specified across caBundles and publicKeyBundles"
+    - name: Should reject an empty caBundles list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject an empty publicKeyBundles list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          publicKeyBundles: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject duplicate caBundles entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      expectedError: "Duplicate value"
+    - name: Should reject duplicate publicKeyBundles entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+      expectedError: "Duplicate value"
+    - name: Should reject more than 32 caBundles entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - {namespace: openshift-kube-apiserver, name: ca-1}
+          - {namespace: openshift-kube-apiserver, name: ca-2}
+          - {namespace: openshift-kube-apiserver, name: ca-3}
+          - {namespace: openshift-kube-apiserver, name: ca-4}
+          - {namespace: openshift-kube-apiserver, name: ca-5}
+          - {namespace: openshift-kube-apiserver, name: ca-6}
+          - {namespace: openshift-kube-apiserver, name: ca-7}
+          - {namespace: openshift-kube-apiserver, name: ca-8}
+          - {namespace: openshift-kube-apiserver, name: ca-9}
+          - {namespace: openshift-kube-apiserver, name: ca-10}
+          - {namespace: openshift-kube-apiserver, name: ca-11}
+          - {namespace: openshift-kube-apiserver, name: ca-12}
+          - {namespace: openshift-kube-apiserver, name: ca-13}
+          - {namespace: openshift-kube-apiserver, name: ca-14}
+          - {namespace: openshift-kube-apiserver, name: ca-15}
+          - {namespace: openshift-kube-apiserver, name: ca-16}
+          - {namespace: openshift-kube-apiserver, name: ca-17}
+          - {namespace: openshift-kube-apiserver, name: ca-18}
+          - {namespace: openshift-kube-apiserver, name: ca-19}
+          - {namespace: openshift-kube-apiserver, name: ca-20}
+          - {namespace: openshift-kube-apiserver, name: ca-21}
+          - {namespace: openshift-kube-apiserver, name: ca-22}
+          - {namespace: openshift-kube-apiserver, name: ca-23}
+          - {namespace: openshift-kube-apiserver, name: ca-24}
+          - {namespace: openshift-kube-apiserver, name: ca-25}
+          - {namespace: openshift-kube-apiserver, name: ca-26}
+          - {namespace: openshift-kube-apiserver, name: ca-27}
+          - {namespace: openshift-kube-apiserver, name: ca-28}
+          - {namespace: openshift-kube-apiserver, name: ca-29}
+          - {namespace: openshift-kube-apiserver, name: ca-30}
+          - {namespace: openshift-kube-apiserver, name: ca-31}
+          - {namespace: openshift-kube-apiserver, name: ca-32}
+          - {namespace: openshift-kube-apiserver, name: ca-33}
+      expectedError: "must have at most 32 items"
+    - name: Should reject a caBundles entry without a namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - name: client-ca
+      expectedError: "spec.caBundles[0].namespace: Required value"
+    - name: Should reject a caBundles entry without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+      expectedError: "spec.caBundles[0].name: Required value"
+    - name: Should reject a publicKeyBundles namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          publicKeyBundles:
+          - namespace: "Not_Valid"
+            name: bound-sa-token-signing-certs
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a caBundles name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: "Not_Valid"
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+            observedThumbprints:
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          publicKeyBundles:
+          - namespace: openshift-kube-apiserver-operator
+            name: bound-sa-token-signing-certs
+            observedThumbprints:
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+    - name: Should be able to write a rolling-skew status with two observed thumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+    - name: Should reject duplicate status caBundles entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject more than 8 observedThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            - "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            - "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "must have at most 8 items"
+    - name: Should reject duplicate observedThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject an observedThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject an empty observedThumbprints list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints: []
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject a status entry without lastTransitionTime
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "status.caBundles[0].lastTransitionTime: Required value"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should be able to add a second caBundle reference day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          - namespace: openshift-service-ca
+            name: signing-cabundle
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Verifier
+        spec:
+          caBundles:
+          - namespace: openshift-kube-apiserver
+            name: client-ca
+          - namespace: openshift-service-ca
+            name: signing-cabundle

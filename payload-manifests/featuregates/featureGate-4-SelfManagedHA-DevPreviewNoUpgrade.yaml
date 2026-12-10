@@ -169,6 +169,9 @@
                         "name": "ClusterVersionOperatorConfiguration"
                     },
                     {
+                        "name": "ClusterWideCertRotation"
+                    },
+                    {
                         "name": "ConfidentialCluster"
                     },
                     {

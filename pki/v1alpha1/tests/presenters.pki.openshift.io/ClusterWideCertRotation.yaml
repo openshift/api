@@ -1,0 +1,382 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] Presenter"
+crdName: presenters.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal Presenter
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+    - name: Should be able to create a Presenter with multiple leaf certificates
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-client-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-client-tls
+    - name: Should reject a Presenter without leafCertificates
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec: {}
+      expectedError: "spec.leafCertificates: Required value"
+    - name: Should reject an empty leafCertificates list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject a leafCertificates entry without a namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - name: prometheus-k8s-tls
+      expectedError: "spec.leafCertificates[0].namespace: Required value"
+    - name: Should reject a leafCertificates entry without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+      expectedError: "spec.leafCertificates[0].name: Required value"
+    - name: Should reject duplicate leafCertificates entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      expectedError: "Duplicate value"
+    - name: Should reject a leafCertificates namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: "Not_Valid"
+            name: prometheus-k8s-tls
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a leafCertificates name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: "Not_Valid"
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+    - name: Should be able to write a rolling-skew status with two observed thumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+    - name: Should reject duplicate status leafCertificates entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject more than 8 observedThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            - "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            - "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expectedStatusError: "must have at most 8 items"
+    - name: Should reject duplicate observedThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject an observedThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject an empty observedThumbprints list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+            observedThumbprints: []
+            lastTransitionTime: "2026-12-10T14:20:00Z"
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should reject more than 8 conditions
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+        status:
+          conditions:
+          - {type: Cond1, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond2, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond3, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond4, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond5, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond6, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond7, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond8, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+          - {type: Cond9, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:20:00Z"}
+      expectedStatusError: "must have at most 8 items"
+    - name: Should be able to add a second leaf certificate day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-client-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: Presenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-tls
+          - namespace: openshift-monitoring
+            name: prometheus-k8s-client-tls

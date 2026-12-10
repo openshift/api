@@ -1,0 +1,413 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] NodePresenter"
+crdName: nodepresenters.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal NodePresenter
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+    - name: Should be able to create a NodePresenter with a nodeSelector and multiple leaves
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+          - namespace: openshift-dns
+            name: dns-default-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+          - namespace: openshift-dns
+            name: dns-default-tls
+    - name: Should reject a NodePresenter without leafCertificates
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec: {}
+      expectedError: "spec.leafCertificates: Required value"
+    - name: Should reject an empty leafCertificates list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject a leafCertificates entry without a namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - name: node-exporter-tls
+      expectedError: "spec.leafCertificates[0].namespace: Required value"
+    - name: Should reject a leafCertificates entry without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+      expectedError: "spec.leafCertificates[0].name: Required value"
+    - name: Should reject duplicate leafCertificates entries
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      expectedError: "Duplicate value"
+    - name: Should reject a leafCertificates namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: "Not_Valid"
+            name: node-exporter-tls
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a leafCertificates name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: "Not_Valid"
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full fleet status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints:
+            - thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              nodeCount: 246
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              nodeCount: 3
+              sampleNodes:
+              - worker-12
+              - worker-41
+              - worker-88
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - worker-99
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints:
+            - thumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              nodeCount: 246
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              nodeCount: 3
+              sampleNodes:
+              - worker-12
+              - worker-41
+              - worker-88
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - worker-99
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+    - name: Should reject duplicate thumbprint buckets
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints:
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              nodeCount: 1
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              nodeCount: 2
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject an empty observedThumbprints bucket list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints: []
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject a bucket thumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints:
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+              nodeCount: 1
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a bucket without a nodeCount
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            observedThumbprints:
+            - thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expectedStatusError: "nodeCount"
+    - name: Should reject a negative nodeCount
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          unobservedNodes:
+            nodeCount: -1
+      expectedStatusError: "should be greater than or equal to 0"
+    - name: Should reject more than 10 sampleNodes
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          unobservedNodes:
+            nodeCount: 11
+            sampleNodes:
+            - worker-1
+            - worker-2
+            - worker-3
+            - worker-4
+            - worker-5
+            - worker-6
+            - worker-7
+            - worker-8
+            - worker-9
+            - worker-10
+            - worker-11
+      expectedStatusError: "must have at most 10 items"
+    - name: Should reject a sampleNodes entry that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - "Worker_99"
+      expectedStatusError: "node name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a duplicate status leafCertificates entry
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+            lastTransitionTime: "2026-12-10T14:35:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should be able to add a nodeSelector day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodePresenter
+        spec:
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+          leafCertificates:
+          - namespace: openshift-monitoring
+            name: node-exporter-tls

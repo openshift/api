@@ -229,6 +229,9 @@
                         "name": "ClusterVersionOperatorConfiguration"
                     },
                     {
+                        "name": "ClusterWideCertRotation"
+                    },
+                    {
                         "name": "ConfigurablePKI"
                     },
                     {

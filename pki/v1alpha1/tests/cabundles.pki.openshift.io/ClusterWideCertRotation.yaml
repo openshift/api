@@ -1,0 +1,584 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] CABundle"
+crdName: cabundles.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal CABundle
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              namespace: openshift-kube-apiserver-operator
+              name: admin-kubeconfig-client-ca
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              namespace: openshift-kube-apiserver-operator
+              name: admin-kubeconfig-client-ca
+    - name: Should be able to create a CABundle with all source types and same-namespace references
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              namespace: openshift-kube-controller-manager-operator
+              name: csr-signer
+          - type: SigningCertificate
+            signingCertificate:
+              name: another-signer
+          - type: CABundle
+            caBundle:
+              namespace: openshift-kube-apiserver-operator
+              name: admin-kubeconfig-client-ca
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+              key: ca-bundle.crt
+          - type: ConfigMap
+            configMap:
+              name: local-user-ca
+              key: ca-bundle.crt
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              namespace: openshift-kube-controller-manager-operator
+              name: csr-signer
+          - type: SigningCertificate
+            signingCertificate:
+              name: another-signer
+          - type: CABundle
+            caBundle:
+              namespace: openshift-kube-apiserver-operator
+              name: admin-kubeconfig-client-ca
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+              key: ca-bundle.crt
+          - type: ConfigMap
+            configMap:
+              name: local-user-ca
+              key: ca-bundle.crt
+    - name: Should reject a CABundle without sources
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+      expectedError: "spec.sources: Required value"
+    - name: Should reject an empty sources list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources: []
+      expectedError: "should have at least 1 items"
+    - name: Should reject more than 32 sources
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - {type: ConfigMap, configMap: {name: user-ca-1, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-2, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-3, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-4, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-5, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-6, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-7, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-8, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-9, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-10, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-11, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-12, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-13, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-14, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-15, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-16, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-17, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-18, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-19, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-20, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-21, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-22, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-23, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-24, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-25, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-26, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-27, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-28, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-29, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-30, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-31, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-32, key: ca-bundle.crt}}
+          - {type: ConfigMap, configMap: {name: user-ca-33, key: ca-bundle.crt}}
+      expectedError: "must have at most 32 items"
+    - name: Should reject a CABundle without a configMap reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      expectedError: "spec.configMap: Required value"
+    - name: Should reject a configMap without a key
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      expectedError: "spec.configMap.key: Required value"
+    - name: Should reject an invalid source type
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: Secret
+      expectedError: 'supported values: "SigningCertificate", "CABundle", "ConfigMap"'
+    - name: Should reject type SigningCertificate without the signingCertificate member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+      expectedError: "signingCertificate is required when type is SigningCertificate, and forbidden otherwise"
+    - name: Should reject type CABundle without the caBundle member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+      expectedError: "caBundle is required when type is CABundle, and forbidden otherwise"
+    - name: Should reject type ConfigMap without the configMap member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: ConfigMap
+      expectedError: "configMap is required when type is ConfigMap, and forbidden otherwise"
+    - name: Should reject type SigningCertificate with the caBundle member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            caBundle:
+              name: nested-bundle
+      expectedError: "caBundle is required when type is CABundle, and forbidden otherwise"
+    - name: Should reject type SigningCertificate with the configMap member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            configMap:
+              name: user-ca-bundle
+              key: ca-bundle.crt
+      expectedError: "configMap is required when type is ConfigMap, and forbidden otherwise"
+    - name: Should reject type CABundle with the signingCertificate member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            signingCertificate:
+              name: csr-signer
+      expectedError: "signingCertificate is required when type is SigningCertificate, and forbidden otherwise"
+    - name: Should reject type CABundle with the configMap member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            configMap:
+              name: user-ca-bundle
+              key: ca-bundle.crt
+      expectedError: "configMap is required when type is ConfigMap, and forbidden otherwise"
+    - name: Should reject type ConfigMap with the signingCertificate member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: ConfigMap
+            signingCertificate:
+              name: csr-signer
+      expectedError: "signingCertificate is required when type is SigningCertificate, and forbidden otherwise"
+    - name: Should reject type ConfigMap with the caBundle member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: ConfigMap
+            caBundle:
+              name: nested-bundle
+      expectedError: "caBundle is required when type is CABundle, and forbidden otherwise"
+    - name: Should reject a ConfigMap source without a key
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "spec.sources[0].configMap.key"
+    - name: Should reject a backing configMap name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: "Not_Valid"
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a source namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              namespace: "Not_Valid"
+              name: csr-signer
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            certificateThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: SigningCertificate
+            signingCertificate:
+              name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            certificateThumbprints:
+            - "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            - "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+    - name: Should reject a canonical thumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject an empty certificateThumbprints list
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            certificateThumbprints: []
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "should have at least 1 items"
+    - name: Should reject duplicate certificateThumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            certificateThumbprints:
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            - "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject a certificateThumbprint that is too short
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            certificateThumbprints:
+            - "abc"
+            lastTransitionTime: "2026-12-10T14:05:00Z"
+      expectedStatusError: "in body should be at least"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should be able to update the backing ConfigMap key day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: ca-bundle.crt
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: tls-ca-bundle.pem
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: CABundle
+        spec:
+          configMap:
+            name: client-ca
+            key: tls-ca-bundle.pem
+          sources:
+          - type: CABundle
+            caBundle:
+              name: nested-bundle

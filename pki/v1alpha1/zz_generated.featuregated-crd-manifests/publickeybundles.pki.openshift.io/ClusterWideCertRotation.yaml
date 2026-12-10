@@ -1,0 +1,312 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api.openshift.io/filename-cvo-runlevel: "0000_10"
+    api.openshift.io/filename-operator: pki-operator
+    api.openshift.io/filename-ordering: "01"
+    feature-gate.release.openshift.io/ClusterWideCertRotation: "true"
+  name: publickeybundles.pki.openshift.io
+spec:
+  group: pki.openshift.io
+  names:
+    kind: PublicKeyBundle
+    listKind: PublicKeyBundleList
+    plural: publickeybundles
+    singular: publickeybundle
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          PublicKeyBundle observes a live bundle of PEM-encoded asymmetric public
+          keys (for example, the public key set used to verify service-account
+          tokens) held in a canonical same-namespace ConfigMap, with one public key
+          per ConfigMap data key. PublicKeyBundle is part of the read-only,
+          live-state pki.openshift.io observation graph: the companion controller
+          mutates no Secrets, ConfigMaps or workloads, and spec holds references
+          only.
+
+          replace XXXXX with the real openshift/api pull request number once this
+          API has one.
+
+          Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              spec holds the references identifying the observed public key bundle
+              and its upstream inputs.
+            properties:
+              configMap:
+                description: |-
+                  configMap identifies the canonical backing ConfigMap in the same
+                  namespace. Every ConfigMap data key is read and must hold exactly one
+                  PEM-encoded public key (for example service-account-001.pub), which is
+                  why no data key is named here.
+                  This field is required so the observation controller can read the
+                  canonical key material.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the same-namespace ConfigMap holding the
+                      public key bundle, one PEM public key per data key.
+                      This field is required so the observation controller can read the
+                      canonical key material.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
+              sources:
+                description: |-
+                  sources lists the upstream inputs coalesced into spec.configMap.
+                  It mirrors the CABundle sources union and is extensible to further
+                  source kinds in future, but is currently constrained to exactly one
+                  entry of type "SigningKey", so the bundle always has a declared and
+                  unambiguous provenance.
+                  Must contain exactly 1 entry.
+                  This field is required.
+                items:
+                  description: |-
+                    PublicKeyBundleSource is a discriminated union declaring one upstream
+                    input coalesced into the PublicKeyBundle's backing ConfigMap.
+                    The signingKey member is required when the discriminator type selects it,
+                    and forbidden otherwise.
+                  properties:
+                    signingKey:
+                      description: |-
+                        signingKey references the upstream SigningKey whose live staged and
+                        active public keys are coalesced into this bundle.
+                        Required when type is "SigningKey", and forbidden otherwise.
+                      properties:
+                        name:
+                          description: |-
+                            name is the metadata.name of the upstream SigningKey.
+                            This field is required whenever the signingKey member is selected, so
+                            that the entry resolves to exactly one signing key resource.
+                            Must be between 1 and 253 characters and a lowercase RFC 1123
+                            subdomain: alphanumeric characters, '-' or '.', starting and ending
+                            with an alphanumeric character.
+                          maxLength: 253
+                          minLength: 1
+                          type: string
+                          x-kubernetes-validations:
+                          - message: name must be a lowercase RFC 1123 subdomain
+                            rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                        namespace:
+                          description: |-
+                            namespace is the metadata.namespace of the upstream SigningKey.
+                            When omitted, the reference defaults to this resource's
+                            metadata.namespace.
+                            When set, must be between 1 and 253 characters and a lowercase RFC 1123
+                            subdomain: alphanumeric characters, '-' or '.', starting and ending
+                            with an alphanumeric character.
+                          maxLength: 253
+                          minLength: 1
+                          type: string
+                          x-kubernetes-validations:
+                          - message: namespace must be a lowercase RFC 1123 subdomain
+                            rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                      required:
+                      - name
+                      type: object
+                    type:
+                      description: |-
+                        type selects which upstream source kind this entry declares, and with
+                        it which member of this union must carry the reference.
+                        Valid values are "SigningKey", the only supported value. When set to
+                        "SigningKey", the public key set is derived from the live staged and
+                        active state of the SigningKey resource named by the signingKey
+                        member. The union is extensible to further source kinds in future.
+                        This field is required so that every entry resolves to exactly one
+                        upstream input.
+                      enum:
+                      - SigningKey
+                      type: string
+                  required:
+                  - type
+                  type: object
+                  x-kubernetes-validations:
+                  - message: signingKey is required when type is SigningKey, and forbidden
+                      otherwise
+                    rule: 'has(self.type) && self.type == ''SigningKey'' ? has(self.signingKey)
+                      : !has(self.signingKey)'
+                maxItems: 1
+                minItems: 1
+                type: array
+            required:
+            - configMap
+            - sources
+            type: object
+          status:
+            description: |-
+              status reports the live public keys observed in spec.configMap.
+              When omitted, the backing ConfigMap has not been observed yet.
+            minProperties: 1
+            properties:
+              conditions:
+                description: |-
+                  conditions reports the most recently observed state of this resource.
+                  When set, must have at least 1 entry and must not exceed 8 entries,
+                  unique by type.
+                  When omitted, no conditions have been reported yet.
+                  The only known condition type is "Ready". Ready is "True" when the
+                  companion controller successfully read spec.configMap and parsed all
+                  of its public keys into SPKI DER form at the condition's
+                  observedGeneration.
+                  Known reasons are "AsExpected", "ConfigMapNotFound" and
+                  "InvalidPublicKey".
+                  There is no top-level observedGeneration; each condition's
+                  observedGeneration reports the generation of the spec most recently
+                  processed.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 8
+                minItems: 1
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              current:
+                description: |-
+                  current reflects the live public keys observed across all data keys of
+                  spec.configMap.
+                  When omitted, the backing ConfigMap has not been observed yet.
+                properties:
+                  lastTransitionTime:
+                    description: |-
+                      lastTransitionTime is the RFC 3339 timestamp of the most recent change
+                      to current.thumbprint.
+                      This field is required so consumers can detect every live-state change.
+                    format: date-time
+                    type: string
+                  publicKeyThumbprints:
+                    description: |-
+                      publicKeyThumbprints is the sorted, deduplicated list of lowercase
+                      hexadecimal SHA-256 SPKI DER thumbprints of the public keys currently
+                      present across spec.configMap, so consumers can check for individual
+                      trust anchors (for example, whether a newly staged key has been added)
+                      without re-parsing the bundle. Entries are unique; list order is not
+                      significant.
+                      When set, must have at least 1 entry and must not exceed 16 entries,
+                      and each entry must be exactly 64 characters drawn from 0-9 and a-f.
+                      When omitted, the individual public key thumbprints of the bundle
+                      have not been reported yet.
+                    items:
+                      maxLength: 64
+                      minLength: 64
+                      type: string
+                      x-kubernetes-validations:
+                      - message: 'must be a lowercase hexadecimal SHA-256 digest:
+                          exactly 64 characters drawn from 0-9 and a-f'
+                        rule: self.matches('^[0-9a-f]{64}$')
+                    maxItems: 16
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                  thumbprint:
+                    description: |-
+                      thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
+                      the bundle: the individual lowercase hexadecimal SHA-256 SPKI DER
+                      public key thumbprints are deduplicated, sorted lexicographically,
+                      joined with "\n", and hashed again. This makes the digest insensitive
+                      to key order and duplicates within the bundle.
+                      Must be exactly 64 characters drawn from 0-9 and a-f.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                required:
+                - lastTransitionTime
+                - thumbprint
+                type: object
+            type: object
+        required:
+        - metadata
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

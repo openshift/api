@@ -1,0 +1,355 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] SigningCertificate"
+crdName: signingcertificates.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal SigningCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+    - name: Should be able to create an intermediate SigningCertificate with a cross-namespace parent reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer-signer
+    - name: Should be able to create a SigningCertificate with a same-namespace parent reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            name: csr-signer-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            name: csr-signer-signer
+    - name: Should reject a SigningCertificate without spec.secret
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec: {}
+      expectedError: "spec.secret: Required value"
+    - name: Should reject a SigningCertificate without a secret name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret: {}
+      expectedError: "spec.secret.name: Required value"
+    - name: Should reject an empty secret name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: ""
+      expectedError: "in body should be at least"
+    - name: Should reject a secret name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: "Not_Valid"
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a parent reference without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: other-namespace
+      expectedError: "spec.signingCertificate.name: Required value"
+    - name: Should reject a parent reference namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: "Not_Valid"
+            name: csr-signer-signer
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a parent reference name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            name: "Not_Valid"
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+    - name: Should be able to write a current with the optional signingCertificateThumbprint omitted
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+    - name: Should reject a current without lastTransitionTime
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "status.current.lastTransitionTime: Required value"
+    - name: Should reject a thumbprint that is too short
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "abc"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expectedStatusError: "in body should be at least"
+    - name: Should reject a thumbprint that is not lowercase hexadecimal
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a signingCertificateThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should reject duplicate condition types
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+          - type: Ready
+            status: "False"
+            observedGeneration: 1
+            reason: SecretNotFound
+            message: ""
+            lastTransitionTime: "2026-12-10T14:00:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should reject more than 8 conditions
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+        status:
+          conditions:
+          - {type: Cond1, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond2, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond3, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond4, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond5, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond6, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond7, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond8, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+          - {type: Cond9, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:00:00Z"}
+      expectedStatusError: "must have at most 8 items"
+    - name: Should be able to update the secret reference day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer-next
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: SigningCertificate
+        spec:
+          secret:
+            name: csr-signer-next

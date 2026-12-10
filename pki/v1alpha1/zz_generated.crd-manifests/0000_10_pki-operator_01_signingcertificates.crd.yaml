@@ -1,0 +1,280 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    api-approved.openshift.io: https://github.com/openshift/api/pull/XXXXX
+    api.openshift.io/merged-by-featuregates: "true"
+    include.release.openshift.io/ibm-cloud-managed: "true"
+    include.release.openshift.io/self-managed-high-availability: "true"
+    release.openshift.io/feature-set: CustomNoUpgrade,DevPreviewNoUpgrade,TechPreviewNoUpgrade
+  name: signingcertificates.pki.openshift.io
+spec:
+  group: pki.openshift.io
+  names:
+    kind: SigningCertificate
+    listKind: SigningCertificateList
+    plural: signingcertificates
+    singular: signingcertificate
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          SigningCertificate observes a live X.509 signing (certificate authority)
+          certificate held in a canonical same-namespace Secret, and reports its
+          cryptographic relationship to an optional parent signer. Together with the
+          other pki.openshift.io kinds it forms a read-only, live-state observation
+          graph over the cluster's PKI: the companion controller resolves the
+          references in spec, parses the backing artifacts, and reports what it sees
+          in status. It mutates no Secrets, ConfigMaps or workloads, and spec holds
+          references only.
+
+          replace XXXXX with the real openshift/api pull request number once this
+          API has one.
+
+          Compatibility level 4: No compatibility is provided, the API can change at any point for any reason. These capabilities should not be used by applications needing long term support.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              spec holds the references identifying the observed signing certificate
+              and, for intermediate signers, the parent that issues it.
+            properties:
+              secret:
+                description: |-
+                  secret identifies the canonical backing Secret in the same namespace
+                  that holds this signing certificate. The certificate is always read
+                  from the standard TLS key "tls.crt" of that Secret. Distribution copies
+                  created by resourcesynccontroller or other sync mechanisms are not
+                  modeled; this field is required to point at the canonical source.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the same-namespace Secret holding the
+                      signing certificate in its "tls.crt" key.
+                      This field is required so the observation controller can read the
+                      canonical certificate material.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
+              signingCertificate:
+                description: |-
+                  signingCertificate references the parent SigningCertificate that issues
+                  this certificate, when this resource models an intermediate signer
+                  (for example, csr-signer issued by csr-signer-signer). The reference
+                  must target the canonical parent resource; cross-namespace references
+                  are supported. When omitted, this signer is a root or self-signed
+                  signer and no parent verification is performed.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the parent SigningCertificate.
+                      This field is required whenever signingCertificate is specified, so
+                      that intermediate signers resolve to exactly one parent.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                  namespace:
+                    description: |-
+                      namespace is the metadata.namespace of the parent SigningCertificate.
+                      When omitted, the reference defaults to this resource's
+                      metadata.namespace.
+                      When set, must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: namespace must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
+            required:
+            - secret
+            type: object
+          status:
+            description: |-
+              status reports the live signing certificate and its trust relationship
+              with the parent signer.
+              When omitted, the backing Secret has not been observed yet.
+            minProperties: 1
+            properties:
+              conditions:
+                description: |-
+                  conditions reports the most recently observed state of this resource.
+                  When set, must have at least 1 entry and must not exceed 8 entries,
+                  unique by type.
+                  When omitted, no conditions have been reported yet.
+                  The only known condition type is "Ready". Ready is "True" when the
+                  companion controller resolved the spec references and read and parsed
+                  the backing artifact at the condition's observedGeneration;
+                  specifically:
+                   1. spec.secret was read and parsed at observedGeneration,
+                   2. for intermediate signers, spec.signingCertificate was resolved and
+                      readable, and
+                   3. for split signers (multiple signing replicas, such as csr-signer or
+                      the service-ca signer), all active signing replicas have loaded
+                      status.current.thumbprint.
+                  Ready holds "False" with reason "SignerRolloutInProgress" while signing
+                  replicas are still converging onto status.current.thumbprint; this is
+                  separated from the cryptographic parent verification reported via
+                  current.signingCertificateThumbprint, which never flips Ready to
+                  "False".
+                  Known reasons are "AsExpected", "SecretNotFound",
+                  "InvalidCertificate", "SigningCertificateNotFound" and
+                  "SignerRolloutInProgress".
+                  There is no top-level observedGeneration; each condition's
+                  observedGeneration reports the generation of the spec most recently
+                  processed.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 8
+                minItems: 1
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              current:
+                description: |-
+                  current reflects the live signing certificate currently stored in
+                  spec.secret. It is updated immediately when spec.secret changes, even
+                  while a split signing workload is still rolling out, so downstream
+                  trust propagation can proceed in parallel with the signer rollout.
+                  When omitted, the backing Secret has not been observed yet.
+                properties:
+                  lastTransitionTime:
+                    description: |-
+                      lastTransitionTime is the RFC 3339 timestamp of the most recent change
+                      to current.thumbprint or current.signingCertificateThumbprint.
+                      This field is required so consumers can detect every live-state change.
+                    format: date-time
+                    type: string
+                  signingCertificateThumbprint:
+                    description: |-
+                      signingCertificateThumbprint is the lowercase hexadecimal SHA-256 DER
+                      thumbprint of spec.signingCertificate's status.current certificate.
+                      It is populated only for intermediate signers, and only when this
+                      certificate cryptographically verifies against that live current
+                      parent. It is omitted for root signers and during a rotation while the
+                      certificate is still signed by a prior parent; omitting this field
+                      does not flip Ready to "False".
+                      When set, must be exactly 64 characters drawn from 0-9 and a-f.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                  thumbprint:
+                    description: |-
+                      thumbprint is the lowercase hexadecimal SHA-256 digest of the
+                      DER-encoded active signing certificate, always computed over certs[0]
+                      in the PEM chain read from spec.secret.
+                      Must be exactly 64 characters drawn from 0-9 and a-f.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                required:
+                - lastTransitionTime
+                - thumbprint
+                type: object
+            type: object
+        required:
+        - metadata
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

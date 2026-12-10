@@ -1,0 +1,444 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] LeafCertificate"
+crdName: leafcertificates.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal TLS-backed LeafCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+    - name: Should be able to create a LeafCertificate with a same-namespace signer reference
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+    - name: Should be able to create a Kubeconfig-backed LeafCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: admin-kubeconfig
+            type: Kubeconfig
+            kubeconfig:
+              key: kubeconfig
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: admin-kubeconfig
+            type: Kubeconfig
+            kubeconfig:
+              key: kubeconfig
+    - name: Should reject a LeafCertificate without a signingCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      expectedError: "spec.signingCertificate: Required value"
+    - name: Should reject a LeafCertificate without a secret
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+      expectedError: "spec.secret: Required value"
+    - name: Should reject a secret without a type
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+      expectedError: "spec.secret.type: Required value"
+    - name: Should reject an invalid secret type
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: PEM
+      expectedError: 'supported values: "TLS", "Kubeconfig"'
+    - name: Should reject type Kubeconfig without the kubeconfig member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: admin-kubeconfig
+            type: Kubeconfig
+      expectedError: "kubeconfig is required when type is Kubeconfig, and forbidden otherwise"
+    - name: Should reject type TLS with the kubeconfig member
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+            kubeconfig:
+              key: kubeconfig
+      expectedError: "kubeconfig is required when type is Kubeconfig, and forbidden otherwise"
+    - name: Should reject a kubeconfig member without a key
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: admin-kubeconfig
+            type: Kubeconfig
+            kubeconfig: {}
+      expectedError: "spec.secret.kubeconfig.key: Required value"
+    - name: Should reject a signingCertificate without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      expectedError: "spec.signingCertificate.name: Required value"
+    - name: Should reject a signer namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: "Not_Valid"
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a secret name that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            name: signing-key
+          secret:
+            name: "Not_Valid"
+            type: TLS
+      expectedError: "name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+    - name: Should be able to write a status that omits signingCertificateThumbprint mid-rotation
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+    - name: Should reject a thumbprint with an uppercase character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a signingCertificateThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            lastTransitionTime: "2026-12-10T14:15:00Z"
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject a current without lastTransitionTime
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          current:
+            thumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      expectedStatusError: "status.current.lastTransitionTime: Required value"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should reject more than 8 conditions
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+        status:
+          conditions:
+          - {type: Cond1, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond2, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond3, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond4, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond5, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond6, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond7, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond8, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+          - {type: Cond9, status: "True", reason: AsExpected, message: "", lastTransitionTime: "2026-12-10T14:15:00Z"}
+      expectedStatusError: "must have at most 8 items"
+    - name: Should be able to switch the secret layout to Kubeconfig day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: TLS
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: Kubeconfig
+            kubeconfig:
+              key: kubeconfig
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: LeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-service-ca
+            name: signing-key
+          secret:
+            name: prometheus-k8s-tls
+            type: Kubeconfig
+            kubeconfig:
+              key: kubeconfig

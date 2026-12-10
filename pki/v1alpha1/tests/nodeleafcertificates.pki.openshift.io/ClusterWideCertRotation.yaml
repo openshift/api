@@ -1,0 +1,508 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "[TechPreview] NodeLeafCertificate"
+crdName: nodeleafcertificates.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal NodeLeafCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+    - name: Should be able to create a NodeLeafCertificate with a nodeSelector
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+            matchExpressions:
+            - key: node-role.kubernetes.io/worker
+              operator: Exists
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+            matchExpressions:
+            - key: node-role.kubernetes.io/worker
+              operator: Exists
+    - name: Should reject a NodeLeafCertificate without a signingCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      expectedError: "spec.signingCertificate: Required value"
+    - name: Should reject a signingCertificate without a namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      expectedError: "spec.signingCertificate.namespace: Required value"
+    - name: Should reject a signingCertificate without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      expectedError: "spec.signingCertificate.name: Required value"
+    - name: Should reject a NodeLeafCertificate without a csr
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+      expectedError: "spec.csr: Required value"
+    - name: Should reject an empty signerName
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: ""
+      expectedError: "in body should be at least"
+    - name: Should reject a signerName without a domain prefix
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubelet-serving
+      expectedError: "signerName must be a Kubernetes CSR signer name"
+    - name: Should reject a signerName with an uppercase domain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: Kubernetes.io/kubelet-serving
+      expectedError: "signerName must be a Kubernetes CSR signer name"
+    - name: Should reject a signerName whose suffix starts with a hyphen
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/-kubelet-serving
+      expectedError: "signerName must be a Kubernetes CSR signer name"
+    - name: Should reject a signingCertificate namespace that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: "Not_Valid"
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      expectedError: "namespace must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to write a full fleet status through the status subresource
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          currentSignerNodes:
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: 245
+            sampleNodes:
+            - worker-1
+            - worker-2
+          nonCurrentSignerNodes:
+            nodeCount: 3
+            sampleNodes:
+            - worker-12
+            - worker-41
+            - worker-88
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - worker-99
+          lastTransitionTime: "2026-12-10T14:25:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:25:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          currentSignerNodes:
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: 245
+            sampleNodes:
+            - worker-1
+            - worker-2
+          nonCurrentSignerNodes:
+            nodeCount: 3
+            sampleNodes:
+            - worker-12
+            - worker-41
+            - worker-88
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - worker-99
+          lastTransitionTime: "2026-12-10T14:25:00Z"
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:25:00Z"
+    - name: Should be able to write a status with buckets only
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          unobservedNodes:
+            nodeCount: 0
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          unobservedNodes:
+            nodeCount: 0
+    - name: Should reject a negative nodeCount
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          currentSignerNodes:
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            nodeCount: -1
+      expectedStatusError: "should be greater than or equal to 0"
+    - name: Should reject more than 10 sampleNodes
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          nonCurrentSignerNodes:
+            nodeCount: 11
+            sampleNodes:
+            - worker-1
+            - worker-2
+            - worker-3
+            - worker-4
+            - worker-5
+            - worker-6
+            - worker-7
+            - worker-8
+            - worker-9
+            - worker-10
+            - worker-11
+      expectedStatusError: "must have at most 10 items"
+    - name: Should reject duplicate sampleNodes
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          unobservedNodes:
+            nodeCount: 2
+            sampleNodes:
+            - worker-99
+            - worker-99
+      expectedStatusError: "Duplicate value"
+    - name: Should reject a sampleNodes entry that is not an RFC 1123 subdomain
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          unobservedNodes:
+            nodeCount: 1
+            sampleNodes:
+            - "Worker_99"
+      expectedStatusError: "node name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a currentSignerNodes without a signingCertificateThumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          currentSignerNodes:
+            nodeCount: 2
+      expectedStatusError: "status.currentSignerNodes.signingCertificateThumbprint: Required value"
+    - name: Should reject a bucket signingCertificateThumbprint with a non-hex character
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          currentSignerNodes:
+            signingCertificateThumbprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag"
+            nodeCount: 2
+      expectedStatusError: "must be a lowercase hexadecimal SHA-256 digest"
+    - name: Should reject an empty status object
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status: {}
+      expectedStatusError: "should have at least 1 properties"
+    - name: Should reject duplicate condition types
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+        status:
+          conditions:
+          - type: Ready
+            status: "True"
+            observedGeneration: 1
+            reason: AsExpected
+            message: ""
+            lastTransitionTime: "2026-12-10T14:25:00Z"
+          - type: Ready
+            status: "False"
+            observedGeneration: 1
+            reason: ObservationFailed
+            message: ""
+            lastTransitionTime: "2026-12-10T14:25:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should be able to add a nodeSelector day-2
+      initial: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+      updated: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux
+      expected: |
+        apiVersion: pki.openshift.io/v1alpha1
+        kind: NodeLeafCertificate
+        spec:
+          signingCertificate:
+            namespace: openshift-kube-controller-manager-operator
+            name: csr-signer
+          csr:
+            signerName: kubernetes.io/kubelet-serving
+          nodeSelector:
+            matchLabels:
+              kubernetes.io/os: linux

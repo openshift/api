@@ -107,3 +107,314 @@ tests:
                 internal:
                   networkResourceGroupName: invalid.
       expectedError: "spec.storage.azure.networkAccess.internal.networkResourceGroupName in body should match '^[0-9A-Za-z_.-](?:[0-9A-Za-z_.-]*[0-9A-Za-z_-])?$'"
+    - name: Should accept Config with empty storage
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          managementState: Removed
+          storage: {}
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          managementState: Removed
+          replicas: 1
+          storage: {}
+    - name: Should accept Config with a single emptyDir backend
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            emptyDir: {}
+    - name: Should accept Config with a single pvc backend
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            pvc:
+              claim: registry
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            pvc:
+              claim: registry
+    - name: Should reject Config create with emptyDir and pvc backends
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-validation-repro
+      expectedError: "at most one backend may be set; found emptyDir pvc"
+  onUpdate:
+    - name: Should reject update that leaves emptyDir and pvc backends
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-validation-repro
+      expectedError: "at most one backend may be set; found emptyDir pvc"
+    - name: Should allow switching from emptyDir to pvc in one request
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            pvc:
+              claim: registry
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            pvc:
+              claim: registry
+    - name: Should allow repairing a legacy conflicting storage configuration
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/storage/x-kubernetes-validations
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            emptyDir: {}
+    - name: Should reject changing a legacy conflict to a different invalid combination
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/storage/x-kubernetes-validations
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            s3:
+              bucket: conflicting-bucket
+      expectedError: "at most one backend may be set; found emptyDir s3"
+    - name: Should allow unrelated updates while a legacy storage conflict remains
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/storage/x-kubernetes-validations
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 2
+          readOnly: true
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          readOnly: true
+          replicas: 2
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+    - name: Should allow status update while a legacy storage conflict remains in spec
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/storage/x-kubernetes-validations
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+        status:
+          storageManaged: false
+          storage:
+            emptyDir: {}
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+        status:
+          storageManaged: true
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+        status:
+          storageManaged: true
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+    - name: Should allow conflicting status.storage when spec.storage is valid
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+        status:
+          storageManaged: false
+          storage:
+            emptyDir: {}
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+        status:
+          storageManaged: true
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: status-only-conflict
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            emptyDir: {}
+        status:
+          storageManaged: true
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: status-only-conflict
+    # Changing managementState mutates spec.storage, so ratcheting re-validates
+    # the whole storage object and rejects the still-conflicting backends.
+    - name: Should reject managementState change that leaves a legacy storage conflict
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/storage/x-kubernetes-validations
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+      updated: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            pvc:
+              claim: registry-legacy-conflict
+            managementState: Managed
+      expectedError: "at most one backend may be set; found emptyDir pvc"

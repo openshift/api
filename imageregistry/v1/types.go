@@ -69,7 +69,12 @@ type ImageRegistrySpec struct {
 	Proxy ImageRegistryConfigProxy `json:"proxy,omitempty"`
 	// storage details for configuring registry storage, e.g. S3 bucket
 	// coordinates.
+	// When omitted or empty, no storage backend has been explicitly selected.
+	// At most one of emptyDir, s3, gcs, swift, pvc, azure, ibmcos, or oss may be set.
+	// An emptyDir value of {} counts as set. managementState is not a storage
+	// backend and is not counted toward this limit.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="(has(self.emptyDir)?1:0)+(has(self.s3)?1:0)+(has(self.gcs)?1:0)+(has(self.swift)?1:0)+(has(self.pvc)?1:0)+(has(self.azure)?1:0)+(has(self.ibmcos)?1:0)+(has(self.oss)?1:0) <= 1",message="at most one storage backend may be set among emptyDir, s3, gcs, swift, pvc, azure, ibmcos, and oss",messageExpression="'at most one backend may be set; found' + (has(self.emptyDir) ? ' emptyDir' : '') + (has(self.s3) ? ' s3' : '') + (has(self.gcs) ? ' gcs' : '') + (has(self.swift) ? ' swift' : '') + (has(self.pvc) ? ' pvc' : '') + (has(self.azure) ? ' azure' : '') + (has(self.ibmcos) ? ' ibmcos' : '') + (has(self.oss) ? ' oss' : '')"
 	Storage ImageRegistryConfigStorage `json:"storage,omitempty"`
 	// readOnly indicates whether the registry instance should reject attempts
 	// to push new images or delete existing ones.

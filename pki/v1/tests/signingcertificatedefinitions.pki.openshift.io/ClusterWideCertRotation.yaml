@@ -1,0 +1,151 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "SigningCertificateDefinition"
+crdName: signingcertificatedefinitions.pki.openshift.io
+featureGates:
+- ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal SigningCertificateDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+    - name: Should reject a SigningCertificateDefinition without secret
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec: {}
+      expectedError: "spec.secret: Required value"
+    - name: Should reject a SigningCertificateDefinition without secret.name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+      expectedError: "spec.secret.name: Required value"
+    - name: Should reject a SigningCertificateDefinition without secret.namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            name: signing-cert-secret
+      expectedError: "spec.secret.namespace: Required value"
+    - name: Should reject a secret reference with an invalid name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: Invalid_Name
+      expectedError: "spec.secret.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a secret reference with an invalid namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: 1invalid-ns
+            name: signing-cert-secret
+      expectedError: "spec.secret.namespace: Invalid value: \"string\": namespace must be a lowercase RFC 1123 label"
+  onUpdate:
+    - name: Should be able to rotate the backing secret of an existing SigningCertificateDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret-v2
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret-v2
+    - name: Should be able to write the next signing cert ordinal and conditions to the status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+        status:
+          nextSigningCertificateOrdinal: 5
+          conditions:
+          - type: Ready
+            status: "True"
+            reason: AsExpected
+            message: signer configured
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+        status:
+          nextSigningCertificateOrdinal: 5
+          conditions:
+          - type: Ready
+            status: "True"
+            reason: AsExpected
+            message: signer configured
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should reject duplicate condition types in the SigningCertificateDefinition status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+        status:
+          conditions:
+          - type: Ready
+            status: "True"
+            reason: AsExpected
+            message: signer configured
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+          - type: Ready
+            status: "False"
+            reason: ErrorOccurred
+            message: signer missing
+            lastTransitionTime: "2026-01-02T00:00:00Z"
+      expectedStatusError: "Duplicate value"

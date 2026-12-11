@@ -1,0 +1,449 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "CABundleDefinition"
+crdName: cabundledefinitions.pki.openshift.io
+featureGates:
+- ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal CABundleDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+    - name: Should be able to create a CABundleDefinition with all source types
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+          - type: CABundleDefinition
+            caBundleDefinition:
+              name: aggregator-bundle
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+          - type: CABundleDefinition
+            caBundleDefinition:
+              name: aggregator-bundle
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+    - name: Should reject a CABundleDefinition without configMap
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "spec.configMap: Required value"
+    - name: Should reject a CABundleDefinition without configMap.name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "spec.configMap.name: Required value"
+    - name: Should reject a CABundleDefinition without configMap.namespace
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "spec.configMap.namespace: Required value"
+    - name: Should reject a CABundleDefinition without sources
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+      expectedError: "spec.sources: Required value"
+    - name: Should reject an empty source
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - {}
+      expectedError: "spec.sources[0].type: Required value"
+    - name: Should reject a SigningCertificateDefinition source without signingCertificateDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+      expectedError: "spec.sources[0]: Invalid value: \"object\": signingCertificateDefinition is required when type is SigningCertificateDefinition, and forbidden otherwise"
+    - name: Should reject a CABundleDefinition source without caBundleDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: CABundleDefinition
+      expectedError: "spec.sources[0]: Invalid value: \"object\": caBundleDefinition is required when type is CABundleDefinition, and forbidden otherwise"
+    - name: Should reject a ConfigMap source without configMap
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+      expectedError: "spec.sources[0]: Invalid value: \"object\": configMap is required when type is ConfigMap, and forbidden otherwise"
+    - name: Should reject a source member that does not match the source type
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            caBundleDefinition:
+              name: aggregator-bundle
+      expectedError: "spec.sources[0]: Invalid value: \"object\": caBundleDefinition is required when type is CABundleDefinition, and forbidden otherwise"
+    - name: Should reject an extra source member alongside the matching one
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+            signingCertificateDefinition:
+              name: etcd-signer
+      expectedError: "spec.sources[0]: Invalid value: \"object\": signingCertificateDefinition is required when type is SigningCertificateDefinition, and forbidden otherwise"
+    - name: Should reject an empty signingCertificateDefinition member
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition: {}
+      expectedError: "spec.sources[0].signingCertificateDefinition.name: Required value"
+    - name: Should reject an invalid name within a source member
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: Invalid_Name
+      expectedError: "spec.sources[0].configMap.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject an invalid namespace within a source member
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: 1invalid-ns
+              name: user-ca-bundle
+      expectedError: "spec.sources[0].configMap.namespace: Invalid value: \"string\": namespace must be a lowercase RFC 1123 label"
+    - name: Should reject an invalid configMap reference
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: Invalid_Name
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "spec.configMap.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+  onUpdate:
+    - name: Should be able to add a source to an existing CABundleDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+    - name: Should be able to change the source type of an existing CABundleDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: SigningCertificateDefinition
+            signingCertificateDefinition:
+              name: etcd-signer
+    - name: Should be able to change the backing configMap of an existing CABundleDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle-2
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle-2
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+    - name: Should be able to write the next CABundle ordinal and conditions to the status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+        status:
+          nextCABundleOrdinal: 3
+          conditions:
+          - type: Resolved
+            status: "True"
+            reason: AsExpected
+            message: all sources coalesced
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+        status:
+          nextCABundleOrdinal: 3
+          conditions:
+          - type: Resolved
+            status: "True"
+            reason: AsExpected
+            message: all sources coalesced
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should reject duplicate condition types in the CABundleDefinition status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+        status:
+          conditions:
+          - type: Resolved
+            status: "True"
+            reason: AsExpected
+            message: all sources coalesced
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+          - type: Resolved
+            status: "False"
+            reason: ErrorOccurred
+            message: a source failed to coalesce
+            lastTransitionTime: "2026-01-02T00:00:00Z"
+      expectedStatusError: "Duplicate value"

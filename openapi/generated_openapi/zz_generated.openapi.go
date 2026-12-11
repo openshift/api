@@ -20337,13 +20337,6 @@ func schema_openshift_api_config_v1_OpenStackPlatformStatus(ref common.Reference
 							},
 						},
 					},
-					"maxAllowedAddressPairs": {
-						SchemaProps: spec.SchemaProps{
-							Description: "maxAllowedAddressPairs is the maximum number of allowed address pairs per Neutron port that the cluster currently uses, for example when calculating Egress IP capacity for nodes. It reflects the value of spec.platformSpec.openstack.maxAllowedAddressPairs once the platform has observed it. When set, the value is between 1 and 2,147,483,647 inclusive. When omitted, no value has been configured and the platform default is used. The default is subject to change over time and currently matches Neutron's default of 10.",
-							Type:        []string{"integer"},
-							Format:      "int32",
-						},
-					},
 				},
 				Required: []string{"apiServerInternalIPs", "ingressIPs"},
 			},

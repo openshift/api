@@ -47,6 +47,33 @@
                         "name": "ClusterAPIInstall"
                     },
                     {
+                        "name": "ClusterAPIMachineManagement"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementAWS"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementAzure"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementBareMetal"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementGCP"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementNutanix"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementOpenStack"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementPowerVS"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagementVSphere"
+                    },
+                    {
                         "name": "ClusterAPIOperator"
                     },
                     {
@@ -74,6 +101,12 @@
                         "name": "KarpenterOperator"
                     },
                     {
+                        "name": "MachineAPIMigration"
+                    },
+                    {
+                        "name": "MachineAPIMigrationAWS"
+                    },
+                    {
                         "name": "MachineAPIMigrationAzure"
                     },
                     {
@@ -81,6 +114,12 @@
                     },
                     {
                         "name": "MachineAPIMigrationGCP"
+                    },
+                    {
+                        "name": "MachineAPIMigrationNutanix"
+                    },
+                    {
+                        "name": "MachineAPIMigrationOpenStack"
                     },
                     {
                         "name": "MachineAPIMigrationPowerVS"
@@ -187,33 +226,6 @@
                         "name": "ClientsPreferCBOR"
                     },
                     {
-                        "name": "ClusterAPIMachineManagement"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementAWS"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementAzure"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementBareMetal"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementGCP"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementNutanix"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementOpenStack"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementPowerVS"
-                    },
-                    {
-                        "name": "ClusterAPIMachineManagementVSphere"
-                    },
-                    {
                         "name": "ClusterMonitoringConfig"
                     },
                     {
@@ -314,18 +326,6 @@
                     },
                     {
                         "name": "MACSecurity"
-                    },
-                    {
-                        "name": "MachineAPIMigration"
-                    },
-                    {
-                        "name": "MachineAPIMigrationAWS"
-                    },
-                    {
-                        "name": "MachineAPIMigrationNutanix"
-                    },
-                    {
-                        "name": "MachineAPIMigrationOpenStack"
                     },
                     {
                         "name": "ManagedBootImagesAWSCAPI"

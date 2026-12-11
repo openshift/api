@@ -316,9 +316,6 @@
                         "name": "AWSDualStackInstall"
                     },
                     {
-                        "name": "AdditionalStorageConfig"
-                    },
-                    {
                         "name": "AzureMultiDisk"
                     },
                     {

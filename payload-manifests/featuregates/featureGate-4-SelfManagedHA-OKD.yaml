@@ -298,9 +298,6 @@
                         "name": "AWSDualStackInstall"
                     },
                     {
-                        "name": "AdditionalStorageConfig"
-                    },
-                    {
                         "name": "AuthenticationComponentProxy"
                     },
                     {

@@ -23,9 +23,6 @@
                         "name": "ClusterAPIInstall"
                     },
                     {
-                        "name": "ClusterWideCertRotation"
-                    },
-                    {
                         "name": "CompositePodGroup"
                     },
                     {
@@ -161,6 +158,9 @@
                     },
                     {
                         "name": "ClusterVersionOperatorConfiguration"
+                    },
+                    {
+                        "name": "ClusterWideCertRotation"
                     },
                     {
                         "name": "ConfidentialCluster"

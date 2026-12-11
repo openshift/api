@@ -12,14 +12,35 @@ package v1
 
 // AUTO-GENERATED FUNCTIONS START HERE
 var map_CABundle = map[string]string{
-	"":         "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCert objects, including those resolved transitively through other CABundleDefinitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"":         "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard object's metadata. the name will always be CABundleDefinition.name-<.status.nextOrdinal>",
-	"spec":     "spec is the required desired configuration of the certificate authority bundle.",
+	"spec":     "spec is the required desired configuration of the certificate authority bundle. spec is immutable.",
 	"status":   "status is the observed state of the certificate authority bundle. It is optional and, when omitted, no state has been observed yet.",
 }
 
 func (CABundle) SwaggerDoc() map[string]string {
 	return map_CABundle
+}
+
+var map_CABundleCertificateSource = map[string]string{
+	"":                   "CABundleCertificateSource is a discriminated union declaring one upstream trust input coalesced into the CABundle's backing ConfigMap. Each member is required when the discriminator type selects it, and forbidden otherwise.",
+	"type":               "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the snapshot of the SigningCertificate named by the signingCertificate member is included into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
+	"signingCertificate": "signingCertificate references the upstream SigningCertificate whose live certificate is coalesced into this bundle. Required when type is \"SigningCertificate\", and forbidden otherwise.",
+	"caBundle":           "caBundle references a nested, aggregated CABundle whose contents are coalesced into this bundle. Required when type is \"CABundle\", and forbidden otherwise.",
+	"configMap":          "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
+}
+
+func (CABundleCertificateSource) SwaggerDoc() map[string]string {
+	return map_CABundleCertificateSource
+}
+
+var map_CABundleCertificateThumbprint = map[string]string{
+	"source":     "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
+	"thumbprint": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
+}
+
+func (CABundleCertificateThumbprint) SwaggerDoc() map[string]string {
+	return map_CABundleCertificateThumbprint
 }
 
 var map_CABundleList = map[string]string{
@@ -33,8 +54,10 @@ func (CABundleList) SwaggerDoc() map[string]string {
 }
 
 var map_CABundleSpec = map[string]string{
-	"":             "CABundleSpec defines the desired state of a certificate authority bundle.",
-	"signingCerts": "Each name may appear multiple times with distinct keys/digests. We need to represent the distinct CABundles included here We",
+	"":                       "CABundleSpec defines the desired state of a certificate authority bundle.",
+	"caBundleDefinition":     "caBundleDefinition is the required reference to the CABundleDefinition that defines this ca bundle in the cluster.",
+	"certificateThumbprints": "certificateThumbprints is the set of thumbprints and, optionally, their source that are present within this CA bundle. When set, must have at least 1 entry and must not exceed 64 entries. certificateThumbprints is optional. When omitted, there are not certificates in the bundle.",
+	"thumbprint":             "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the CABundle has no thumbprint (i.e no contents).",
 }
 
 func (CABundleSpec) SwaggerDoc() map[string]string {
@@ -42,83 +65,12 @@ func (CABundleSpec) SwaggerDoc() map[string]string {
 }
 
 var map_CABundleStatus = map[string]string{
-	"":               "CABundleStatus defines the observed state of a certificate authority bundle.",
-	"caBundleDigest": "caBundleDigest is the aggregate digest of all publicKeyDigest values in status.signingCerts. It is optional. When omitted, no bundle digest has been reported.",
-	"conditions":     "conditions describe the current state of the certificate authority bundle. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+	"":           "CABundleStatus defines the observed state of a certificate authority bundle.",
+	"conditions": "conditions describe the current state of the certificate authority bundle. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 }
 
 func (CABundleStatus) SwaggerDoc() map[string]string {
 	return map_CABundleStatus
-}
-
-var map_SigningCertStatusReference = map[string]string{
-	"":                "SigningCertStatusReference identifies a signing certificate and its observed public-key digest.",
-	"name":            "name is the required name of the SigningCert in the cluster. It must contain at least one character.",
-	"publicKeyDigest": "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
-}
-
-func (SigningCertStatusReference) SwaggerDoc() map[string]string {
-	return map_SigningCertStatusReference
-}
-
-var map_CABundleConsumer = map[string]string{
-	"":         "CABundleConsumer represents a consumer of certificate authority bundles.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
-	"metadata": "metadata is the standard object's metadata.",
-	"spec":     "spec is the required desired configuration of the certificate authority bundle consumer.",
-	"status":   "status is the observed state of the certificate authority bundle consumer. It is optional and, when omitted, no state has been observed yet.",
-}
-
-func (CABundleConsumer) SwaggerDoc() map[string]string {
-	return map_CABundleConsumer
-}
-
-var map_CABundleConsumerList = map[string]string{
-	"":         "CABundleConsumerList is a collection of certificate authority bundle consumers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
-	"metadata": "metadata is the standard list's metadata.",
-	"items":    "items contains the certificate authority bundle consumers in the list.",
-}
-
-func (CABundleConsumerList) SwaggerDoc() map[string]string {
-	return map_CABundleConsumerList
-}
-
-var map_CABundleConsumerSpec = map[string]string{
-	"":          "CABundleConsumerSpec defines the desired state of a certificate authority bundle consumer.",
-	"ManagedBy": "ManagedBy field indicates the controller that manages an item Job. The format will be openshift.io/<foo>-controller. This field is immutable.",
-	"caBundle":  "caBundle references a cluster-scoped CABundleDefinition by name. It is optional. When omitted, no certificate authority bundle is requested.",
-}
-
-func (CABundleConsumerSpec) SwaggerDoc() map[string]string {
-	return map_CABundleConsumerSpec
-}
-
-var map_CABundleConsumerStatus = map[string]string{
-	"":           "CABundleConsumerStatus defines the observed state of a certificate authority bundle consumer.",
-	"conditions": "conditions describe the current state of the certificate authority bundle consumer. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
-	"caBundles":  "caBundles identifies the certificate authority bundles observed by the consumer. It is optional. When omitted, no certificate authority bundles have been reported. Each name may appear at most once.",
-}
-
-func (CABundleConsumerStatus) SwaggerDoc() map[string]string {
-	return map_CABundleConsumerStatus
-}
-
-var map_CABundleReference = map[string]string{
-	"":     "CABundleReference identifies a CABundle by name in the desired configuration.",
-	"name": "name is the required name of the CABundle in the cluster. It must contain at least one character.",
-}
-
-func (CABundleReference) SwaggerDoc() map[string]string {
-	return map_CABundleReference
-}
-
-var map_CABundleStatusReference = map[string]string{
-	"":      "CABundleStatusReference identifies a CABundle observed by a consumer.",
-	"name":  "name is the required name of the CABundle in the cluster. It must contain at least one character.",
-	"count": "count is the number of instances are using this CABundle.",
-}
-
-func (CABundleStatusReference) SwaggerDoc() map[string]string {
-	return map_CABundleStatusReference
 }
 
 var map_CABundleDefinition = map[string]string{
@@ -142,20 +94,22 @@ func (CABundleDefinitionList) SwaggerDoc() map[string]string {
 	return map_CABundleDefinitionList
 }
 
-var map_CABundleDefinitionReference = map[string]string{
-	"":     "CABundleDefinitionReference identifies a CABundleDefinition by name.",
-	"name": "name is the required name of the CABundleDefinition in the cluster. It must contain at least one character.",
+var map_CABundleDefinitionSource = map[string]string{
+	"":                             "CABundleDefinitionSource is a discriminated union declaring one upstream trust input coalesced into the CABundle's backing ConfigMap. Each member is required when the discriminator type selects it, and forbidden otherwise.",
+	"type":                         "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificateDefinition\", \"CABundleDefinition\" and \"ConfigMap\". When set to \"SigningCertificateDefinition\", the live certificate of the SigningCertificateDefinition named by the signingCertificateDefinition member is coalesced into the bundle. When set to \"CABundleDefinition\", the contents of the nested CABundleDefinition named by the caBundleDefinition member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
+	"signingCertificateDefinition": "signingCertificateDefinition references the upstream SigningCertificateDefinition whose certificate is coalesced into this bundle. Required when type is \"SigningCertificateDefinition\", and forbidden otherwise.",
+	"caBundleDefinition":           "caBundleDefinition references a nested, aggregated CABundleDefinition whose contents are coalesced into this bundle. Required when type is \"CABundleDefinition\", and forbidden otherwise.",
+	"configMap":                    "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
 }
 
-func (CABundleDefinitionReference) SwaggerDoc() map[string]string {
-	return map_CABundleDefinitionReference
+func (CABundleDefinitionSource) SwaggerDoc() map[string]string {
+	return map_CABundleDefinitionSource
 }
 
 var map_CABundleDefinitionSpec = map[string]string{
-	"":                       "CABundleDefinitionSpec defines the desired state of a certificate authority bundle definition.",
-	"configMapRef":           "configMapRef references the ConfigMap containing the CA bundle by its required name and namespace. It is optional. When omitted, no ConfigMap is explicitly referenced.",
-	"caBundleDefinitions":    "caBundleDefinitions references other CABundleDefinition objects by their cluster-wide names. Controllers resolve their signing certificate definitions transitively together with signingCertDefinitions when creating a CABundle snapshot. It is optional. When omitted, only directly referenced signing certificate definitions are used. Each name may appear at most once.",
-	"signingCertDefinitions": "signingCertDefinitions references SigningCertDefinition objects by their cluster-wide names. It is optional. When omitted, signing certificate definitions are resolved only through caBundleDefinitions. Each name may appear at most once.",
+	"":          "CABundleDefinitionSpec defines the desired state of a certificate authority bundle definition.",
+	"configMap": "configMap identifies the canonical backing ConfigMap holding the PEM-encoded CA certificate bundle. This field is required.",
+	"sources":   "sources explicitly declares the upstream trust inputs coalesced into spec.configMap: SigningCertificateDefinition resources, nested CABundleDefinition resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
 }
 
 func (CABundleDefinitionSpec) SwaggerDoc() map[string]string {
@@ -164,142 +118,252 @@ func (CABundleDefinitionSpec) SwaggerDoc() map[string]string {
 
 var map_CABundleDefinitionStatus = map[string]string{
 	"":                    "CABundleDefinitionStatus defines the observed state of a certificate authority bundle definition.",
-	"nextCABundleOrdinal": "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted.",
-	"conditions":          "conditions describe the current state of the certificate authority bundle definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+	"conditions":          "conditions describe the current state of the certificate authority bundle definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+	"nextCABundleOrdinal": "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
 }
 
 func (CABundleDefinitionStatus) SwaggerDoc() map[string]string {
 	return map_CABundleDefinitionStatus
 }
 
-var map_SigningCertDefinitionStatusReference = map[string]string{
-	"":                "SigningCertDefinitionStatusReference identifies a signing certificate definition and an observed public-key digest.",
-	"name":            "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
-	"publicKeyDigest": "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
+var map_IssuerThumbprint = map[string]string{
+	"":                   "IssuerThumbprint is a representation of a signing certificate thumbprint with an optional reference linking the thumbprint to an observed instance of a SigningCertificate.",
+	"signingCertificate": "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
+	"thumbprint":         "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
 }
 
-func (SigningCertDefinitionStatusReference) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinitionStatusReference
+func (IssuerThumbprint) SwaggerDoc() map[string]string {
+	return map_IssuerThumbprint
 }
 
-var map_AdditionalTrustBundleDefinitionsReference = map[string]string{
-	"":     "AdditionalTrustBundleDefinitionsReference identifies a cluster-scoped additional trust bundle definition by name.",
-	"name": "name is the required cluster-wide name of the additional trust bundle definition. It must contain at least one character.",
+var map_LeafCertificate = map[string]string{
+	"":         "LeafCertificate represents an instance of a leaf certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard object's metadata. the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal",
+	"spec":     "spec is the required desired configuration of the certificate. spec is immutable.",
+	"status":   "status is the observed state of the certificate. It is optional and, when omitted, no state has been observed yet.",
 }
 
-func (AdditionalTrustBundleDefinitionsReference) SwaggerDoc() map[string]string {
-	return map_AdditionalTrustBundleDefinitionsReference
+func (LeafCertificate) SwaggerDoc() map[string]string {
+	return map_LeafCertificate
+}
+
+var map_LeafCertificateList = map[string]string{
+	"":         "LeafCertificateList is a collection of leaf certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard list's metadata.",
+	"items":    "items contains the leaf certificates in the list.",
+}
+
+func (LeafCertificateList) SwaggerDoc() map[string]string {
+	return map_LeafCertificateList
+}
+
+var map_LeafCertificateSpec = map[string]string{
+	"":                          "LeafCertificateSpec defines the desired state of a certificate.",
+	"leafCertificateDefinition": "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
+	"algorithm":                 "algorithm specifies the desired algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+	"thumbprint":                "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+	"issuer":                    "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
+}
+
+func (LeafCertificateSpec) SwaggerDoc() map[string]string {
+	return map_LeafCertificateSpec
+}
+
+var map_LeafCertificateStatus = map[string]string{
+	"":           "LeafCertificateStatus defines the observed state of a certificate.",
+	"conditions": "conditions describe the current state of the certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+}
+
+func (LeafCertificateStatus) SwaggerDoc() map[string]string {
+	return map_LeafCertificateStatus
+}
+
+var map_LeafCertificateDefinition = map[string]string{
+	"":         "LeafCertificateDefinition defines a leaf certificate, the secret for it to be written to, and the SigningCertificateDefinition that is expected to issue (sign) it.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard object's metadata.",
+	"spec":     "spec is the required desired configuration of the leaf certification definition",
+	"status":   "status is the observed state of the leaf certificate definition. It is optional and, when omitted, no state has been observed yet.",
+}
+
+func (LeafCertificateDefinition) SwaggerDoc() map[string]string {
+	return map_LeafCertificateDefinition
+}
+
+var map_LeafCertificateDefinitionList = map[string]string{
+	"":         "LeafCertificateDefinitionList is a collection of leaf certificate definitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard list's metadata.",
+	"items":    "items contains the leaf certificate definitions in the list.",
+}
+
+func (LeafCertificateDefinitionList) SwaggerDoc() map[string]string {
+	return map_LeafCertificateDefinitionList
+}
+
+var map_LeafCertificateDefinitionSpec = map[string]string{
+	"":                             "LeafCertificateDefinitionSpec defines the desired state of a leaf certificate definition.",
+	"signingCertificateDefinition": "signingCertificateDefinition references the canonical SigningCertificateDefinition that issues the desired leaf certificate. This field is required.",
+	"secret":                       "secret identifies the canonical backing Secret holding this leaf certificate. This field is required.",
+}
+
+func (LeafCertificateDefinitionSpec) SwaggerDoc() map[string]string {
+	return map_LeafCertificateDefinitionSpec
+}
+
+var map_LeafCertificateDefinitionStatus = map[string]string{
+	"":                           "LeafCertificateDefinitionStatus defines the observed state of a leaf certificate definition.",
+	"conditions":                 "conditions describe the current state of the leaf certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+	"nextLeafCertificateOrdinal": "nextLeafCertificateOrdinal is the ordinal to use for the next leaf certificate. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+}
+
+func (LeafCertificateDefinitionStatus) SwaggerDoc() map[string]string {
+	return map_LeafCertificateDefinitionStatus
+}
+
+var map_CABundleDefinitionReference = map[string]string{
+	"":     "CABundleDefinitionReference references a nested, aggregated CABundleDefinition coalesced into a CABundle.",
+	"name": "name is the metadata.name of the nested CABundleDefinition. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (CABundleDefinitionReference) SwaggerDoc() map[string]string {
+	return map_CABundleDefinitionReference
+}
+
+var map_CABundleReference = map[string]string{
+	"":     "CABundleReference references a nested, aggregated CABundle.",
+	"name": "name is the metadata.name of the nested CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (CABundleReference) SwaggerDoc() map[string]string {
+	return map_CABundleReference
 }
 
 var map_ConfigMapReference = map[string]string{
 	"":          "ConfigMapReference identifies a ConfigMap by its namespace and name.",
-	"namespace": "namespace is the required namespace of the ConfigMap. It must contain at least one character.",
-	"name":      "name is the required name of the ConfigMap. It must contain at least one character.",
+	"namespace": "namespace is the metadata.namespace of the upstream ConfigMap. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (ConfigMapReference) SwaggerDoc() map[string]string {
 	return map_ConfigMapReference
 }
 
+var map_LeafCertificateDefinitionReference = map[string]string{
+	"":     "LeafCertificateDefinitionReference identifies a LeafCertificateDefinition by name.",
+	"name": "name is the metadata.name of the LeafCertificateDefinition that this references. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (LeafCertificateDefinitionReference) SwaggerDoc() map[string]string {
+	return map_LeafCertificateDefinitionReference
+}
+
 var map_SecretReference = map[string]string{
 	"":          "SecretReference identifies a Secret by its namespace and name.",
-	"namespace": "namespace is the required namespace of the Secret. It must contain at least one character.",
-	"name":      "name is the required name of the Secret. It must contain at least one character.",
+	"namespace": "namespace is the metadata.namespace of the upstream Secret. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+	"name":      "name is the metadata.name of the Secret holding the certificate in its \"tls.crt\" key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 }
 
 func (SecretReference) SwaggerDoc() map[string]string {
 	return map_SecretReference
 }
 
-var map_SigningCert = map[string]string{
-	"":         "SigningCert represents a signing certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
-	"metadata": "metadata is the standard object's metadata. the name will always be SigningCertDefinition.name-<.status.nextOrdinal",
+var map_SigningCertificateDefinitionReference = map[string]string{
+	"":     "SigningCertificateDefinitionReference references an upstream SigningCertificateDefinition coalesced into a CABundle.",
+	"name": "name is the metadata.name of the upstream SigningCertificateDefinition. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (SigningCertificateDefinitionReference) SwaggerDoc() map[string]string {
+	return map_SigningCertificateDefinitionReference
+}
+
+var map_SigningCertificateReference = map[string]string{
+	"":     "SigningCertificateReference references an upstream SigningCertificate.",
+	"name": "name is the metadata.name of the upstream SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (SigningCertificateReference) SwaggerDoc() map[string]string {
+	return map_SigningCertificateReference
+}
+
+var map_SigningCertificate = map[string]string{
+	"":         "SigningCertificate represents a signing certificate, and the secret for it to be written to.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard object's metadata. the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>",
 	"spec":     "spec is the required desired configuration of the signing certificate.",
 	"status":   "status is the observed state of the signing certificate. It is optional and, when omitted, no state has been observed yet.",
 }
 
-func (SigningCert) SwaggerDoc() map[string]string {
-	return map_SigningCert
+func (SigningCertificate) SwaggerDoc() map[string]string {
+	return map_SigningCertificate
 }
 
-var map_SigningCertDefinitionReference = map[string]string{
-	"":     "SigningCertDefinitionReference identifies a SigningCertDefinition by name.",
-	"name": "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
-}
-
-func (SigningCertDefinitionReference) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinitionReference
-}
-
-var map_SigningCertList = map[string]string{
-	"":         "SigningCertList is a collection of signing certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+var map_SigningCertificateList = map[string]string{
+	"":         "SigningCertificateList is a collection of signing certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard list's metadata.",
 	"items":    "items contains the signing certificates in the list.",
 }
 
-func (SigningCertList) SwaggerDoc() map[string]string {
-	return map_SigningCertList
+func (SigningCertificateList) SwaggerDoc() map[string]string {
+	return map_SigningCertificateList
 }
 
-var map_SigningCertSpec = map[string]string{
-	"":                         "SigningCertSpec defines the desired state of a signing certificate.",
-	"signingCertDefinitionRef": "signingCertDefinitionRef is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
-	"algorithm":                "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified.",
-	"secretRef":                "secretRef references the Secret containing the signing certificate by name and namespace. It is optional. When omitted, no Secret is explicitly referenced.",
-	"digest":                   "digest is the desired digest of the signing certificate. It is optional. When omitted, no digest is specified.",
+var map_SigningCertificateSpec = map[string]string{
+	"":                             "SigningCertificateSpec defines the desired state of a signing certificate.",
+	"signingCertificateDefinition": "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
+	"algorithm":                    "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+	"issuer":                       "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
 }
 
-func (SigningCertSpec) SwaggerDoc() map[string]string {
-	return map_SigningCertSpec
+func (SigningCertificateSpec) SwaggerDoc() map[string]string {
+	return map_SigningCertificateSpec
 }
 
-var map_SigningCertStatus = map[string]string{
+var map_SigningCertificateStatus = map[string]string{
 	"":           "SigningCertStatus defines the observed state of a signing certificate.",
-	"conditions": "conditions describe the current state of the signing certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+	"conditions": "conditions describe the current state of the signing certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 }
 
-func (SigningCertStatus) SwaggerDoc() map[string]string {
-	return map_SigningCertStatus
+func (SigningCertificateStatus) SwaggerDoc() map[string]string {
+	return map_SigningCertificateStatus
 }
 
-var map_SigningCertDefinition = map[string]string{
-	"":         "SigningCertDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+var map_SigningCertificateDefinition = map[string]string{
+	"":         "SigningCertificateDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard object's metadata.",
 	"spec":     "spec is the required desired configuration of the signing certificate definition.",
 	"status":   "status is the observed state of the signing certificate definition. It is optional and, when omitted, no state has been observed yet.",
 }
 
-func (SigningCertDefinition) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinition
+func (SigningCertificateDefinition) SwaggerDoc() map[string]string {
+	return map_SigningCertificateDefinition
 }
 
-var map_SigningCertDefinitionList = map[string]string{
+var map_SigningCertificateDefinitionList = map[string]string{
 	"":         "SigningCertDefinitionList is a collection of signing certificate definitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard list's metadata.",
 	"items":    "items contains the signing certificate definitions in the list.",
 }
 
-func (SigningCertDefinitionList) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinitionList
+func (SigningCertificateDefinitionList) SwaggerDoc() map[string]string {
+	return map_SigningCertificateDefinitionList
 }
 
-var map_SigningCertDefinitionSpec = map[string]string{
-	"":          "SigningCertDefinitionSpec defines the desired state of a signing certificate definition.",
-	"secretRef": "secretRef is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
+var map_SigningCertificateDefinitionSpec = map[string]string{
+	"":       "SigningCertificateDefinitionSpec defines the desired state of a signing certificate definition.",
+	"secret": "secret is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
 }
 
-func (SigningCertDefinitionSpec) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinitionSpec
+func (SigningCertificateDefinitionSpec) SwaggerDoc() map[string]string {
+	return map_SigningCertificateDefinitionSpec
 }
 
-var map_SigningCertDefinitionStatus = map[string]string{
-	"":                       "SigningCertDefinitionStatus defines the observed state of a signing certificate definition.",
-	"nextSigningCertOrdinal": "nextSigningCertOrdinal is the ordinal to use for the next signing certificate. It is optional and defaults to zero when omitted.",
-	"conditions":             "conditions describe the current state of the signing certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+var map_SigningCertificateDefinitionStatus = map[string]string{
+	"":                              "SigningCertificateDefinitionStatus defines the observed state of a signing certificate definition.",
+	"conditions":                    "conditions describe the current state of the signing certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+	"nextSigningCertificateOrdinal": "nextSigningCertificateOrdinal is the ordinal to use for the next signing certificate. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
 }
 
-func (SigningCertDefinitionStatus) SwaggerDoc() map[string]string {
-	return map_SigningCertDefinitionStatus
+func (SigningCertificateDefinitionStatus) SwaggerDoc() map[string]string {
+	return map_SigningCertificateDefinitionStatus
 }
 
 // AUTO-GENERATED FUNCTIONS END HERE

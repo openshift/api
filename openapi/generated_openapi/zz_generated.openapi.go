@@ -1482,35 +1482,41 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		osinv1.SessionSecret{}.OpenAPIModelName():                                              schema_openshift_api_osin_v1_SessionSecret(ref),
 		osinv1.SessionSecrets{}.OpenAPIModelName():                                             schema_openshift_api_osin_v1_SessionSecrets(ref),
 		osinv1.TokenConfig{}.OpenAPIModelName():                                                schema_openshift_api_osin_v1_TokenConfig(ref),
-		pkiv1.AdditionalTrustBundleDefinitionsReference{}.OpenAPIModelName():                   schema_openshift_api_pki_v1_AdditionalTrustBundleDefinitionsReference(ref),
 		pkiv1.CABundle{}.OpenAPIModelName():                                                    schema_openshift_api_pki_v1_CABundle(ref),
-		pkiv1.CABundleConsumer{}.OpenAPIModelName():                                            schema_openshift_api_pki_v1_CABundleConsumer(ref),
-		pkiv1.CABundleConsumerList{}.OpenAPIModelName():                                        schema_openshift_api_pki_v1_CABundleConsumerList(ref),
-		pkiv1.CABundleConsumerSpec{}.OpenAPIModelName():                                        schema_openshift_api_pki_v1_CABundleConsumerSpec(ref),
-		pkiv1.CABundleConsumerStatus{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_CABundleConsumerStatus(ref),
+		pkiv1.CABundleCertificateSource{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1_CABundleCertificateSource(ref),
+		pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName():                               schema_openshift_api_pki_v1_CABundleCertificateThumbprint(ref),
 		pkiv1.CABundleDefinition{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1_CABundleDefinition(ref),
 		pkiv1.CABundleDefinitionList{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_CABundleDefinitionList(ref),
 		pkiv1.CABundleDefinitionReference{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1_CABundleDefinitionReference(ref),
+		pkiv1.CABundleDefinitionSource{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1_CABundleDefinitionSource(ref),
 		pkiv1.CABundleDefinitionSpec{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_CABundleDefinitionSpec(ref),
 		pkiv1.CABundleDefinitionStatus{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1_CABundleDefinitionStatus(ref),
 		pkiv1.CABundleList{}.OpenAPIModelName():                                                schema_openshift_api_pki_v1_CABundleList(ref),
 		pkiv1.CABundleReference{}.OpenAPIModelName():                                           schema_openshift_api_pki_v1_CABundleReference(ref),
 		pkiv1.CABundleSpec{}.OpenAPIModelName():                                                schema_openshift_api_pki_v1_CABundleSpec(ref),
 		pkiv1.CABundleStatus{}.OpenAPIModelName():                                              schema_openshift_api_pki_v1_CABundleStatus(ref),
-		pkiv1.CABundleStatusReference{}.OpenAPIModelName():                                     schema_openshift_api_pki_v1_CABundleStatusReference(ref),
 		pkiv1.ConfigMapReference{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1_ConfigMapReference(ref),
+		pkiv1.IssuerThumbprint{}.OpenAPIModelName():                                            schema_openshift_api_pki_v1_IssuerThumbprint(ref),
+		pkiv1.LeafCertificate{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_LeafCertificate(ref),
+		pkiv1.LeafCertificateDefinition{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1_LeafCertificateDefinition(ref),
+		pkiv1.LeafCertificateDefinitionList{}.OpenAPIModelName():                               schema_openshift_api_pki_v1_LeafCertificateDefinitionList(ref),
+		pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName():                          schema_openshift_api_pki_v1_LeafCertificateDefinitionReference(ref),
+		pkiv1.LeafCertificateDefinitionSpec{}.OpenAPIModelName():                               schema_openshift_api_pki_v1_LeafCertificateDefinitionSpec(ref),
+		pkiv1.LeafCertificateDefinitionStatus{}.OpenAPIModelName():                             schema_openshift_api_pki_v1_LeafCertificateDefinitionStatus(ref),
+		pkiv1.LeafCertificateList{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_LeafCertificateList(ref),
+		pkiv1.LeafCertificateSpec{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_LeafCertificateSpec(ref),
+		pkiv1.LeafCertificateStatus{}.OpenAPIModelName():                                       schema_openshift_api_pki_v1_LeafCertificateStatus(ref),
 		pkiv1.SecretReference{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_SecretReference(ref),
-		pkiv1.SigningCert{}.OpenAPIModelName():                                                 schema_openshift_api_pki_v1_SigningCert(ref),
-		pkiv1.SigningCertDefinition{}.OpenAPIModelName():                                       schema_openshift_api_pki_v1_SigningCertDefinition(ref),
-		pkiv1.SigningCertDefinitionList{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1_SigningCertDefinitionList(ref),
-		pkiv1.SigningCertDefinitionReference{}.OpenAPIModelName():                              schema_openshift_api_pki_v1_SigningCertDefinitionReference(ref),
-		pkiv1.SigningCertDefinitionSpec{}.OpenAPIModelName():                                   schema_openshift_api_pki_v1_SigningCertDefinitionSpec(ref),
-		pkiv1.SigningCertDefinitionStatus{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1_SigningCertDefinitionStatus(ref),
-		pkiv1.SigningCertDefinitionStatusReference{}.OpenAPIModelName():                        schema_openshift_api_pki_v1_SigningCertDefinitionStatusReference(ref),
-		pkiv1.SigningCertList{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_SigningCertList(ref),
-		pkiv1.SigningCertSpec{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_SigningCertSpec(ref),
-		pkiv1.SigningCertStatus{}.OpenAPIModelName():                                           schema_openshift_api_pki_v1_SigningCertStatus(ref),
-		pkiv1.SigningCertStatusReference{}.OpenAPIModelName():                                  schema_openshift_api_pki_v1_SigningCertStatusReference(ref),
+		pkiv1.SigningCertificate{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1_SigningCertificate(ref),
+		pkiv1.SigningCertificateDefinition{}.OpenAPIModelName():                                schema_openshift_api_pki_v1_SigningCertificateDefinition(ref),
+		pkiv1.SigningCertificateDefinitionList{}.OpenAPIModelName():                            schema_openshift_api_pki_v1_SigningCertificateDefinitionList(ref),
+		pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName():                       schema_openshift_api_pki_v1_SigningCertificateDefinitionReference(ref),
+		pkiv1.SigningCertificateDefinitionSpec{}.OpenAPIModelName():                            schema_openshift_api_pki_v1_SigningCertificateDefinitionSpec(ref),
+		pkiv1.SigningCertificateDefinitionStatus{}.OpenAPIModelName():                          schema_openshift_api_pki_v1_SigningCertificateDefinitionStatus(ref),
+		pkiv1.SigningCertificateList{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_SigningCertificateList(ref),
+		pkiv1.SigningCertificateReference{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1_SigningCertificateReference(ref),
+		pkiv1.SigningCertificateSpec{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_SigningCertificateSpec(ref),
+		pkiv1.SigningCertificateStatus{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1_SigningCertificateStatus(ref),
 		projectv1.Project{}.OpenAPIModelName():                                                 schema_openshift_api_project_v1_Project(ref),
 		projectv1.ProjectList{}.OpenAPIModelName():                                             schema_openshift_api_project_v1_ProjectList(ref),
 		projectv1.ProjectRequest{}.OpenAPIModelName():                                          schema_openshift_api_project_v1_ProjectRequest(ref),
@@ -72012,33 +72018,11 @@ func schema_openshift_api_osin_v1_TokenConfig(ref common.ReferenceCallback) comm
 	}
 }
 
-func schema_openshift_api_pki_v1_AdditionalTrustBundleDefinitionsReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "AdditionalTrustBundleDefinitionsReference identifies a cluster-scoped additional trust bundle definition by name.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"name": {
-						SchemaProps: spec.SchemaProps{
-							Description: "name is the required cluster-wide name of the additional trust bundle definition. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-				},
-				Required: []string{"name"},
-			},
-		},
-	}
-}
-
 func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCert objects, including those resolved transitively through other CABundleDefinitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72064,7 +72048,7 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 					},
 					"spec": {
 						SchemaProps: spec.SchemaProps{
-							Description: "spec is the required desired configuration of the certificate authority bundle.",
+							Description: "spec is the required desired configuration of the certificate authority bundle. spec is immutable.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleSpec{}.OpenAPIModelName()),
 						},
@@ -72072,7 +72056,6 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 					"status": {
 						SchemaProps: spec.SchemaProps{
 							Description: "status is the observed state of the certificate authority bundle. It is optional and, when omitted, no state has been observed yet.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleStatus{}.OpenAPIModelName()),
 						},
 					},
@@ -72085,189 +72068,90 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 	}
 }
 
-func schema_openshift_api_pki_v1_CABundleConsumer(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_CABundleCertificateSource(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleConsumer represents a consumer of certificate authority bundles.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "CABundleCertificateSource is a discriminated union declaring one upstream trust input coalesced into the CABundle's backing ConfigMap. Each member is required when the discriminator type selects it, and forbidden otherwise.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"kind": {
+					"type": {
 						SchemaProps: spec.SchemaProps{
-							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificate\", \"CABundle\" and \"ConfigMap\". When set to \"SigningCertificate\", the snapshot of the SigningCertificate named by the signingCertificate member is included into the bundle. When set to \"CABundle\", the contents of the nested CABundle named by the caBundle member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"apiVersion": {
+					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
-							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"metadata": {
-						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata.",
+							Description: "signingCertificate references the upstream SigningCertificate whose live certificate is coalesced into this bundle. Required when type is \"SigningCertificate\", and forbidden otherwise.",
 							Default:     map[string]interface{}{},
-							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
-						},
-					},
-					"spec": {
-						SchemaProps: spec.SchemaProps{
-							Description: "spec is the required desired configuration of the certificate authority bundle consumer.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.CABundleConsumerSpec{}.OpenAPIModelName()),
-						},
-					},
-					"status": {
-						SchemaProps: spec.SchemaProps{
-							Description: "status is the observed state of the certificate authority bundle consumer. It is optional and, when omitted, no state has been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.CABundleConsumerStatus{}.OpenAPIModelName()),
-						},
-					},
-				},
-				Required: []string{"spec"},
-			},
-		},
-		Dependencies: []string{
-			pkiv1.CABundleConsumerSpec{}.OpenAPIModelName(), pkiv1.CABundleConsumerStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1_CABundleConsumerList(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "CABundleConsumerList is a collection of certificate authority bundle consumers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"kind": {
-						SchemaProps: spec.SchemaProps{
-							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"apiVersion": {
-						SchemaProps: spec.SchemaProps{
-							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"metadata": {
-						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard list's metadata.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(metav1.ListMeta{}.OpenAPIModelName()),
-						},
-					},
-					"items": {
-						SchemaProps: spec.SchemaProps{
-							Description: "items contains the certificate authority bundle consumers in the list.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.CABundleConsumer{}.OpenAPIModelName()),
-									},
-								},
-							},
-						},
-					},
-				},
-				Required: []string{"items"},
-			},
-		},
-		Dependencies: []string{
-			pkiv1.CABundleConsumer{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1_CABundleConsumerSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "CABundleConsumerSpec defines the desired state of a certificate authority bundle consumer.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"ManagedBy": {
-						SchemaProps: spec.SchemaProps{
-							Description: "ManagedBy field indicates the controller that manages an item Job. The format will be openshift.io/<foo>-controller. This field is immutable.",
-							Type:        []string{"string"},
-							Format:      "",
+							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
 						},
 					},
 					"caBundle": {
 						SchemaProps: spec.SchemaProps{
-							Description: "caBundle references a cluster-scoped CABundleDefinition by name. It is optional. When omitted, no certificate authority bundle is requested.",
-							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
+							Description: "caBundle references a nested, aggregated CABundle whose contents are coalesced into this bundle. Required when type is \"CABundle\", and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.CABundleReference{}.OpenAPIModelName()),
+						},
+					},
+					"configMap": {
+						SchemaProps: spec.SchemaProps{
+							Description: "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"type"},
+			},
+			VendorExtensible: spec.VendorExtensible{
+				Extensions: spec.Extensions{
+					"x-kubernetes-unions": []interface{}{
+						map[string]interface{}{
+							"discriminator": "type",
+							"fields-to-discriminateBy": map[string]interface{}{
+								"caBundle":           "CABundle",
+								"configMap":          "ConfigMap",
+								"signingCertificate": "SigningCertificate",
+							},
 						},
 					},
 				},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()},
+			pkiv1.CABundleReference{}.OpenAPIModelName(), pkiv1.ConfigMapReference{}.OpenAPIModelName(), pkiv1.SigningCertificateReference{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_CABundleConsumerStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_CABundleCertificateThumbprint(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleConsumerStatus defines the observed state of a certificate authority bundle consumer.",
-				Type:        []string{"object"},
+				Type: []string{"object"},
 				Properties: map[string]spec.Schema{
-					"conditions": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"type",
-								},
-								"x-kubernetes-list-type": "map",
-							},
-						},
+					"source": {
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions describe the current state of the certificate authority bundle consumer. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(metav1.Condition{}.OpenAPIModelName()),
-									},
-								},
-							},
+							Description: "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.CABundleCertificateSource{}.OpenAPIModelName()),
 						},
 					},
-					"caBundles": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"name",
-								},
-								"x-kubernetes-list-type": "map",
-							},
-						},
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "caBundles identifies the certificate authority bundles observed by the consumer. It is optional. When omitted, no certificate authority bundles have been reported. Each name may appear at most once.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.CABundleStatusReference{}.OpenAPIModelName()),
-									},
-								},
-							},
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
+							Type:        []string{"string"},
+							Format:      "",
 						},
 					},
 				},
+				Required: []string{"thumbprint"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.CABundleStatusReference{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
+			pkiv1.CABundleCertificateSource{}.OpenAPIModelName()},
 	}
 }
 
@@ -72309,7 +72193,6 @@ func schema_openshift_api_pki_v1_CABundleDefinition(ref common.ReferenceCallback
 					"status": {
 						SchemaProps: spec.SchemaProps{
 							Description: "status is the observed state of the certificate authority bundle definition. It is optional and, when omitted, no state has been observed yet.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleDefinitionStatus{}.OpenAPIModelName()),
 						},
 					},
@@ -72376,13 +72259,12 @@ func schema_openshift_api_pki_v1_CABundleDefinitionReference(ref common.Referenc
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleDefinitionReference identifies a CABundleDefinition by name.",
+				Description: "CABundleDefinitionReference references a nested, aggregated CABundleDefinition coalesced into a CABundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the CABundleDefinition in the cluster. It must contain at least one character.",
-							Default:     "",
+							Description: "name is the metadata.name of the nested CABundleDefinition. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72394,70 +72276,53 @@ func schema_openshift_api_pki_v1_CABundleDefinitionReference(ref common.Referenc
 	}
 }
 
-func schema_openshift_api_pki_v1_CABundleDefinitionSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_CABundleDefinitionSource(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleDefinitionSpec defines the desired state of a certificate authority bundle definition.",
+				Description: "CABundleDefinitionSource is a discriminated union declaring one upstream trust input coalesced into the CABundle's backing ConfigMap. Each member is required when the discriminator type selects it, and forbidden otherwise.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"configMapRef": {
+					"type": {
 						SchemaProps: spec.SchemaProps{
-							Description: "configMapRef references the ConfigMap containing the CA bundle by its required name and namespace. It is optional. When omitted, no ConfigMap is explicitly referenced.",
+							Description: "type selects which upstream source kind this entry declares, and with it which member of this union must carry the reference. Valid values are \"SigningCertificateDefinition\", \"CABundleDefinition\" and \"ConfigMap\". When set to \"SigningCertificateDefinition\", the live certificate of the SigningCertificateDefinition named by the signingCertificateDefinition member is coalesced into the bundle. When set to \"CABundleDefinition\", the contents of the nested CABundleDefinition named by the caBundleDefinition member are coalesced into the bundle, enabling aggregator chains. When set to \"ConfigMap\", the unmanaged, user-supplied CA material in the raw ConfigMap named by the configMap member (for example user-ca-bundle) is coalesced into the bundle. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"signingCertificateDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateDefinition references the upstream SigningCertificateDefinition whose certificate is coalesced into this bundle. Required when type is \"SigningCertificateDefinition\", and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"caBundleDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "caBundleDefinition references a nested, aggregated CABundleDefinition whose contents are coalesced into this bundle. Required when type is \"CABundleDefinition\", and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"configMap": {
+						SchemaProps: spec.SchemaProps{
+							Description: "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
+							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
 						},
 					},
-					"caBundleDefinitions": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"name",
-								},
-								"x-kubernetes-list-type": "map",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "caBundleDefinitions references other CABundleDefinition objects by their cluster-wide names. Controllers resolve their signing certificate definitions transitively together with signingCertDefinitions when creating a CABundle snapshot. It is optional. When omitted, only directly referenced signing certificate definitions are used. Each name may appear at most once.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
-									},
-								},
-							},
-						},
-					},
-					"signingCertDefinitions": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"name",
-								},
-								"x-kubernetes-list-type": "map",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "signingCertDefinitions references SigningCertDefinition objects by their cluster-wide names. It is optional. When omitted, signing certificate definitions are resolved only through caBundleDefinitions. Each name may appear at most once.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.SigningCertDefinitionReference{}.OpenAPIModelName()),
-									},
-								},
-							},
-						},
-					},
-					"additionalTrustBundleDefinitions": {
-						SchemaProps: spec.SchemaProps{
-							Type: []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.AdditionalTrustBundleDefinitionsReference{}.OpenAPIModelName()),
-									},
-								},
+				},
+				Required: []string{"type"},
+			},
+			VendorExtensible: spec.VendorExtensible{
+				Extensions: spec.Extensions{
+					"x-kubernetes-unions": []interface{}{
+						map[string]interface{}{
+							"discriminator": "type",
+							"fields-to-discriminateBy": map[string]interface{}{
+								"caBundleDefinition":           "CABundleDefinition",
+								"configMap":                    "ConfigMap",
+								"signingCertificateDefinition": "SigningCertificateDefinition",
 							},
 						},
 					},
@@ -72465,7 +72330,48 @@ func schema_openshift_api_pki_v1_CABundleDefinitionSpec(ref common.ReferenceCall
 			},
 		},
 		Dependencies: []string{
-			pkiv1.AdditionalTrustBundleDefinitionsReference{}.OpenAPIModelName(), pkiv1.CABundleDefinitionReference{}.OpenAPIModelName(), pkiv1.ConfigMapReference{}.OpenAPIModelName(), pkiv1.SigningCertDefinitionReference{}.OpenAPIModelName()},
+			pkiv1.CABundleDefinitionReference{}.OpenAPIModelName(), pkiv1.ConfigMapReference{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_CABundleDefinitionSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "CABundleDefinitionSpec defines the desired state of a certificate authority bundle definition.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"configMap": {
+						SchemaProps: spec.SchemaProps{
+							Description: "configMap identifies the canonical backing ConfigMap holding the PEM-encoded CA certificate bundle. This field is required.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
+						},
+					},
+					"sources": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "atomic",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "sources explicitly declares the upstream trust inputs coalesced into spec.configMap: SigningCertificateDefinition resources, nested CABundleDefinition resources, and raw ConfigMaps holding unmanaged user-supplied CAs. Entries are replaced as a whole (the list is atomic; the canonical bundle digest is computed independently of entry order). When set, must have at least 1 entry and must not exceed 32 entries. This field is required.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.CABundleDefinitionSource{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+				Required: []string{"configMap", "sources"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.CABundleDefinitionSource{}.OpenAPIModelName(), pkiv1.ConfigMapReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -72476,13 +72382,6 @@ func schema_openshift_api_pki_v1_CABundleDefinitionStatus(ref common.ReferenceCa
 				Description: "CABundleDefinitionStatus defines the observed state of a certificate authority bundle definition.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"nextCABundleOrdinal": {
-						SchemaProps: spec.SchemaProps{
-							Description: "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted.",
-							Type:        []string{"integer"},
-							Format:      "int64",
-						},
-					},
 					"conditions": {
 						VendorExtensible: spec.VendorExtensible{
 							Extensions: spec.Extensions{
@@ -72493,7 +72392,7 @@ func schema_openshift_api_pki_v1_CABundleDefinitionStatus(ref common.ReferenceCa
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions describe the current state of the certificate authority bundle definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+							Description: "conditions describe the current state of the certificate authority bundle definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72502,6 +72401,13 @@ func schema_openshift_api_pki_v1_CABundleDefinitionStatus(ref common.ReferenceCa
 									},
 								},
 							},
+						},
+					},
+					"nextCABundleOrdinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+							Type:        []string{"integer"},
+							Format:      "int64",
 						},
 					},
 				},
@@ -72566,13 +72472,12 @@ func schema_openshift_api_pki_v1_CABundleReference(ref common.ReferenceCallback)
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleReference identifies a CABundle by name in the desired configuration.",
+				Description: "CABundleReference references a nested, aggregated CABundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the CABundle in the cluster. It must contain at least one character.",
-							Default:     "",
+							Description: "name is the metadata.name of the nested CABundle. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72591,32 +72496,44 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 				Description: "CABundleSpec defines the desired state of a certificate authority bundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"signingCerts": {
+					"caBundleDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "caBundleDefinition is the required reference to the CABundleDefinition that defines this ca bundle in the cluster.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"certificateThumbprints": {
 						VendorExtensible: spec.VendorExtensible{
 							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"name",
-								},
-								"x-kubernetes-list-type": "map",
+								"x-kubernetes-list-type": "atomic",
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "Each name may appear multiple times with distinct keys/digests. We need to represent the distinct CABundles included here We",
+							Description: "certificateThumbprints is the set of thumbprints and, optionally, their source that are present within this CA bundle. When set, must have at least 1 entry and must not exceed 64 entries. certificateThumbprints is optional. When omitted, there are not certificates in the bundle.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
 									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.SigningCertStatusReference{}.OpenAPIModelName()),
+										Ref: ref(pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName()),
 									},
 								},
 							},
 						},
 					},
+					"thumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the CABundle has no thumbprint (i.e no contents).",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 				},
+				Required: []string{"caBundleDefinition"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SigningCertStatusReference{}.OpenAPIModelName()},
+			pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName(), pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -72627,13 +72544,6 @@ func schema_openshift_api_pki_v1_CABundleStatus(ref common.ReferenceCallback) co
 				Description: "CABundleStatus defines the observed state of a certificate authority bundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"caBundleDigest": {
-						SchemaProps: spec.SchemaProps{
-							Description: "caBundleDigest is the aggregate digest of all publicKeyDigest values in status.signingCerts. It is optional. When omitted, no bundle digest has been reported.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
 					"conditions": {
 						VendorExtensible: spec.VendorExtensible{
 							Extensions: spec.Extensions{
@@ -72644,7 +72554,7 @@ func schema_openshift_api_pki_v1_CABundleStatus(ref common.ReferenceCallback) co
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions describe the current state of the certificate authority bundle. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+							Description: "conditions describe the current state of the certificate authority bundle. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72663,36 +72573,6 @@ func schema_openshift_api_pki_v1_CABundleStatus(ref common.ReferenceCallback) co
 	}
 }
 
-func schema_openshift_api_pki_v1_CABundleStatusReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "CABundleStatusReference identifies a CABundle observed by a consumer.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"name": {
-						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the CABundle in the cluster. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"count": {
-						SchemaProps: spec.SchemaProps{
-							Description: "count is the number of instances are using this CABundle.",
-							Default:     0,
-							Type:        []string{"integer"},
-							Format:      "int64",
-						},
-					},
-				},
-				Required: []string{"name", "count"},
-			},
-		},
-	}
-}
-
 func schema_openshift_api_pki_v1_ConfigMapReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
@@ -72702,16 +72582,14 @@ func schema_openshift_api_pki_v1_ConfigMapReference(ref common.ReferenceCallback
 				Properties: map[string]spec.Schema{
 					"namespace": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the required namespace of the ConfigMap. It must contain at least one character.",
-							Default:     "",
+							Description: "namespace is the metadata.namespace of the upstream ConfigMap. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the ConfigMap. It must contain at least one character.",
-							Default:     "",
+							Description: "name is the metadata.name of the upstream ConfigMap holding the user-supplied CA material (for example user-ca-bundle). Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72723,41 +72601,41 @@ func schema_openshift_api_pki_v1_ConfigMapReference(ref common.ReferenceCallback
 	}
 }
 
-func schema_openshift_api_pki_v1_SecretReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_IssuerThumbprint(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SecretReference identifies a Secret by its namespace and name.",
+				Description: "IssuerThumbprint is a representation of a signing certificate thumbprint with an optional reference linking the thumbprint to an observed instance of a SigningCertificate.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"namespace": {
+					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
-							Description: "namespace is the required namespace of the Secret. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
+							Description: "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
 						},
 					},
-					"name": {
+					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the Secret. It must contain at least one character.",
-							Default:     "",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 				},
-				Required: []string{"namespace", "name"},
+				Required: []string{"thumbprint"},
 			},
 		},
+		Dependencies: []string{
+			pkiv1.SigningCertificateReference{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCert(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_LeafCertificate(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCert represents a signing certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "LeafCertificate represents an instance of a leaf certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72776,7 +72654,409 @@ func schema_openshift_api_pki_v1_SigningCert(ref common.ReferenceCallback) commo
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata. the name will always be SigningCertDefinition.name-<.status.nextOrdinal",
+							Description: "metadata is the standard object's metadata. the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
+						},
+					},
+					"spec": {
+						SchemaProps: spec.SchemaProps{
+							Description: "spec is the required desired configuration of the certificate. spec is immutable.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.LeafCertificateSpec{}.OpenAPIModelName()),
+						},
+					},
+					"status": {
+						SchemaProps: spec.SchemaProps{
+							Description: "status is the observed state of the certificate. It is optional and, when omitted, no state has been observed yet.",
+							Ref:         ref(pkiv1.LeafCertificateStatus{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"spec"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.LeafCertificateSpec{}.OpenAPIModelName(), pkiv1.LeafCertificateStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateDefinition(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateDefinition defines a leaf certificate, the secret for it to be written to, and the SigningCertificateDefinition that is expected to issue (sign) it.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard object's metadata.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
+						},
+					},
+					"spec": {
+						SchemaProps: spec.SchemaProps{
+							Description: "spec is the required desired configuration of the leaf certification definition",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.LeafCertificateDefinitionSpec{}.OpenAPIModelName()),
+						},
+					},
+					"status": {
+						SchemaProps: spec.SchemaProps{
+							Description: "status is the observed state of the leaf certificate definition. It is optional and, when omitted, no state has been observed yet.",
+							Ref:         ref(pkiv1.LeafCertificateDefinitionStatus{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"spec"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.LeafCertificateDefinitionSpec{}.OpenAPIModelName(), pkiv1.LeafCertificateDefinitionStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateDefinitionList(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateDefinitionList is a collection of leaf certificate definitions.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard list's metadata.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ListMeta{}.OpenAPIModelName()),
+						},
+					},
+					"items": {
+						SchemaProps: spec.SchemaProps{
+							Description: "items contains the leaf certificate definitions in the list.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.LeafCertificateDefinition{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+				Required: []string{"items"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.LeafCertificateDefinition{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateDefinitionReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateDefinitionReference identifies a LeafCertificateDefinition by name.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"name": {
+						SchemaProps: spec.SchemaProps{
+							Description: "name is the metadata.name of the LeafCertificateDefinition that this references. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"name"},
+			},
+		},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateDefinitionSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateDefinitionSpec defines the desired state of a leaf certificate definition.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"signingCertificateDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateDefinition references the canonical SigningCertificateDefinition that issues the desired leaf certificate. This field is required.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"secret": {
+						SchemaProps: spec.SchemaProps{
+							Description: "secret identifies the canonical backing Secret holding this leaf certificate. This field is required.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"signingCertificateDefinition", "secret"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.SecretReference{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateDefinitionStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateDefinitionStatus defines the observed state of a leaf certificate definition.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"conditions": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"type",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "conditions describe the current state of the leaf certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(metav1.Condition{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+					"nextLeafCertificateOrdinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "nextLeafCertificateOrdinal is the ordinal to use for the next leaf certificate. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+							Type:        []string{"integer"},
+							Format:      "int64",
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			metav1.Condition{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateList(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateList is a collection of leaf certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard list's metadata.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ListMeta{}.OpenAPIModelName()),
+						},
+					},
+					"items": {
+						SchemaProps: spec.SchemaProps{
+							Description: "items contains the leaf certificates in the list.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.LeafCertificate{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+				Required: []string{"items"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.LeafCertificate{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateSpec defines the desired state of a certificate.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"leafCertificateDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"algorithm": {
+						SchemaProps: spec.SchemaProps{
+							Description: "algorithm specifies the desired algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"thumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"issuer": {
+						SchemaProps: spec.SchemaProps{
+							Description: "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"leafCertificateDefinition"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_LeafCertificateStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "LeafCertificateStatus defines the observed state of a certificate.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"conditions": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"type",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "conditions describe the current state of the certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(metav1.Condition{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			metav1.Condition{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_SecretReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "SecretReference identifies a Secret by its namespace and name.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"namespace": {
+						SchemaProps: spec.SchemaProps{
+							Description: "namespace is the metadata.namespace of the upstream Secret. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"name": {
+						SchemaProps: spec.SchemaProps{
+							Description: "name is the metadata.name of the Secret holding the certificate in its \"tls.crt\" key. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"namespace", "name"},
+			},
+		},
+	}
+}
+
+func schema_openshift_api_pki_v1_SigningCertificate(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "SigningCertificate represents a signing certificate, and the secret for it to be written to.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard object's metadata. the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -72785,14 +73065,13 @@ func schema_openshift_api_pki_v1_SigningCert(ref common.ReferenceCallback) commo
 						SchemaProps: spec.SchemaProps{
 							Description: "spec is the required desired configuration of the signing certificate.",
 							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.SigningCertSpec{}.OpenAPIModelName()),
+							Ref:         ref(pkiv1.SigningCertificateSpec{}.OpenAPIModelName()),
 						},
 					},
 					"status": {
 						SchemaProps: spec.SchemaProps{
 							Description: "status is the observed state of the signing certificate. It is optional and, when omitted, no state has been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.SigningCertStatus{}.OpenAPIModelName()),
+							Ref:         ref(pkiv1.SigningCertificateStatus{}.OpenAPIModelName()),
 						},
 					},
 				},
@@ -72800,15 +73079,15 @@ func schema_openshift_api_pki_v1_SigningCert(ref common.ReferenceCallback) commo
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SigningCertSpec{}.OpenAPIModelName(), pkiv1.SigningCertStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+			pkiv1.SigningCertificateSpec{}.OpenAPIModelName(), pkiv1.SigningCertificateStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinition(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateDefinition(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "SigningCertificateDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72836,14 +73115,13 @@ func schema_openshift_api_pki_v1_SigningCertDefinition(ref common.ReferenceCallb
 						SchemaProps: spec.SchemaProps{
 							Description: "spec is the required desired configuration of the signing certificate definition.",
 							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.SigningCertDefinitionSpec{}.OpenAPIModelName()),
+							Ref:         ref(pkiv1.SigningCertificateDefinitionSpec{}.OpenAPIModelName()),
 						},
 					},
 					"status": {
 						SchemaProps: spec.SchemaProps{
 							Description: "status is the observed state of the signing certificate definition. It is optional and, when omitted, no state has been observed yet.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.SigningCertDefinitionStatus{}.OpenAPIModelName()),
+							Ref:         ref(pkiv1.SigningCertificateDefinitionStatus{}.OpenAPIModelName()),
 						},
 					},
 				},
@@ -72851,11 +73129,11 @@ func schema_openshift_api_pki_v1_SigningCertDefinition(ref common.ReferenceCallb
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SigningCertDefinitionSpec{}.OpenAPIModelName(), pkiv1.SigningCertDefinitionStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+			pkiv1.SigningCertificateDefinitionSpec{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinitionList(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateDefinitionList(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
@@ -72890,7 +73168,7 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionList(ref common.ReferenceC
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
 									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.SigningCertDefinition{}.OpenAPIModelName()),
+										Ref: ref(pkiv1.SigningCertificateDefinition{}.OpenAPIModelName()),
 									},
 								},
 							},
@@ -72901,21 +73179,20 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionList(ref common.ReferenceC
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SigningCertDefinition{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+			pkiv1.SigningCertificateDefinition{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinitionReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateDefinitionReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertDefinitionReference identifies a SigningCertDefinition by name.",
+				Description: "SigningCertificateDefinitionReference references an upstream SigningCertificateDefinition coalesced into a CABundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
-							Default:     "",
+							Description: "name is the metadata.name of the upstream SigningCertificateDefinition. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72927,22 +73204,22 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionReference(ref common.Refer
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinitionSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateDefinitionSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertDefinitionSpec defines the desired state of a signing certificate definition.",
+				Description: "SigningCertificateDefinitionSpec defines the desired state of a signing certificate definition.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"secretRef": {
+					"secret": {
 						SchemaProps: spec.SchemaProps{
-							Description: "secretRef is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
+							Description: "secret is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
 						},
 					},
 				},
-				Required: []string{"secretRef"},
+				Required: []string{"secret"},
 			},
 		},
 		Dependencies: []string{
@@ -72950,20 +73227,13 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionSpec(ref common.ReferenceC
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinitionStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateDefinitionStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertDefinitionStatus defines the observed state of a signing certificate definition.",
+				Description: "SigningCertificateDefinitionStatus defines the observed state of a signing certificate definition.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"nextSigningCertOrdinal": {
-						SchemaProps: spec.SchemaProps{
-							Description: "nextSigningCertOrdinal is the ordinal to use for the next signing certificate. It is optional and defaults to zero when omitted.",
-							Type:        []string{"integer"},
-							Format:      "int64",
-						},
-					},
 					"conditions": {
 						VendorExtensible: spec.VendorExtensible{
 							Extensions: spec.Extensions{
@@ -72974,7 +73244,7 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionStatus(ref common.Referenc
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions describe the current state of the signing certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+							Description: "conditions describe the current state of the signing certificate definition. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -72985,6 +73255,13 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionStatus(ref common.Referenc
 							},
 						},
 					},
+					"nextSigningCertificateOrdinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "nextSigningCertificateOrdinal is the ordinal to use for the next signing certificate. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+							Type:        []string{"integer"},
+							Format:      "int64",
+						},
+					},
 				},
 			},
 		},
@@ -72993,41 +73270,11 @@ func schema_openshift_api_pki_v1_SigningCertDefinitionStatus(ref common.Referenc
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertDefinitionStatusReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateList(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertDefinitionStatusReference identifies a signing certificate definition and an observed public-key digest.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"name": {
-						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the SigningCertDefinition in the cluster. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"publicKeyDigest": {
-						SchemaProps: spec.SchemaProps{
-							Description: "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-				},
-				Required: []string{"name", "publicKeyDigest"},
-			},
-		},
-	}
-}
-
-func schema_openshift_api_pki_v1_SigningCertList(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertList is a collection of signing certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "SigningCertificateList is a collection of signing certificates.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -73058,7 +73305,7 @@ func schema_openshift_api_pki_v1_SigningCertList(ref common.ReferenceCallback) c
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
 									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.SigningCert{}.OpenAPIModelName()),
+										Ref: ref(pkiv1.SigningCertificate{}.OpenAPIModelName()),
 									},
 								},
 							},
@@ -73069,54 +73316,76 @@ func schema_openshift_api_pki_v1_SigningCertList(ref common.ReferenceCallback) c
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SigningCert{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+			pkiv1.SigningCertificate{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertSpec defines the desired state of a signing certificate.",
+				Description: "SigningCertificateReference references an upstream SigningCertificate.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"signingCertDefinitionRef": {
+					"name": {
 						SchemaProps: spec.SchemaProps{
-							Description: "signingCertDefinitionRef is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
-							Default:     map[string]interface{}{},
-							Ref:         ref(pkiv1.SigningCertDefinitionReference{}.OpenAPIModelName()),
-						},
-					},
-					"algorithm": {
-						SchemaProps: spec.SchemaProps{
-							Description: "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"secretRef": {
-						SchemaProps: spec.SchemaProps{
-							Description: "secretRef references the Secret containing the signing certificate by name and namespace. It is optional. When omitted, no Secret is explicitly referenced.",
-							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
-						},
-					},
-					"digest": {
-						SchemaProps: spec.SchemaProps{
-							Description: "digest is the desired digest of the signing certificate. It is optional. When omitted, no digest is specified.",
+							Description: "name is the metadata.name of the upstream SigningCertificate. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
 				},
-				Required: []string{"signingCertDefinitionRef"},
+				Required: []string{"name"},
 			},
 		},
-		Dependencies: []string{
-			pkiv1.SecretReference{}.OpenAPIModelName(), pkiv1.SigningCertDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
-func schema_openshift_api_pki_v1_SigningCertStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "SigningCertificateSpec defines the desired state of a signing certificate.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"signingCertificateDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+					"algorithm": {
+						SchemaProps: spec.SchemaProps{
+							Description: "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"thumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"issuer": {
+						SchemaProps: spec.SchemaProps{
+							Description: "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"signingCertificateDefinition"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_SigningCertificateStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
@@ -73133,7 +73402,7 @@ func schema_openshift_api_pki_v1_SigningCertStatus(ref common.ReferenceCallback)
 							},
 						},
 						SchemaProps: spec.SchemaProps{
-							Description: "conditions describe the current state of the signing certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once.",
+							Description: "conditions describe the current state of the signing certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -73149,36 +73418,6 @@ func schema_openshift_api_pki_v1_SigningCertStatus(ref common.ReferenceCallback)
 		},
 		Dependencies: []string{
 			metav1.Condition{}.OpenAPIModelName()},
-	}
-}
-
-func schema_openshift_api_pki_v1_SigningCertStatusReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
-	return common.OpenAPIDefinition{
-		Schema: spec.Schema{
-			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertStatusReference identifies a signing certificate and its observed public-key digest.",
-				Type:        []string{"object"},
-				Properties: map[string]spec.Schema{
-					"name": {
-						SchemaProps: spec.SchemaProps{
-							Description: "name is the required name of the SigningCert in the cluster. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"publicKeyDigest": {
-						SchemaProps: spec.SchemaProps{
-							Description: "publicKeyDigest is the required digest of the signing certificate's public key. It must contain at least one character.",
-							Default:     "",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-				},
-				Required: []string{"name", "publicKeyDigest"},
-			},
-		},
 	}
 }
 

@@ -34,12 +34,14 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&CABundleList{},
 		&CABundleDefinition{},
 		&CABundleDefinitionList{},
-		&CABundleConsumer{},
-		&CABundleConsumerList{},
-		&SigningCert{},
-		&SigningCertList{},
-		&SigningCertDefinition{},
-		&SigningCertDefinitionList{},
+		&SigningCertificate{},
+		&SigningCertificateList{},
+		&SigningCertificateDefinition{},
+		&SigningCertificateDefinitionList{},
+		&LeafCertificateDefinition{},
+		&LeafCertificateDefinitionList{},
+		&LeafCertificate{},
+		&LeafCertificateList{},
 	)
 	metav1.AddToGroupVersion(scheme, GroupVersion)
 	return nil

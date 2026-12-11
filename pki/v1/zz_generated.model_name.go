@@ -6,33 +6,18 @@
 package v1
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in AdditionalTrustBundleDefinitionsReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.AdditionalTrustBundleDefinitionsReference"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in CABundle) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1.CABundle"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleConsumer) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.CABundleConsumer"
+func (in CABundleCertificateSource) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.CABundleCertificateSource"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleConsumerList) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.CABundleConsumerList"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleConsumerSpec) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.CABundleConsumerSpec"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleConsumerStatus) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.CABundleConsumerStatus"
+func (in CABundleCertificateThumbprint) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.CABundleCertificateThumbprint"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -48,6 +33,11 @@ func (in CABundleDefinitionList) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in CABundleDefinitionReference) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1.CABundleDefinitionReference"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CABundleDefinitionSource) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.CABundleDefinitionSource"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -81,13 +71,58 @@ func (in CABundleStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in CABundleStatusReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.CABundleStatusReference"
+func (in ConfigMapReference) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.ConfigMapReference"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in ConfigMapReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.ConfigMapReference"
+func (in IssuerThumbprint) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.IssuerThumbprint"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificate) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificate"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateDefinition) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateDefinition"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateDefinitionList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateDefinitionList"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateDefinitionReference) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateDefinitionReference"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateDefinitionSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateDefinitionSpec"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateDefinitionStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateDefinitionStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateList"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateSpec"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in LeafCertificateStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.LeafCertificateStatus"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -96,56 +131,51 @@ func (in SecretReference) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCert) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCert"
+func (in SigningCertificate) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificate"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinition) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinition"
+func (in SigningCertificateDefinition) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateDefinition"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinitionList) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinitionList"
+func (in SigningCertificateDefinitionList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateDefinitionList"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinitionReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinitionReference"
+func (in SigningCertificateDefinitionReference) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinitionSpec) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinitionSpec"
+func (in SigningCertificateDefinitionSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateDefinitionSpec"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinitionStatus) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinitionStatus"
+func (in SigningCertificateDefinitionStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateDefinitionStatus"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertDefinitionStatusReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertDefinitionStatusReference"
+func (in SigningCertificateList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateList"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertList) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertList"
+func (in SigningCertificateReference) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateReference"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertSpec) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertSpec"
+func (in SigningCertificateSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateSpec"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertStatus) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertStatus"
-}
-
-// OpenAPIModelName returns the OpenAPI model name for this type.
-func (in SigningCertStatusReference) OpenAPIModelName() string {
-	return "com.github.openshift.api.pki.v1.SigningCertStatusReference"
+func (in SigningCertificateStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateStatus"
 }

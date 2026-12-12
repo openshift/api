@@ -320,14 +320,6 @@ var (
 								enable(inDevPreviewNoUpgrade()).
 								mustRegister()
 
-	FeatureGateExternalOIDCWithAdditionalClaimMappings = newFeatureGate("ExternalOIDCWithUIDAndExtraClaimMappings").
-								reportProblemsToJiraComponent("authentication").
-								contactPerson("bpalmer").
-								productScope(ocpSpecific).
-								enhancementPR("https://github.com/openshift/enhancements/pull/1777").
-								enable(inDefault(), inOKD(), inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
-								mustRegister()
-
 	FeatureGateExternalOIDCWithUpstreamParity = newFeatureGate("ExternalOIDCWithUpstreamParity").
 							reportProblemsToJiraComponent("authentication").
 							contactPerson("saldawam").

@@ -236,9 +236,6 @@
                         "name": "NetworkConnect"
                     },
                     {
-                        "name": "NetworkObservabilityInstall"
-                    },
-                    {
                         "name": "NewOLM"
                     },
                     {
@@ -389,6 +386,9 @@
                     },
                     {
                         "name": "MutatingAdmissionPolicy"
+                    },
+                    {
+                        "name": "NetworkObservabilityInstall"
                     },
                     {
                         "name": "OSStreams"

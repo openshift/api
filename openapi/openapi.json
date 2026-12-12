@@ -7652,6 +7652,11 @@
           },
           "$ref": "#/definitions/com.github.openshift.api.config.v1.CloudLoadBalancerConfig"
         },
+        "ipFamily": {
+          "description": "ipFamily specifies the IP protocol family that should be used for GCP network resources. This controls whether GCP resources are created with IPv4-only, or dual-stack networking with IPv4 or IPv6 as the primary protocol family.\n\nValid values are: * \"IPv4\" (default): Cloud platform resources use IPv4 addressing only. * \"DualStackIPv6Primary\": Cloud platform resources use dual-stack networking with IPv6 as the primary protocol family. * \"DualStackIPv4Primary\": Cloud platform resources use dual-stack networking with IPv4 as the primary protocol family.\n\nWhen omitted, this field defaults to \"IPv4\".\n\nThis field is immutable and cannot be changed once set.",
+          "type": "string",
+          "default": "IPv4"
+        },
         "projectID": {
           "description": "resourceGroupName is the Project ID for new GCP resources created for the cluster.",
           "type": "string",
@@ -9055,7 +9060,7 @@
           "type": "string"
         },
         "platformStatus": {
-          "description": "platformStatus holds status information specific to the underlying infrastructure provider.",
+          "description": "platformStatus holds status information specific to the underlying infrastructure provider. When omitted, no provider specific status information is available. Once set, platformStatus may not be removed, as the provider specific status it holds records facts about the cluster that are fixed at installation time.",
           "$ref": "#/definitions/com.github.openshift.api.config.v1.PlatformStatus"
         },
         "topologyTransitionStatus": {
@@ -11027,11 +11032,11 @@
           "$ref": "#/definitions/com.github.openshift.api.config.v1.AlibabaCloudPlatformStatus"
         },
         "aws": {
-          "description": "aws contains settings specific to the Amazon Web Services infrastructure provider.",
+          "description": "aws contains settings specific to the Amazon Web Services infrastructure provider. When omitted, the cluster is not running on Amazon Web Services. Once set, aws may not be removed, as it records facts about the cluster that are fixed at installation time.",
           "$ref": "#/definitions/com.github.openshift.api.config.v1.AWSPlatformStatus"
         },
         "azure": {
-          "description": "azure contains settings specific to the Azure infrastructure provider.",
+          "description": "azure contains settings specific to the Azure infrastructure provider. When omitted, the cluster is not running on Azure. Once set, azure may not be removed, as it records facts about the cluster that are fixed at installation time.",
           "$ref": "#/definitions/com.github.openshift.api.config.v1.AzurePlatformStatus"
         },
         "baremetal": {
@@ -11047,7 +11052,7 @@
           "$ref": "#/definitions/com.github.openshift.api.config.v1.ExternalPlatformStatus"
         },
         "gcp": {
-          "description": "gcp contains settings specific to the Google Cloud Platform infrastructure provider.",
+          "description": "gcp contains settings specific to the Google Cloud Platform infrastructure provider. When omitted, the cluster is not running on Google Cloud Platform. Once set, gcp may not be removed, as it records facts about the cluster that are fixed at installation time.",
           "$ref": "#/definitions/com.github.openshift.api.config.v1.GCPPlatformStatus"
         },
         "ibmcloud": {

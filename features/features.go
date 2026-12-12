@@ -918,6 +918,16 @@ var (
 					enable(inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
 					mustRegister()
 
+	// Experimental: ML-DSA keys need consumers built with Go 1.27 or later,
+	// so this stays DevPreview-only until that is true across the payload.
+	FeatureGateConfigurablePKIMLDSA = newFeatureGate("ConfigurablePKIMLDSA").
+					reportProblemsToJiraComponent("kube-apiserver").
+					contactPerson("harche").
+					productScope(ocpSpecific).
+					enhancementPR("https://github.com/openshift/enhancements/pull/1882").
+					enable(inDevPreviewNoUpgrade()).
+					mustRegister()
+
 	FeatureGateClusterAPIControlPlaneInstall = newFeatureGate("ClusterAPIControlPlaneInstall").
 							reportProblemsToJiraComponent("Installer / openshift-installer").
 							contactPerson("patrickdillon").

@@ -230,7 +230,7 @@ tests:
               name: buildjob
           buildStart: 2024-11-28T10:00:00Z
           digestedImagePushSpec: quay.io/Team/project/renderedimage@sha256:86d26e7ebcccd6f07a75db5b1e56283b25c2ee1c6a755d6ffc5a4d59beb9c504
-      expectedStatusError: "status.digestedImagePushSpec: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name containing at least one '.', an IPv4 address, or an IPv6 address in brackets"
+      expectedStatusError: "status.digestedImagePushSpec: Invalid value: \"string\": the OCI Image name must follow the host[:port][/namespace[/namespace...]]/name format, where host is a domain name containing at least one '.' or an IPv4 address"
     - name: Fail on invalid buildEnd time
       initial: |
         apiVersion: machineconfiguration.openshift.io/v1

@@ -35,6 +35,11 @@ type Proxy struct {
 
 // ProxySpec contains cluster proxy creation configuration.
 type ProxySpec struct {
+	// credentialsSecretRef references proxy authentication credentials in the
+	// openshift-config namespace.
+	// +optional
+	CredentialsSecretRef *SecretNameReference `json:"credentialsSecretRef,omitempty"`
+
 	// httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.
 	// +optional
 	HTTPProxy string `json:"httpProxy,omitempty"`

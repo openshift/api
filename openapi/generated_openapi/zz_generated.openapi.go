@@ -21657,6 +21657,12 @@ func schema_openshift_api_config_v1_ProxySpec(ref common.ReferenceCallback) comm
 				Description: "ProxySpec contains cluster proxy creation configuration.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
+					"credentialsSecretRef": {
+						SchemaProps: spec.SchemaProps{
+							Description: "credentialsSecretRef references proxy authentication credentials in the openshift-config namespace.",
+							Ref:         ref(configv1.SecretNameReference{}.OpenAPIModelName()),
+						},
+					},
 					"httpProxy": {
 						SchemaProps: spec.SchemaProps{
 							Description: "httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.",
@@ -21703,7 +21709,7 @@ func schema_openshift_api_config_v1_ProxySpec(ref common.ReferenceCallback) comm
 			},
 		},
 		Dependencies: []string{
-			configv1.ConfigMapNameReference{}.OpenAPIModelName()},
+			configv1.ConfigMapNameReference{}.OpenAPIModelName(), configv1.SecretNameReference{}.OpenAPIModelName()},
 	}
 }
 

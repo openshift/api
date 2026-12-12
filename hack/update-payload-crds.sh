@@ -44,6 +44,7 @@ crd_globs="\
     operator/v1/zz_generated.crd-manifests/0000_10_operator-lifecycle-manager_01_olms*.crd.yaml
     helm/v1beta1/zz_generated.crd-manifests/0000_50_console_00_helmchartrepositories*.crd.yaml
     helm/v1beta1/zz_generated.crd-manifests/0000_50_console_00_projecthelmchartrepositories*.crd.yaml
+    pki/v1/zz_generated.crd-manifests/*.crd.yaml
     "
 
 # To allow the crd_globs to be sourced in the verify script,

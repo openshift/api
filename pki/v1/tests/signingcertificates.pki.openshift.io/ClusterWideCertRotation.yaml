@@ -1,0 +1,233 @@
+apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
+name: "SigningCertificate"
+crdName: signingcertificates.pki.openshift.io
+featureGates:
+- ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should be able to create a minimal SigningCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+    - name: Should reject a SigningCertificate without signingCertificateDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec: {}
+      expectedError: "spec.signingCertificateDefinition: Required value"
+    - name: Should reject a SigningCertificate without signingCertificateDefinition.name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition: {}
+      expectedError: "spec.signingCertificateDefinition.name: Required value"
+    - name: Should reject a signingCertificateDefinition with an invalid name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: Invalid_Name
+      expectedError: "spec.signingCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should be able to create a SigningCertificate with an algorithm and a valid thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          algorithm: RSA2048
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          algorithm: RSA2048
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should reject an uppercase thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+      expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+    - name: Should be able to create a SigningCertificate with an issuer
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          issuer:
+            signingCertificate:
+              name: root-signer
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          issuer:
+            signingCertificate:
+              name: root-signer
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should reject an issuer without a thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          issuer:
+            signingCertificate:
+              name: root-signer
+      expectedError: "spec.issuer.thumbprint: Required value"
+    - name: Should reject an uppercase issuer thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          issuer:
+            thumbprint: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
+      expectedError: "spec.issuer.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+  onUpdate:
+    - name: Should reject changing the thumbprint of an existing SigningCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          algorithm: RSA2048
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          algorithm: RSA2048
+          thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+    - name: Should reject dropping the thumbprint of an existing SigningCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+    - name: Should be able to update a SigningCertificate without changing its spec
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          labels:
+            revision: "1"
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          labels:
+            revision: "2"
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          labels:
+            revision: "2"
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should be able to write conditions to the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+        status:
+          conditions:
+          - type: Issued
+            status: "True"
+            reason: AsExpected
+            message: signing certificate issued
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+        status:
+          conditions:
+          - type: Issued
+            status: "True"
+            reason: AsExpected
+            message: signing certificate issued
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should reject duplicate condition types in the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+        status:
+          conditions:
+          - type: Issued
+            status: "True"
+            reason: AsExpected
+            message: signing certificate issued
+            lastTransitionTime: "2026-01-01T00:00:00Z"
+          - type: Issued
+            status: "False"
+            reason: ErrorOccurred
+            message: signing certificate issuance failed
+            lastTransitionTime: "2026-01-02T00:00:00Z"
+      expectedStatusError: "Duplicate value"

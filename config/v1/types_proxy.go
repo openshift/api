@@ -33,7 +33,6 @@ type Proxy struct {
 	Status ProxyStatus `json:"status"`
 }
 
-// ProxySpec contains cluster proxy creation configuration.
 type ProxySpec struct {
 	// httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.
 	// +optional
@@ -78,6 +77,16 @@ type ProxySpec struct {
 	//
 	// +optional
 	TrustedCA ConfigMapNameReference `json:"trustedCA,omitempty"`
+
+	// credentialsSecret references a Secret in the "openshift-config" namespace
+	// containing HTTP Basic credentials for the proxy, in the keys "username"
+	// and "password". The credentials apply to both httpProxy and httpsProxy.
+	// When set, httpProxy and httpsProxy must not contain credentials.
+	// The cluster-network-operator validates the credentials and publishes the
+	// resolved proxy configuration to the "proxy-credentials" Secret in the
+	// "openshift-config-managed" namespace for use by platform components.
+	// +optional
+	CredentialsSecret SecretNameReference `json:"credentialsSecret,omitzero"`
 }
 
 // ProxyStatus shows current known state of the cluster proxy.
@@ -93,6 +102,14 @@ type ProxyStatus struct {
 	// noProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used.
 	// +optional
 	NoProxy string `json:"noProxy,omitempty"`
+
+	// credentialsSecret references the validated proxy configuration published
+	// in a Secret in the "openshift-config-managed" namespace. When set, the
+	// Secret is the configuration source for migrated consumers, and the proxy
+	// URLs in status do not contain credentials. When unset, consumers use the
+	// proxy URLs and noProxy from status.
+	// +optional
+	CredentialsSecret SecretNameReference `json:"credentialsSecret,omitzero"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

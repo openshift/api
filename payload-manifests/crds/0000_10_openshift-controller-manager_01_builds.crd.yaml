@@ -81,10 +81,15 @@ spec:
                           credentialsSecret references a Secret in the "openshift-config" namespace
                           containing HTTP Basic credentials for the proxy, in the keys "username"
                           and "password". The credentials apply to both httpProxy and httpsProxy.
-                          When set, httpProxy and httpsProxy must not contain credentials.
-                          The cluster-network-operator validates the credentials and publishes the
-                          resolved proxy configuration to the "proxy-credentials" Secret in the
-                          "openshift-config-managed" namespace for use by platform components.
+                          Inline userinfo ("user:pass@") in httpProxy and httpsProxy is allowed
+                          alongside this reference. When both are set, the Secret credentials take
+                          precedence and the inline userinfo is ignored by consumers that use the
+                          managed Secret. The cluster-network-operator validates the credentials
+                          and publishes the resolved proxy configuration to the
+                          "proxy-credentials" Secret in the "openshift-config-managed" namespace
+                          for use by platform components. Once every consumer uses the managed
+                          Secret, the inline userinfo can be removed from httpProxy and
+                          httpsProxy.
                         properties:
                           name:
                             description: name is the metadata.name of the referenced
@@ -321,10 +326,15 @@ spec:
                           credentialsSecret references a Secret in the "openshift-config" namespace
                           containing HTTP Basic credentials for the proxy, in the keys "username"
                           and "password". The credentials apply to both httpProxy and httpsProxy.
-                          When set, httpProxy and httpsProxy must not contain credentials.
-                          The cluster-network-operator validates the credentials and publishes the
-                          resolved proxy configuration to the "proxy-credentials" Secret in the
-                          "openshift-config-managed" namespace for use by platform components.
+                          Inline userinfo ("user:pass@") in httpProxy and httpsProxy is allowed
+                          alongside this reference. When both are set, the Secret credentials take
+                          precedence and the inline userinfo is ignored by consumers that use the
+                          managed Secret. The cluster-network-operator validates the credentials
+                          and publishes the resolved proxy configuration to the
+                          "proxy-credentials" Secret in the "openshift-config-managed" namespace
+                          for use by platform components. Once every consumer uses the managed
+                          Secret, the inline userinfo can be removed from httpProxy and
+                          httpsProxy.
                         properties:
                           name:
                             description: name is the metadata.name of the referenced

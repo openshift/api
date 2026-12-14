@@ -17,9 +17,6 @@
             {
                 "disabled": [
                     {
-                        "name": "AWSClusterHostedDNS"
-                    },
-                    {
                         "name": "AWSEuropeanSovereignCloudInstall"
                     },
                     {
@@ -288,9 +285,6 @@
                     }
                 ],
                 "enabled": [
-                    {
-                        "name": "AWSClusterHostedDNSInstall"
-                    },
                     {
                         "name": "AWSDedicatedHosts"
                     },

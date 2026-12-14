@@ -151,6 +151,47 @@ tests:
               ipFamily: DualStackIPv4Primary
               resourceGroupName: test-rg
             type: Azure
+    - name: Should be able to modify the ResourceGroupName while Azure ResourceTags are present
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec: {}
+        status:
+          platform: Azure
+          platformStatus:
+            type: Azure
+            azure:
+              resourceGroupName: foo
+              resourceTags:
+                - {key: "key", value: "value"}
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec: {}
+        status:
+          platform: Azure
+          platformStatus:
+            azure:
+              resourceGroupName: bar
+              resourceTags:
+                - {key: "key", value: "value"}
+      expected: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec: {}
+        status:
+          controlPlaneTopology: "HighlyAvailable"
+          infrastructureTopology: "HighlyAvailable"
+          cpuPartitioning: None
+          platform: Azure
+          platformStatus:
+            azure:
+              cloudLoadBalancerConfig:
+                dnsType: PlatformDefault
+              ipFamily: IPv4
+              resourceGroupName: bar
+              resourceTags:
+                - {key: "key", value: "value"}
     - name: Should not be able to set ipFamily to invalid value in Azure platform status
       initial: |
         apiVersion: config.openshift.io/v1

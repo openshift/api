@@ -388,7 +388,6 @@ infrastructures.config.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - AWSClusterHostedDNSInstall
   - AWSDualStackInstall
   - AzureDualStackInstall
   - BGPBasedVIPManagement

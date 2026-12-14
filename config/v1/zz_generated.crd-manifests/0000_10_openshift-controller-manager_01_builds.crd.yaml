@@ -76,6 +76,23 @@ spec:
                       Values can be overrode by setting the `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment variables
                       in the build config's strategy.
                     properties:
+                      credentialsSecret:
+                        description: |-
+                          credentialsSecret references a Secret in the "openshift-config" namespace
+                          containing HTTP Basic credentials for the proxy, in the keys "username"
+                          and "password". The credentials apply to both httpProxy and httpsProxy.
+                          When set, httpProxy and httpsProxy must not contain credentials.
+                          The cluster-network-operator validates the credentials and publishes the
+                          resolved proxy configuration to the "proxy-credentials" Secret in the
+                          "openshift-config-managed" namespace for use by platform components.
+                        properties:
+                          name:
+                            description: name is the metadata.name of the referenced
+                              secret
+                            type: string
+                        required:
+                        - name
+                        type: object
                       httpProxy:
                         description: httpProxy is the URL of the proxy for HTTP requests.  Empty
                           means unset and will not result in an env var.
@@ -299,6 +316,23 @@ spec:
 
                       Values that are not set here will be inherited from DefaultProxy.
                     properties:
+                      credentialsSecret:
+                        description: |-
+                          credentialsSecret references a Secret in the "openshift-config" namespace
+                          containing HTTP Basic credentials for the proxy, in the keys "username"
+                          and "password". The credentials apply to both httpProxy and httpsProxy.
+                          When set, httpProxy and httpsProxy must not contain credentials.
+                          The cluster-network-operator validates the credentials and publishes the
+                          resolved proxy configuration to the "proxy-credentials" Secret in the
+                          "openshift-config-managed" namespace for use by platform components.
+                        properties:
+                          name:
+                            description: name is the metadata.name of the referenced
+                              secret
+                            type: string
+                        required:
+                        - name
+                        type: object
                       httpProxy:
                         description: httpProxy is the URL of the proxy for HTTP requests.  Empty
                           means unset and will not result in an env var.

@@ -3229,6 +3229,20 @@ spec:
                 description: proxy holds the current proxy configuration for the nodes
                 nullable: true
                 properties:
+                  credentialsSecret:
+                    description: |-
+                      credentialsSecret references the validated proxy configuration published
+                      in a Secret in the "openshift-config-managed" namespace. When set, the
+                      Secret is the configuration source for migrated consumers, and the proxy
+                      URLs in status do not contain credentials. When unset, consumers use the
+                      proxy URLs and noProxy from status.
+                    properties:
+                      name:
+                        description: name is the metadata.name of the referenced secret
+                        type: string
+                    required:
+                    - name
+                    type: object
                   httpProxy:
                     description: httpProxy is the URL of the proxy for HTTP requests.
                     type: string

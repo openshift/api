@@ -11472,9 +11472,13 @@
       }
     },
     "com.github.openshift.api.config.v1.ProxySpec": {
-      "description": "ProxySpec contains cluster proxy creation configuration.",
       "type": "object",
       "properties": {
+        "credentialsSecret": {
+          "description": "credentialsSecret references a Secret in the \"openshift-config\" namespace containing HTTP Basic credentials for the proxy, in the keys \"username\" and \"password\". The credentials apply to both httpProxy and httpsProxy. When set, httpProxy and httpsProxy must not contain credentials. The cluster-network-operator validates the credentials and publishes the resolved proxy configuration to the \"proxy-credentials\" Secret in the \"openshift-config-managed\" namespace for use by platform components.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.config.v1.SecretNameReference"
+        },
         "httpProxy": {
           "description": "httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.",
           "type": "string"
@@ -11505,6 +11509,11 @@
       "description": "ProxyStatus shows current known state of the cluster proxy.",
       "type": "object",
       "properties": {
+        "credentialsSecret": {
+          "description": "credentialsSecret references the validated proxy configuration published in a Secret in the \"openshift-config-managed\" namespace. When set, the Secret is the configuration source for migrated consumers, and the proxy URLs in status do not contain credentials. When unset, consumers use the proxy URLs and noProxy from status.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.config.v1.SecretNameReference"
+        },
         "httpProxy": {
           "description": "httpProxy is the URL of the proxy for HTTP requests.",
           "type": "string"

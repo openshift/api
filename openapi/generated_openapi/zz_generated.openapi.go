@@ -1495,6 +1495,10 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		pkiv1.CABundleReference{}.OpenAPIModelName():                                           schema_openshift_api_pki_v1_CABundleReference(ref),
 		pkiv1.CABundleSpec{}.OpenAPIModelName():                                                schema_openshift_api_pki_v1_CABundleSpec(ref),
 		pkiv1.CABundleStatus{}.OpenAPIModelName():                                              schema_openshift_api_pki_v1_CABundleStatus(ref),
+		pkiv1.ChainRotation{}.OpenAPIModelName():                                               schema_openshift_api_pki_v1_ChainRotation(ref),
+		pkiv1.ChainRotationList{}.OpenAPIModelName():                                           schema_openshift_api_pki_v1_ChainRotationList(ref),
+		pkiv1.ChainRotationSpec{}.OpenAPIModelName():                                           schema_openshift_api_pki_v1_ChainRotationSpec(ref),
+		pkiv1.ChainRotationStatus{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_ChainRotationStatus(ref),
 		pkiv1.ConfigMapReference{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1_ConfigMapReference(ref),
 		pkiv1.IssuerThumbprint{}.OpenAPIModelName():                                            schema_openshift_api_pki_v1_IssuerThumbprint(ref),
 		pkiv1.LeafCertificate{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_LeafCertificate(ref),
@@ -1506,6 +1510,12 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		pkiv1.LeafCertificateList{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_LeafCertificateList(ref),
 		pkiv1.LeafCertificateSpec{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_LeafCertificateSpec(ref),
 		pkiv1.LeafCertificateStatus{}.OpenAPIModelName():                                       schema_openshift_api_pki_v1_LeafCertificateStatus(ref),
+		pkiv1.RotationRequest{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_RotationRequest(ref),
+		pkiv1.RotationRequestList{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_RotationRequestList(ref),
+		pkiv1.RotationRequestReference{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1_RotationRequestReference(ref),
+		pkiv1.RotationRequestSingleChain{}.OpenAPIModelName():                                  schema_openshift_api_pki_v1_RotationRequestSingleChain(ref),
+		pkiv1.RotationRequestSpec{}.OpenAPIModelName():                                         schema_openshift_api_pki_v1_RotationRequestSpec(ref),
+		pkiv1.RotationRequestStatus{}.OpenAPIModelName():                                       schema_openshift_api_pki_v1_RotationRequestStatus(ref),
 		pkiv1.SecretReference{}.OpenAPIModelName():                                             schema_openshift_api_pki_v1_SecretReference(ref),
 		pkiv1.SigningCertificate{}.OpenAPIModelName():                                          schema_openshift_api_pki_v1_SigningCertificate(ref),
 		pkiv1.SigningCertificateDefinition{}.OpenAPIModelName():                                schema_openshift_api_pki_v1_SigningCertificateDefinition(ref),
@@ -1517,6 +1527,7 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		pkiv1.SigningCertificateReference{}.OpenAPIModelName():                                 schema_openshift_api_pki_v1_SigningCertificateReference(ref),
 		pkiv1.SigningCertificateSpec{}.OpenAPIModelName():                                      schema_openshift_api_pki_v1_SigningCertificateSpec(ref),
 		pkiv1.SigningCertificateStatus{}.OpenAPIModelName():                                    schema_openshift_api_pki_v1_SigningCertificateStatus(ref),
+		pkiv1.SigningCertificateThumbprint{}.OpenAPIModelName():                                schema_openshift_api_pki_v1_SigningCertificateThumbprint(ref),
 		projectv1.Project{}.OpenAPIModelName():                                                 schema_openshift_api_project_v1_Project(ref),
 		projectv1.ProjectList{}.OpenAPIModelName():                                             schema_openshift_api_project_v1_ProjectList(ref),
 		projectv1.ProjectRequest{}.OpenAPIModelName():                                          schema_openshift_api_project_v1_ProjectRequest(ref),
@@ -72559,6 +72570,181 @@ func schema_openshift_api_pki_v1_CABundleStatus(ref common.ReferenceCallback) co
 	}
 }
 
+func schema_openshift_api_pki_v1_ChainRotation(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "ChainRotation requests the rotation of one platform-managed signer and retains its progress and outcome. It is a platform primitive created only by the rotation orchestrator for a parent RotationRequest — immediately for the scope's roots, and for a signer's declared children once the signer's own rotation passes its SignersRotated milestone — and is consumed by the controller responsible for rotating that single signer. End users interface with rotations only through RotationRequest.\n\nThe rotation covers exactly one signer: its key and certificate are regenerated, the CA bundles containing its trust are expanded, the leaves it issued are reissued, and its predecessor trust is removed. Declared children of the signer are not part of this rotation; they rotate through their own requests. Because verification implementations differ in whether a chain may terminate at a non-self-signed trust anchor, predecessor trust remains load-bearing for full-chain verification of declared children's material until each child's rotation has terminally completed: the OldTrustRemoved milestone waits for every declared child's terminal outcome, and a child's terminal failure fails this rotation like any other leaf.\n\nCreating another request requests another rotation. Deleting a request stops further orchestration and observation for that request, but does not cancel issuance already triggered in other controllers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard object's metadata. When omitted on creation, the request is rejected because metadata.name or metadata.generateName must be provided. The name is chosen by the orchestrator; the convention is <rotation-request-name>-<signing-certificate-definition-name>.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
+						},
+					},
+					"spec": {
+						SchemaProps: spec.SchemaProps{
+							Description: "spec is the required, immutable identity of the chain to rotate and the parent rotation request that triggered it.",
+							Ref:         ref(pkiv1.ChainRotationSpec{}.OpenAPIModelName()),
+						},
+					},
+					"status": {
+						SchemaProps: spec.SchemaProps{
+							Description: "status records historical milestones and the desired replacement identity for one signer. When omitted, no state has been reported.",
+							Ref:         ref(pkiv1.ChainRotationStatus{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"spec"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.ChainRotationSpec{}.OpenAPIModelName(), pkiv1.ChainRotationStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_ChainRotationList(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "ChainRotationList is a collection of chain rotation requests.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard list's metadata. When omitted, no list resource version or pagination information is provided.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ListMeta{}.OpenAPIModelName()),
+						},
+					},
+					"items": {
+						SchemaProps: spec.SchemaProps{
+							Description: "items contains the chain rotation requests in the list.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.ChainRotation{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+				Required: []string{"items"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.ChainRotation{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_ChainRotationSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "ChainRotationSpec identifies the signer to rotate and the parent rotation request that triggered it.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"rotationRequest": {
+						SchemaProps: spec.SchemaProps{
+							Description: "rotationRequest references the RotationRequest that triggered this chain rotation. The orchestrator owns the referenced request; deleting it garbage-collects this request and stops this chain's orchestration. This field is required.",
+							Ref:         ref(pkiv1.RotationRequestReference{}.OpenAPIModelName()),
+						},
+					},
+					"signingCertificate": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificate references the SigningCertificate instance this request rotates: its key and certificate are regenerated, the CA bundles containing its trust are expanded, the leaves it issued are reissued, and its predecessor trust is removed. When the signer has a declared issuer, the replacement certificate is signed by the issuer's live material. This field is required.",
+							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"rotationRequest", "signingCertificate"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.RotationRequestReference{}.OpenAPIModelName(), pkiv1.SigningCertificateReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_ChainRotationStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "ChainRotationStatus records historical milestones and the desired replacement identity for one signer. It does not declare a frozen inventory of bundles or leaves; bundle and leaf convergence is established through the existing PKI observation APIs and is not duplicated here. Milestones completed before a terminal outcome are preserved. Condition transition times record milestone achievement and the terminal outcome; separate stage-start times are not retained. The controller manages progression, historical milestones, and terminal outcomes. The schema does not constrain status transitions or condition combinations, allowing controller implementation to evolve.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"conditions": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"type",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "conditions are the optional historical milestones and the current Progressing condition. When omitted, the controller has not classified the request. There must be between 1 and 16 conditions when present, with unique types. Progressing=True includes waiting for rollout, transient errors, and waiting for declared children's rotations. Progressing=False is terminal: reason Completed reports success, reason Failed reports failure; its lastTransitionTime records when the rotation terminated. The milestones, in order, are SignersRotated, TrustBundlesUpdated, TrustBundlesRolledOut, LeavesRotated, LeavesRolledOut, OldTrustRemoved, and OldTrustRemovalRolledOut. SignersRotated covers this rotation's own signer only. OldTrustRemoved and OldTrustRemovalRolledOut are reached only after every declared child's rotation has terminally completed; a child's terminal failure fails this rotation. The controller defines the rollout evidence for the TrustBundlesRolledOut, LeavesRolledOut, and OldTrustRemovalRolledOut milestones. Other condition types are permitted.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(metav1.Condition{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+					"previous": {
+						SchemaProps: spec.SchemaProps{
+							Description: "previous is the SigningCertificate and its thumbprint that is going to be rotated away from. This reference will match the spec.signingCertificate value. previous is optional. When omitted, we have not yet observed the thumbprint of the signing certificate to rotate.",
+							Ref:         ref(pkiv1.SigningCertificateThumbprint{}.OpenAPIModelName()),
+						},
+					},
+					"replacement": {
+						SchemaProps: spec.SchemaProps{
+							Description: "replacement is the SigningCertificate and its thumbprint that is replacing the signing certificate referenced in spec.signingCertificate and previous. replacement is optional. When omitted, we have not yet observed the replacement signing certificate.",
+							Ref:         ref(pkiv1.SigningCertificateThumbprint{}.OpenAPIModelName()),
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.SigningCertificateThumbprint{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
+	}
+}
+
 func schema_openshift_api_pki_v1_ConfigMapReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
@@ -72966,6 +73152,213 @@ func schema_openshift_api_pki_v1_LeafCertificateStatus(ref common.ReferenceCallb
 						},
 						SchemaProps: spec.SchemaProps{
 							Description: "conditions describe the current state of the certificate. It is optional and, when omitted, no conditions have been reported. Each condition type may appear at most once. When specified, must set at least 1 condition and must not exceed 8 conditions.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(metav1.Condition{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			metav1.Condition{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequest(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequest requests one rotation of platform-managed PKI material and retains its aggregated progress and outcome. Creating another request requests another rotation. The rotation orchestrator resolves the requested scope into a set of signers through the declared issuer edges on SigningCertificateDefinitions, fans the request out to one ChainRotation per signer, and aggregates their outcomes; per-rotation conditions and replacement identities are recorded on the chain rotations, not duplicated here. The initial implementation assumes only one rotation event at a time; this API does not enforce exclusivity or specify concurrent request handling. Deleting a request stops further orchestration and observation for that request through garbage collection of its chain rotations, but does not cancel issuance already triggered in other controllers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard object's metadata. When omitted on creation, the request is rejected because metadata.name or metadata.generateName must be provided.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
+						},
+					},
+					"spec": {
+						SchemaProps: spec.SchemaProps{
+							Description: "spec is the required, immutable scope of this rotation.",
+							Ref:         ref(pkiv1.RotationRequestSpec{}.OpenAPIModelName()),
+						},
+					},
+					"status": {
+						SchemaProps: spec.SchemaProps{
+							Description: "status records aggregated rotation progress across every chain in scope. When omitted, no state has been reported.",
+							Ref:         ref(pkiv1.RotationRequestStatus{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"spec"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.RotationRequestSpec{}.OpenAPIModelName(), pkiv1.RotationRequestStatus{}.OpenAPIModelName(), metav1.ObjectMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequestList(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequestList is a collection of rotation requests.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"kind": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"apiVersion": {
+						SchemaProps: spec.SchemaProps{
+							Description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"metadata": {
+						SchemaProps: spec.SchemaProps{
+							Description: "metadata is the standard list's metadata. When omitted, no list resource version or pagination information is provided.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(metav1.ListMeta{}.OpenAPIModelName()),
+						},
+					},
+					"items": {
+						SchemaProps: spec.SchemaProps{
+							Description: "items contains the rotation requests in the list.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.RotationRequest{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+				Required: []string{"items"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.RotationRequest{}.OpenAPIModelName(), metav1.ListMeta{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequestReference(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequestReference references the RotationRequest that triggered a chain rotation.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"name": {
+						SchemaProps: spec.SchemaProps{
+							Description: "name is the metadata.name of the parent RotationRequest. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"name"},
+			},
+		},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequestSingleChain(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequestSingleChain identifies the single signer selected for rotation.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"signingCertificateDefinition": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificateDefinition references the SigningCertificateDefinition whose signer, and whose declared descendants, are selected for rotation. Rotating a signer whose declared issuer is not in scope leaves the issuer untouched: the signer's replacement certificate is signed by the issuer's live material. This field is required.",
+							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"signingCertificateDefinition"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequestSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequestSpec selects the scope of one rotation. The scope determines which signers the orchestrator fans out to ChainRotations, resolved through the declared issuer edges on SigningCertificateDefinitions. Rotation means regenerating keys and reissuing certificates; algorithms are configured separately through pkis.config.openshift.io.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"type": {
+						SchemaProps: spec.SchemaProps{
+							Description: "type is the required scope of the rotation. Valid values are \"All\", \"InternalOnly\" and \"SingleChain\". When set to All, every signer in the cluster is rotated, including signers whose material is consumed externally: the orchestrator creates one ChainRotation per signer, staged by declared issuer relationships, and applicable predecessor signer trust is removed unconditionally. When set to InternalOnly, only signers whose entire declared subtree has no external consumers are rotated. The internal/external determination is curated platform knowledge that propagates up declared issuer edges: a signer whose material, or any material derived from it through declared descendants, requires external action is excluded together with its ancestors and left untouched. When set to SingleChain, the signer identified by the singleChain field and its declared descendants are rotated. Every signer declared by a SigningCertificateDefinition is fully platform-controlled, including externally consumed ones, and off-platform consumers must independently re-obtain material. ServiceAccount keys and tokens are deferred. This field is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"singleChain": {
+						SchemaProps: spec.SchemaProps{
+							Description: "singleChain identifies the specific signer to rotate, together with its declared descendants. It is required when type is SingleChain and forbidden otherwise. When omitted, type is All or InternalOnly and no specific signer is selected.",
+							Ref:         ref(pkiv1.RotationRequestSingleChain{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"type"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.RotationRequestSingleChain{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_RotationRequestStatus(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "RotationRequestStatus records aggregated rotation progress across every chain rotation in scope. It does not duplicate the per-rotation conditions or replacement identities recorded on ChainRotations; the fan-out inventory is discovered by listing ChainRotations and their parent references. Milestones completed before a terminal outcome are preserved. Condition transition times record milestone achievement and the terminal outcome; separate stage-start times are not retained. The controller manages progression, historical milestones, and terminal outcomes. The schema does not constrain status transitions or condition combinations, allowing controller implementation to evolve.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"conditions": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"type",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "conditions are the aggregated states of individual certificate chain rotations and the current Progressing condition. When omitted, the controller has not classified the request. There must be between 1 and 16 conditions when present, with unique types.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
@@ -73392,6 +73785,35 @@ func schema_openshift_api_pki_v1_SigningCertificateStatus(ref common.ReferenceCa
 		},
 		Dependencies: []string{
 			metav1.Condition{}.OpenAPIModelName()},
+	}
+}
+
+func schema_openshift_api_pki_v1_SigningCertificateThumbprint(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "SigningCertificateThumbprint is a reference to a SigningCertificate instance and its thumbprint. Both the reference and the thumbprint are required.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"signingCertificate": {
+						SchemaProps: spec.SchemaProps{
+							Description: "signingCertificate is a reference to the SigningCertificate associated with the thumbprint. signingCertificate is required.",
+							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
+						},
+					},
+					"thumbprint": {
+						SchemaProps: spec.SchemaProps{
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+				},
+				Required: []string{"signingCertificate", "thumbprint"},
+			},
+		},
+		Dependencies: []string{
+			pkiv1.SigningCertificateReference{}.OpenAPIModelName()},
 	}
 }
 

@@ -110,6 +110,21 @@ type CABundleReference struct {
 	Name string `json:"name,omitempty"`
 }
 
+// RotationRequestReference references the RotationRequest that triggered a
+// chain rotation.
+type RotationRequestReference struct {
+	// name is the metadata.name of the parent RotationRequest.
+	// Must be between 1 and 253 characters and a lowercase RFC 1123
+	// subdomain: alphanumeric characters, '-' or '.', starting and ending
+	// with an alphanumeric character.
+	// This field is required.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=253
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
+	// +required
+	Name string `json:"name,omitempty"`
+}
+
 // LeafCertificateDefinitionReference identifies a LeafCertificateDefinition by name.
 type LeafCertificateDefinitionReference struct {
 	// name is the metadata.name of the LeafCertificateDefinition that this references.
@@ -123,3 +138,12 @@ type LeafCertificateDefinitionReference struct {
 	// +required
 	Name string `json:"name,omitempty"`
 }
+
+// SHA256Digest is a lowercase hexadecimal SHA-256 digest identifying PKI material.
+// Certificate thumbprints hash the DER-encoded certificate. Bundle thumbprints
+// use the canonical digest described by CABundleSpec. A thumbprint contains
+// exactly 64 characters drawn from 0-9 and a-f.
+// +kubebuilder:validation:MinLength=64
+// +kubebuilder:validation:MaxLength=64
+// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+type SHA256Digest string

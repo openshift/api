@@ -341,9 +341,6 @@
                         "name": "IngressComponentRouteLabels"
                     },
                     {
-                        "name": "IngressControllerDynamicConfigurationManager"
-                    },
-                    {
                         "name": "IngressControllerLBSecurityGroupsAWS"
                     },
                     {

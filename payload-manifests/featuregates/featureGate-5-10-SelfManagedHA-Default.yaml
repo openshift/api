@@ -126,9 +126,6 @@
                         "name": "EgressIPNodeSelector"
                     },
                     {
-                        "name": "EventedPLEG"
-                    },
-                    {
                         "name": "Example"
                     },
                     {

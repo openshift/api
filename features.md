@@ -3,7 +3,6 @@
 | ClientsAllowCBOR| | | | | | | |  |
 | ClusterAPIInstall| | | | | | | |  |
 | CompositePodGroup| | | | | | | |  |
-| EventedPLEG| | | | | | | |  |
 | MachineAPIMigrationAzure| | | | | | | |  |
 | MachineAPIMigrationBareMetal| | | | | | | |  |
 | MachineAPIMigrationGCP| | | | | | | |  |

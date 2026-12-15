@@ -41,9 +41,6 @@
                         "name": "ControllerManagerConfig"
                     },
                     {
-                        "name": "EventedPLEG"
-                    },
-                    {
                         "name": "KarpenterOperator"
                     },
                     {

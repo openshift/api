@@ -44,12 +44,12 @@ spec:
             type: object
           spec:
             description: |-
-              spec is the required desired configuration of the certificate.
+              spec is the required observed configuration of the certificate.
               spec is immutable.
             properties:
               algorithm:
                 description: |-
-                  algorithm specifies the desired algorithm for the certificate.
+                  algorithm specifies the observed algorithm for the certificate.
                   It is optional. When omitted, no algorithm is specified.
                   When set, must not be empty and must not exceed 256 characters in length.
                 maxLength: 256

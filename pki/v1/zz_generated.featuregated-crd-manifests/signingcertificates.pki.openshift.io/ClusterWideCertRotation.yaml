@@ -43,12 +43,11 @@ spec:
           metadata:
             type: object
           spec:
-            description: spec is the required desired configuration of the signing
-              certificate.
+            description: spec is the observed configuration of the signing certificate.
             properties:
               algorithm:
                 description: |-
-                  algorithm specifies the desired algorithm for the signing certificate.
+                  algorithm specifies the observed algorithm for the signing certificate.
                   It is optional. When omitted, no algorithm is specified.
                   When set, must not be empty and must not exceed 256 characters in length.
                 maxLength: 256

@@ -26,12 +26,12 @@ type LeafCertificate struct {
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// spec is the required desired configuration of the certificate.
+	// spec is the required observed configuration of the certificate.
 	// spec is immutable.
 	// +required
 	// +immutable
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="spec is immutable"
-	Spec LeafCertificateSpec `json:"spec,omitzero"`
+	Spec *LeafCertificateSpec `json:"spec,omitempty"`
 
 	// status is the observed state of the certificate.
 	// It is optional and, when omitted, no state has been observed yet.
@@ -39,14 +39,14 @@ type LeafCertificate struct {
 	Status *LeafCertificateStatus `json:"status,omitempty"`
 }
 
-// LeafCertificateSpec defines the desired state of a certificate.
+// LeafCertificateSpec defines the observed state of a certificate.
 type LeafCertificateSpec struct {
 	// leafCertificateDefinition is the required reference to the LeafCertificateDefinition
 	// that defines this leaf certificate in the cluster.
 	// +required
-	LeafCertificateDefinition LeafCertificateDefinitionReference `json:"leafCertificateDefinition,omitzero"`
+	LeafCertificateDefinition *LeafCertificateDefinitionReference `json:"leafCertificateDefinition,omitempty"`
 
-	// algorithm specifies the desired algorithm for the certificate.
+	// algorithm specifies the observed algorithm for the certificate.
 	// It is optional. When omitted, no algorithm is specified.
 	// When set, must not be empty and must not exceed 256 characters in length.
 	// +optional
@@ -67,7 +67,7 @@ type LeafCertificateSpec struct {
 	// issuer is optional.
 	// When omitted, we could not determine the issuer for this leaf certificate.
 	// +optional
-	Issuer IssuerThumbprint `json:"issuer,omitzero"`
+	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
 }
 
 // IssuerThumbprint is a representation of a signing certificate thumbprint
@@ -78,7 +78,7 @@ type IssuerThumbprint struct {
 	// signingCertificate is optional, and when omitted means that we do not know where the
 	// signing certificate that issued the certificate originated from.
 	// +optional
-	SigningCertificate SigningCertificateReference `json:"signingCertificate,omitzero"`
+	SigningCertificate *SigningCertificateReference `json:"signingCertificate,omitempty"`
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.

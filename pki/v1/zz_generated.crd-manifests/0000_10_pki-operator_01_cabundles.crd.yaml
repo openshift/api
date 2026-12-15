@@ -46,7 +46,7 @@ spec:
             type: object
           spec:
             description: |-
-              spec is the required desired configuration of the certificate authority bundle.
+              spec is the required observed configuration of the certificate authority bundle.
               spec is immutable.
             properties:
               caBundleDefinition:

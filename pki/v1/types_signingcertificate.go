@@ -26,11 +26,11 @@ type SigningCertificate struct {
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// spec is the required desired configuration of the signing certificate.
+	// spec is the observed configuration of the signing certificate.
 	// +required
 	// +immutable
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="spec is immutable"
-	Spec SigningCertificateSpec `json:"spec,omitzero"`
+	Spec *SigningCertificateSpec `json:"spec,omitempty"`
 
 	// status is the observed state of the signing certificate.
 	// It is optional and, when omitted, no state has been observed yet.
@@ -38,14 +38,14 @@ type SigningCertificate struct {
 	Status *SigningCertificateStatus `json:"status,omitempty"`
 }
 
-// SigningCertificateSpec defines the desired state of a signing certificate.
+// SigningCertificateSpec defines the observed state of a signing certificate.
 type SigningCertificateSpec struct {
 	// signingCertificateDefinition is the required reference to the SigningCertDefinition
 	// that defines this signing certificate in the cluster.
 	// +required
-	SigningCertificateDefinition SigningCertificateDefinitionReference `json:"signingCertificateDefinition,omitzero"`
+	SigningCertificateDefinition *SigningCertificateDefinitionReference `json:"signingCertificateDefinition,omitempty"`
 
-	// algorithm specifies the desired algorithm for the signing certificate.
+	// algorithm specifies the observed algorithm for the signing certificate.
 	// It is optional. When omitted, no algorithm is specified.
 	// When set, must not be empty and must not exceed 256 characters in length.
 	// +optional
@@ -67,7 +67,7 @@ type SigningCertificateSpec struct {
 	// When omitted, this signing certificate is a self-signed signing certificate.
 	// When present, this signing certificate is an intermediate signing certificate.
 	// +optional
-	Issuer IssuerThumbprint `json:"issuer,omitzero"`
+	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
 }
 
 // SigningCertStatus defines the observed state of a signing certificate.

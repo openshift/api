@@ -429,7 +429,6 @@ type IngressControllerSpec struct {
 	// until this field is updated to unset or a supported version.
 	//
 	// +optional
-	// +openshift:enable:FeatureGate=IngressControllerMultipleHAProxyVersions
 	HAProxyVersion HAProxyVersion `json:"haproxyVersion,omitempty"`
 }
 
@@ -2481,7 +2480,6 @@ type IngressControllerStatus struct {
 	// - OpenShift 5.3 plans to retire HAProxy 3.2.
 	//
 	// +optional
-	// +openshift:enable:FeatureGate=IngressControllerMultipleHAProxyVersions
 	EffectiveHAProxyVersion HAProxyVersion `json:"effectiveHAProxyVersion,omitempty"`
 }
 

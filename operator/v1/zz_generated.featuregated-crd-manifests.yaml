@@ -231,7 +231,6 @@ ingresscontrollers.operator.openshift.io:
   FeatureGates:
   - IngressControllerDynamicConfigurationManager
   - IngressControllerLBSecurityGroupsAWS
-  - IngressControllerMultipleHAProxyVersions
   - IngressControllerResourceConfiguration
   - TLSGroupPreferences
   FilenameOperatorName: ingress

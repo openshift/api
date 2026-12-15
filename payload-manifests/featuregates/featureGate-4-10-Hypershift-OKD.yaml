@@ -361,9 +361,6 @@
                         "name": "IngressControllerLBSecurityGroupsAWS"
                     },
                     {
-                        "name": "IngressControllerMultipleHAProxyVersions"
-                    },
-                    {
                         "name": "InsightsConfig"
                     },
                     {

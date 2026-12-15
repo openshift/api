@@ -5,7 +5,6 @@ containerruntimeconfigs.machineconfiguration.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - AdditionalStorageConfig
   - GomaxprocsInjection
   FilenameOperatorName: machine-config
   FilenameOperatorOrdering: "01"

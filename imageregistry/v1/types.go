@@ -69,7 +69,10 @@ type ImageRegistrySpec struct {
 	Proxy ImageRegistryConfigProxy `json:"proxy,omitempty"`
 	// storage details for configuring registry storage, e.g. S3 bucket
 	// coordinates.
-	// When omitted or empty, no storage backend has been explicitly selected.
+	// When omitted or empty, no storage backend is configured, and while
+	// spec.managementState is Managed the operator reports StorageNotConfigured
+	// until one is set. A backend is only chosen automatically when this
+	// resource is first created, for example s3 on AWS.
 	// At most one of emptyDir, s3, gcs, swift, pvc, azure, ibmcos, or oss may be set.
 	// An emptyDir value of {} counts as set. managementState is not a storage
 	// backend and is not counted toward this limit.

@@ -171,6 +171,43 @@ tests:
             pvc:
               claim: registry-validation-repro
       expectedError: "at most one backend may be set; found emptyDir pvc"
+    - name: Should reject Config create with every storage backend set
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            emptyDir: {}
+            s3: {}
+            gcs: {}
+            swift: {}
+            pvc: {}
+            azure: {}
+            ibmcos: {}
+            oss: {}
+      expectedError: "at most one backend may be set; found emptyDir s3 gcs swift pvc azure ibmcos oss"
+    - name: Should accept Config with storage managementState and a single backend
+      initial: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          replicas: 1
+          storage:
+            managementState: Managed
+            pvc:
+              claim: registry
+      expected: |
+        apiVersion: imageregistry.operator.openshift.io/v1
+        kind: Config
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          replicas: 1
+          storage:
+            managementState: Managed
+            pvc:
+              claim: registry
   onUpdate:
     - name: Should reject update that leaves emptyDir and pvc backends
       initial: |

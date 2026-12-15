@@ -14,7 +14,7 @@ package v1
 var map_CABundle = map[string]string{
 	"":         "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard object's metadata. the name will always be CABundleDefinition.name-<.status.nextOrdinal>",
-	"spec":     "spec is the required desired configuration of the certificate authority bundle. spec is immutable.",
+	"spec":     "spec is the required observed configuration of the certificate authority bundle. spec is immutable.",
 	"status":   "status is the observed state of the certificate authority bundle. It is optional and, when omitted, no state has been observed yet.",
 }
 
@@ -54,7 +54,7 @@ func (CABundleList) SwaggerDoc() map[string]string {
 }
 
 var map_CABundleSpec = map[string]string{
-	"":                       "CABundleSpec defines the desired state of a certificate authority bundle.",
+	"":                       "CABundleSpec defines the observed state of a certificate authority bundle.",
 	"caBundleDefinition":     "caBundleDefinition is the required reference to the CABundleDefinition that defines this ca bundle in the cluster.",
 	"certificateThumbprints": "certificateThumbprints is the set of thumbprints and, optionally, their source that are present within this CA bundle. When set, must have at least 1 entry and must not exceed 64 entries. certificateThumbprints is optional. When omitted, there are not certificates in the bundle.",
 	"thumbprint":             "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the CABundle has no thumbprint (i.e no contents).",
@@ -139,7 +139,7 @@ func (IssuerThumbprint) SwaggerDoc() map[string]string {
 var map_LeafCertificate = map[string]string{
 	"":         "LeafCertificate represents an instance of a leaf certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard object's metadata. the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal",
-	"spec":     "spec is the required desired configuration of the certificate. spec is immutable.",
+	"spec":     "spec is the required observed configuration of the certificate. spec is immutable.",
 	"status":   "status is the observed state of the certificate. It is optional and, when omitted, no state has been observed yet.",
 }
 
@@ -158,9 +158,9 @@ func (LeafCertificateList) SwaggerDoc() map[string]string {
 }
 
 var map_LeafCertificateSpec = map[string]string{
-	"":                          "LeafCertificateSpec defines the desired state of a certificate.",
+	"":                          "LeafCertificateSpec defines the observed state of a certificate.",
 	"leafCertificateDefinition": "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
-	"algorithm":                 "algorithm specifies the desired algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+	"algorithm":                 "algorithm specifies the observed algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
 	"thumbprint":                "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
 	"issuer":                    "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
 }
@@ -287,7 +287,7 @@ func (SigningCertificateReference) SwaggerDoc() map[string]string {
 var map_SigningCertificate = map[string]string{
 	"":         "SigningCertificate represents a signing certificate, and the secret for it to be written to.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 	"metadata": "metadata is the standard object's metadata. the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>",
-	"spec":     "spec is the required desired configuration of the signing certificate.",
+	"spec":     "spec is the observed configuration of the signing certificate.",
 	"status":   "status is the observed state of the signing certificate. It is optional and, when omitted, no state has been observed yet.",
 }
 
@@ -306,9 +306,9 @@ func (SigningCertificateList) SwaggerDoc() map[string]string {
 }
 
 var map_SigningCertificateSpec = map[string]string{
-	"":                             "SigningCertificateSpec defines the desired state of a signing certificate.",
+	"":                             "SigningCertificateSpec defines the observed state of a signing certificate.",
 	"signingCertificateDefinition": "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
-	"algorithm":                    "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+	"algorithm":                    "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
 	"thumbprint":                   "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
 	"issuer":                       "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
 }

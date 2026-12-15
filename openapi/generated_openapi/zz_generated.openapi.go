@@ -72055,8 +72055,7 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 					},
 					"spec": {
 						SchemaProps: spec.SchemaProps{
-							Description: "spec is the required desired configuration of the certificate authority bundle. spec is immutable.",
-							Default:     map[string]interface{}{},
+							Description: "spec is the required observed configuration of the certificate authority bundle. spec is immutable.",
 							Ref:         ref(pkiv1.CABundleSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -72092,21 +72091,18 @@ func schema_openshift_api_pki_v1_CABundleCertificateSource(ref common.ReferenceC
 					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
 							Description: "signingCertificate references the upstream SigningCertificate whose live certificate is coalesced into this bundle. Required when type is \"SigningCertificate\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
 						},
 					},
 					"caBundle": {
 						SchemaProps: spec.SchemaProps{
 							Description: "caBundle references a nested, aggregated CABundle whose contents are coalesced into this bundle. Required when type is \"CABundle\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleReference{}.OpenAPIModelName()),
 						},
 					},
 					"configMap": {
 						SchemaProps: spec.SchemaProps{
 							Description: "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72142,7 +72138,6 @@ func schema_openshift_api_pki_v1_CABundleCertificateThumbprint(ref common.Refere
 					"source": {
 						SchemaProps: spec.SchemaProps{
 							Description: "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleCertificateSource{}.OpenAPIModelName()),
 						},
 					},
@@ -72193,7 +72188,6 @@ func schema_openshift_api_pki_v1_CABundleDefinition(ref common.ReferenceCallback
 					"spec": {
 						SchemaProps: spec.SchemaProps{
 							Description: "spec is the required desired configuration of the certificate authority bundle definition.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleDefinitionSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -72300,21 +72294,18 @@ func schema_openshift_api_pki_v1_CABundleDefinitionSource(ref common.ReferenceCa
 					"signingCertificateDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "signingCertificateDefinition references the upstream SigningCertificateDefinition whose certificate is coalesced into this bundle. Required when type is \"SigningCertificateDefinition\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
 					"caBundleDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "caBundleDefinition references a nested, aggregated CABundleDefinition whose contents are coalesced into this bundle. Required when type is \"CABundleDefinition\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
 					"configMap": {
 						SchemaProps: spec.SchemaProps{
 							Description: "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72351,7 +72342,6 @@ func schema_openshift_api_pki_v1_CABundleDefinitionSpec(ref common.ReferenceCall
 					"configMap": {
 						SchemaProps: spec.SchemaProps{
 							Description: "configMap identifies the canonical backing ConfigMap holding the PEM-encoded CA certificate bundle. This field is required.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.ConfigMapReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72500,13 +72490,12 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleSpec defines the desired state of a certificate authority bundle.",
+				Description: "CABundleSpec defines the observed state of a certificate authority bundle.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"caBundleDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "caBundleDefinition is the required reference to the CABundleDefinition that defines this ca bundle in the cluster.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72618,7 +72607,6 @@ func schema_openshift_api_pki_v1_IssuerThumbprint(ref common.ReferenceCallback) 
 					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
 							Description: "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72668,8 +72656,7 @@ func schema_openshift_api_pki_v1_LeafCertificate(ref common.ReferenceCallback) c
 					},
 					"spec": {
 						SchemaProps: spec.SchemaProps{
-							Description: "spec is the required desired configuration of the certificate. spec is immutable.",
-							Default:     map[string]interface{}{},
+							Description: "spec is the required observed configuration of the certificate. spec is immutable.",
 							Ref:         ref(pkiv1.LeafCertificateSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -72719,7 +72706,6 @@ func schema_openshift_api_pki_v1_LeafCertificateDefinition(ref common.ReferenceC
 					"spec": {
 						SchemaProps: spec.SchemaProps{
 							Description: "spec is the required desired configuration of the leaf certification definition",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.LeafCertificateDefinitionSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -72819,14 +72805,12 @@ func schema_openshift_api_pki_v1_LeafCertificateDefinitionSpec(ref common.Refere
 					"signingCertificateDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "signingCertificateDefinition references the canonical SigningCertificateDefinition that issues the desired leaf certificate. This field is required.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
 					"secret": {
 						SchemaProps: spec.SchemaProps{
 							Description: "secret identifies the canonical backing Secret holding this leaf certificate. This field is required.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72936,19 +72920,18 @@ func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallbac
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificateSpec defines the desired state of a certificate.",
+				Description: "LeafCertificateSpec defines the observed state of a certificate.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"leafCertificateDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
 					"algorithm": {
 						SchemaProps: spec.SchemaProps{
-							Description: "algorithm specifies the desired algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+							Description: "algorithm specifies the observed algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -72963,7 +72946,6 @@ func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallbac
 					"issuer": {
 						SchemaProps: spec.SchemaProps{
 							Description: "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
 						},
 					},
@@ -73070,8 +73052,7 @@ func schema_openshift_api_pki_v1_SigningCertificate(ref common.ReferenceCallback
 					},
 					"spec": {
 						SchemaProps: spec.SchemaProps{
-							Description: "spec is the required desired configuration of the signing certificate.",
-							Default:     map[string]interface{}{},
+							Description: "spec is the observed configuration of the signing certificate.",
 							Ref:         ref(pkiv1.SigningCertificateSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -73121,7 +73102,6 @@ func schema_openshift_api_pki_v1_SigningCertificateDefinition(ref common.Referen
 					"spec": {
 						SchemaProps: spec.SchemaProps{
 							Description: "spec is the required desired configuration of the signing certificate definition.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateDefinitionSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -73221,7 +73201,6 @@ func schema_openshift_api_pki_v1_SigningCertificateDefinitionSpec(ref common.Ref
 					"secret": {
 						SchemaProps: spec.SchemaProps{
 							Description: "secret is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
 						},
 					},
@@ -73352,19 +73331,18 @@ func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCall
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertificateSpec defines the desired state of a signing certificate.",
+				Description: "SigningCertificateSpec defines the observed state of a signing certificate.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"signingCertificateDefinition": {
 						SchemaProps: spec.SchemaProps{
 							Description: "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
 					"algorithm": {
 						SchemaProps: spec.SchemaProps{
-							Description: "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+							Description: "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -73379,7 +73357,6 @@ func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCall
 					"issuer": {
 						SchemaProps: spec.SchemaProps{
 							Description: "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
-							Default:     map[string]interface{}{},
 							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
 						},
 					},

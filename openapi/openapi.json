@@ -41566,8 +41566,7 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
         "spec": {
-          "description": "spec is the required desired configuration of the certificate authority bundle. spec is immutable.",
-          "default": {},
+          "description": "spec is the required observed configuration of the certificate authority bundle. spec is immutable.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleSpec"
         },
         "status": {
@@ -41585,17 +41584,14 @@
       "properties": {
         "caBundle": {
           "description": "caBundle references a nested, aggregated CABundle whose contents are coalesced into this bundle. Required when type is \"CABundle\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleReference"
         },
         "configMap": {
           "description": "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.ConfigMapReference"
         },
         "signingCertificate": {
           "description": "signingCertificate references the upstream SigningCertificate whose live certificate is coalesced into this bundle. Required when type is \"SigningCertificate\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateReference"
         },
         "type": {
@@ -41622,7 +41618,6 @@
       "properties": {
         "source": {
           "description": "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleCertificateSource"
         },
         "thumbprint": {
@@ -41653,7 +41648,6 @@
         },
         "spec": {
           "description": "spec is the required desired configuration of the certificate authority bundle definition.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionSpec"
         },
         "status": {
@@ -41713,17 +41707,14 @@
       "properties": {
         "caBundleDefinition": {
           "description": "caBundleDefinition references a nested, aggregated CABundleDefinition whose contents are coalesced into this bundle. Required when type is \"CABundleDefinition\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionReference"
         },
         "configMap": {
           "description": "configMap references a raw ConfigMap holding unmanaged, user-supplied CA material that is coalesced into this bundle. Required when type is \"ConfigMap\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.ConfigMapReference"
         },
         "signingCertificateDefinition": {
           "description": "signingCertificateDefinition references the upstream SigningCertificateDefinition whose certificate is coalesced into this bundle. Required when type is \"SigningCertificateDefinition\", and forbidden otherwise.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
         },
         "type": {
@@ -41752,7 +41743,6 @@
       "properties": {
         "configMap": {
           "description": "configMap identifies the canonical backing ConfigMap holding the PEM-encoded CA certificate bundle. This field is required.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.ConfigMapReference"
         },
         "sources": {
@@ -41830,7 +41820,7 @@
       }
     },
     "com.github.openshift.api.pki.v1.CABundleSpec": {
-      "description": "CABundleSpec defines the desired state of a certificate authority bundle.",
+      "description": "CABundleSpec defines the observed state of a certificate authority bundle.",
       "type": "object",
       "required": [
         "caBundleDefinition"
@@ -41838,7 +41828,6 @@
       "properties": {
         "caBundleDefinition": {
           "description": "caBundleDefinition is the required reference to the CABundleDefinition that defines this ca bundle in the cluster.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleDefinitionReference"
         },
         "certificateThumbprints": {
@@ -41899,7 +41888,6 @@
       "properties": {
         "signingCertificate": {
           "description": "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateReference"
         },
         "thumbprint": {
@@ -41929,8 +41917,7 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
         "spec": {
-          "description": "spec is the required desired configuration of the certificate. spec is immutable.",
-          "default": {},
+          "description": "spec is the required observed configuration of the certificate. spec is immutable.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.LeafCertificateSpec"
         },
         "status": {
@@ -41961,7 +41948,6 @@
         },
         "spec": {
           "description": "spec is the required desired configuration of the leaf certification definition",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.LeafCertificateDefinitionSpec"
         },
         "status": {
@@ -42022,12 +42008,10 @@
       "properties": {
         "secret": {
           "description": "secret identifies the canonical backing Secret holding this leaf certificate. This field is required.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SecretReference"
         },
         "signingCertificateDefinition": {
           "description": "signingCertificateDefinition references the canonical SigningCertificateDefinition that issues the desired leaf certificate. This field is required.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
         }
       }
@@ -42084,24 +42068,22 @@
       }
     },
     "com.github.openshift.api.pki.v1.LeafCertificateSpec": {
-      "description": "LeafCertificateSpec defines the desired state of a certificate.",
+      "description": "LeafCertificateSpec defines the observed state of a certificate.",
       "type": "object",
       "required": [
         "leafCertificateDefinition"
       ],
       "properties": {
         "algorithm": {
-          "description": "algorithm specifies the desired algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+          "description": "algorithm specifies the observed algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
           "type": "string"
         },
         "issuer": {
           "description": "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
         },
         "leafCertificateDefinition": {
           "description": "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.LeafCertificateDefinitionReference"
         },
         "thumbprint": {
@@ -42166,8 +42148,7 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
         "spec": {
-          "description": "spec is the required desired configuration of the signing certificate.",
-          "default": {},
+          "description": "spec is the observed configuration of the signing certificate.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateSpec"
         },
         "status": {
@@ -42198,7 +42179,6 @@
         },
         "spec": {
           "description": "spec is the required desired configuration of the signing certificate definition.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionSpec"
         },
         "status": {
@@ -42258,7 +42238,6 @@
       "properties": {
         "secret": {
           "description": "secret is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SecretReference"
         }
       }
@@ -42328,24 +42307,22 @@
       }
     },
     "com.github.openshift.api.pki.v1.SigningCertificateSpec": {
-      "description": "SigningCertificateSpec defines the desired state of a signing certificate.",
+      "description": "SigningCertificateSpec defines the observed state of a signing certificate.",
       "type": "object",
       "required": [
         "signingCertificateDefinition"
       ],
       "properties": {
         "algorithm": {
-          "description": "algorithm specifies the desired algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
+          "description": "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
           "type": "string"
         },
         "issuer": {
           "description": "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
         },
         "signingCertificateDefinition": {
           "description": "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
-          "default": {},
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
         },
         "thumbprint": {

@@ -27,7 +27,7 @@ type SigningCertificateDefinition struct {
 
 	// spec is the required desired configuration of the signing certificate definition.
 	// +required
-	Spec SigningCertificateDefinitionSpec `json:"spec,omitzero"`
+	Spec *SigningCertificateDefinitionSpec `json:"spec,omitempty"`
 
 	// status is the observed state of the signing certificate definition.
 	// It is optional and, when omitted, no state has been observed yet.
@@ -40,7 +40,7 @@ type SigningCertificateDefinitionSpec struct {
 	// secret is the required reference to the Secret containing the signing certificate.
 	// Both its name and namespace are required.
 	// +required
-	Secret SecretReference `json:"secret,omitzero"`
+	Secret *SecretReference `json:"secret,omitempty"`
 }
 
 // SigningCertificateDefinitionStatus defines the observed state of a signing certificate definition.

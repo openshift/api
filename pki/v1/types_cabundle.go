@@ -26,12 +26,12 @@ type CABundle struct {
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// spec is the required desired configuration of the certificate authority bundle.
+	// spec is the required observed configuration of the certificate authority bundle.
 	// spec is immutable.
 	// +required
 	// +immutable
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="spec is immutable"
-	Spec CABundleSpec `json:"spec,omitzero"`
+	Spec *CABundleSpec `json:"spec,omitempty"`
 
 	// status is the observed state of the certificate authority bundle.
 	// It is optional and, when omitted, no state has been observed yet.
@@ -39,12 +39,12 @@ type CABundle struct {
 	Status *CABundleStatus `json:"status,omitempty"`
 }
 
-// CABundleSpec defines the desired state of a certificate authority bundle.
+// CABundleSpec defines the observed state of a certificate authority bundle.
 type CABundleSpec struct {
 	// caBundleDefinition is the required reference to the CABundleDefinition
 	// that defines this ca bundle in the cluster.
 	// +required
-	CABundleDefinition CABundleDefinitionReference `json:"caBundleDefinition,omitzero"`
+	CABundleDefinition *CABundleDefinitionReference `json:"caBundleDefinition,omitempty"`
 	
 	// certificateThumbprints is the set of thumbprints and, optionally,
 	// their source that are present within this CA bundle.
@@ -77,7 +77,7 @@ type CABundleCertificateThumbprint struct {
 	// When omitted, we don't have a reference for where this thumbprint
 	// originated from.
 	// +optional
-	Source CABundleCertificateSource `json:"source,omitzero"`
+	Source *CABundleCertificateSource `json:"source,omitempty"`
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
@@ -121,21 +121,21 @@ type CABundleCertificateSource struct {
 	// Required when type is "SigningCertificate", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	SigningCertificate SigningCertificateReference `json:"signingCertificate,omitzero"`
+	SigningCertificate *SigningCertificateReference `json:"signingCertificate,omitempty"`
 
 	// caBundle references a nested, aggregated CABundle whose contents are
 	// coalesced into this bundle.
 	// Required when type is "CABundle", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	CABundle CABundleReference `json:"caBundle,omitzero"`
+	CABundle *CABundleReference `json:"caBundle,omitempty"`
 
 	// configMap references a raw ConfigMap holding unmanaged, user-supplied
 	// CA material that is coalesced into this bundle.
 	// Required when type is "ConfigMap", and forbidden otherwise.
 	// +optional
 	// +unionMember
-	ConfigMap ConfigMapReference `json:"configMap,omitzero"`
+	ConfigMap *ConfigMapReference `json:"configMap,omitempty"`
 }
 
 // CABundleSourceType declares the kind of upstream trust input a CABundle

@@ -46141,6 +46141,13 @@ func schema_openshift_api_machine_v1beta1_AzureMachineProviderSpec(ref common.Re
 							Format:      "",
 						},
 					},
+					"ipForwarding": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ipForwarding is an optional field that controls whether IP forwarding is enabled on the Azure network interface that is created for the machine. Valid values are \"Enabled\" and \"Disabled\". When set to Enabled, IP forwarding is enabled on the network interface. This allows the virtual machine to receive and forward network traffic that is not addressed to, and does not originate from, the IP addresses assigned to the network interface. When set to Disabled, IP forwarding is not requested and the network interface uses the Azure default, which is IP forwarding disabled. When omitted, the behaviour is the same as Disabled. The setting is applied when the network interface is created. Changing it does not update the network interfaces of machines that have already been provisioned. This field is not supported on Azure Stack Hub and is ignored there.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 					"availabilitySet": {
 						SchemaProps: spec.SchemaProps{
 							Description: "availabilitySet specifies the availability set to use for this instance. Availability set should be precreated, before using this field.",

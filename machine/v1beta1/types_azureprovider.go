@@ -135,6 +135,21 @@ type AzureMachineProviderSpec struct {
 	// VMSize is supported. If set to true with an unsupported VMSize, Azure will return an error.
 	// +optional
 	AcceleratedNetworking bool `json:"acceleratedNetworking,omitempty"`
+	// ipForwarding is an optional field that controls whether IP forwarding is enabled on the
+	// Azure network interface that is created for the machine.
+	// Valid values are "Enabled" and "Disabled".
+	// When set to Enabled, IP forwarding is enabled on the network interface. This allows the virtual
+	// machine to receive and forward network traffic that is not addressed to, and does not originate from,
+	// the IP addresses assigned to the network interface.
+	// When set to Disabled, IP forwarding is not requested and the network interface uses the Azure default,
+	// which is IP forwarding disabled.
+	// When omitted, the behaviour is the same as Disabled.
+	// The setting is applied when the network interface is created. Changing it does not update the
+	// network interfaces of machines that have already been provisioned.
+	// This field is not supported on Azure Stack Hub and is ignored there.
+	// +optional
+	// +kubebuilder:validation:Enum=Enabled;Disabled
+	IPForwarding *AzureIPForwardingPolicy `json:"ipForwarding,omitempty"`
 	// availabilitySet specifies the availability set to use for this instance.
 	// Availability set should be precreated, before using this field.
 	// +optional
@@ -574,4 +589,16 @@ const (
 	AzureUltraSSDCapabilityEnabled AzureUltraSSDCapabilityState = "Enabled"
 	// "AzureUltraSSDCapabilityDisabled" means the Azure UltraSSDCapability is Disabled
 	AzureUltraSSDCapabilityDisabled AzureUltraSSDCapabilityState = "Disabled"
+)
+
+// AzureIPForwardingPolicy controls whether IP forwarding is enabled on the Azure network interface of a machine.
+type AzureIPForwardingPolicy string
+
+// These are the valid AzureIPForwardingPolicy values.
+const (
+	// AzureIPForwardingPolicyEnabled means IP forwarding is enabled on the network interface.
+	AzureIPForwardingPolicyEnabled AzureIPForwardingPolicy = "Enabled"
+	// AzureIPForwardingPolicyDisabled means IP forwarding is not requested on the network interface,
+	// so the Azure default, which is IP forwarding disabled, applies.
+	AzureIPForwardingPolicyDisabled AzureIPForwardingPolicy = "Disabled"
 )

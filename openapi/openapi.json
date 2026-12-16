@@ -26239,6 +26239,10 @@
           "description": "InternalLoadBalancerName to use for this instance",
           "type": "string"
         },
+        "ipForwarding": {
+          "description": "ipForwarding is an optional field that controls whether IP forwarding is enabled on the Azure network interface that is created for the machine. Valid values are \"Enabled\" and \"Disabled\". When set to Enabled, IP forwarding is enabled on the network interface. This allows the virtual machine to receive and forward network traffic that is not addressed to, and does not originate from, the IP addresses assigned to the network interface. When set to Disabled, IP forwarding is not requested and the network interface uses the Azure default, which is IP forwarding disabled. When omitted, the behaviour is the same as Disabled. The setting is applied when the network interface is created. Changing it does not update the network interfaces of machines that have already been provisioned. This field is not supported on Azure Stack Hub and is ignored there.",
+          "type": "string"
+        },
         "kind": {
           "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
           "type": "string"

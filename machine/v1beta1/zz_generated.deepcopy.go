@@ -330,7 +330,7 @@ func (in *AzureMachineProviderSpec) DeepCopyInto(out *AzureMachineProviderSpec) 
 	}
 	if in.IPForwarding != nil {
 		in, out := &in.IPForwarding, &out.IPForwarding
-		*out = new(AzureIPForwardingPolicy)
+		*out = new(AzureIPForwarding)
 		**out = **in
 	}
 	in.Diagnostics.DeepCopyInto(&out.Diagnostics)

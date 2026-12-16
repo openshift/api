@@ -229,6 +229,9 @@
                         "name": "ConfigurablePKI"
                     },
                     {
+                        "name": "ConfigurablePKIWithMLDSA"
+                    },
+                    {
                         "name": "DNSNameResolver"
                     },
                     {

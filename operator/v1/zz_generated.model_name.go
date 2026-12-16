@@ -151,6 +151,11 @@ func (in CapabilityVisibility) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderAttachmentConfig) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderAttachmentConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in CinderBackendConfig) OpenAPIModelName() string {
 	return "com.github.openshift.api.operator.v1.CinderBackendConfig"
 }
@@ -168,6 +173,11 @@ func (in CinderCSIDriverConfigSpec) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in CinderCSIDriverStatus) OpenAPIModelName() string {
 	return "com.github.openshift.api.operator.v1.CinderCSIDriverStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderDirectAttachmentConfig) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderDirectAttachmentConfig"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
@@ -1073,6 +1083,11 @@ func (in OpenShiftControllerManagerStatus) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in OpenShiftSDNConfig) OpenAPIModelName() string {
 	return "com.github.openshift.api.operator.v1.OpenShiftSDNConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in OpenStackCSIDriverConfigSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.OpenStackCSIDriverConfigSpec"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.

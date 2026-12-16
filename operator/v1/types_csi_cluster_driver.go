@@ -19,8 +19,8 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:path=clustercsidrivers,scope=Cluster
 // +kubebuilder:subresource:status
-// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="self.spec.?driverConfig.?driverType.orValue('') == 'Cinder' ? self.metadata.name == 'cinder.csi.openstack.org' : true",message="driverType Cinder requires metadata.name cinder.csi.openstack.org"
-// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="self.metadata.name == 'cinder.csi.openstack.org' ? self.spec.?driverConfig.?driverType.orValue('') in ['', 'Cinder'] : true",message="the Cinder resource permits only omitted or Cinder driver configuration"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="self.spec.?driverConfig.?openstack.?type.orValue('') == 'Cinder' ? self.metadata.name == 'cinder.csi.openstack.org' : true",message="OpenStack Cinder configuration requires metadata.name cinder.csi.openstack.org"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="self.metadata.name == 'cinder.csi.openstack.org' ? self.spec.?driverConfig.?driverType.orValue('') in ['', 'OpenStack'] : true",message="the Cinder resource permits only omitted or OpenStack driver configuration"
 // +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="self.?status.?cinder.hasValue() ? self.metadata.name == 'cinder.csi.openstack.org' : true",message="Cinder status is valid only on the Cinder resource"
 // +openshift:api-approved.openshift.io=https://github.com/openshift/api/pull/701
 // +openshift:file-pattern=cvoRunLevel=0000_50,operatorName=csi-driver,operatorOrdering=01
@@ -31,8 +31,9 @@ import (
 // ClusterCSIDriver object allows management and configuration of a CSI driver operator
 // installed by default in OpenShift. Name of the object must be name of the CSI driver
 // it operates. See CSIDriverName type for list of allowed values.
-// With CinderCSIDirectAttach enabled, Cinder configuration and status are valid
-// only on cinder.csi.openstack.org, which permits only omitted or Cinder configuration.
+// With CinderCSIDirectAttach enabled, OpenStack Cinder configuration and Cinder
+// status are valid only on cinder.csi.openstack.org, which permits only omitted
+// or OpenStack driver configuration.
 //
 // Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
 // +openshift:compatibility-gen:level=1
@@ -122,7 +123,7 @@ type ClusterCSIDriverSpec struct {
 
 // CSIDriverType indicates type of CSI driver being configured.
 // +openshift:validation:FeatureGateAwareEnum:featureGate="",enum="";AWS;Azure;GCP;IBMCloud;vSphere;SecretsStore
-// +openshift:validation:FeatureGateAwareEnum:featureGate=CinderCSIDirectAttach,enum="";AWS;Azure;GCP;IBMCloud;vSphere;SecretsStore;Cinder
+// +openshift:validation:FeatureGateAwareEnum:featureGate=CinderCSIDirectAttach,enum="";AWS;Azure;GCP;IBMCloud;vSphere;SecretsStore;OpenStack
 type CSIDriverType string
 
 const (
@@ -132,15 +133,15 @@ const (
 	IBMCloudDriverType     CSIDriverType = "IBMCloud"
 	VSphereDriverType      CSIDriverType = "vSphere"
 	SecretsStoreDriverType CSIDriverType = "SecretsStore"
-	CinderDriverType       CSIDriverType = "Cinder"
+	OpenStackDriverType    CSIDriverType = "OpenStack"
 )
 
 // CSIDriverConfigSpec defines configuration spec that can be
 // used to optionally configure a specific CSI Driver.
-// Selecting Cinder requires cinder and prohibits all other driver configuration
-// members. The cinder member must be omitted for all other driver types.
-// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="has(self.driverType) && self.driverType == 'Cinder' ? has(self.cinder) : !has(self.cinder)",message="cinder must be set if driverType is Cinder, but remain unset otherwise"
-// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="has(self.driverType) && self.driverType == 'Cinder' ? !has(self.aws) && !has(self.azure) && !has(self.gcp) && !has(self.ibmcloud) && !has(self.vSphere) && !has(self.secretsStore) : true",message="other driver configuration must be unset when driverType is Cinder"
+// Selecting OpenStack requires openstack and prohibits other driver configuration
+// members. The openstack member must be omitted for all other driver types.
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="has(self.driverType) && self.driverType == 'OpenStack' ? has(self.openstack) : !has(self.openstack)",message="openstack must be set if driverType is OpenStack, but remain unset otherwise"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=CinderCSIDirectAttach,rule="has(self.driverType) && self.driverType == 'OpenStack' ? !has(self.aws) && !has(self.azure) && !has(self.gcp) && !has(self.ibmcloud) && !has(self.vSphere) && !has(self.secretsStore) : true",message="other driver configuration must be unset when driverType is OpenStack"
 // +kubebuilder:validation:XValidation:rule="has(self.driverType) && self.driverType == 'IBMCloud' ? has(self.ibmcloud) : !has(self.ibmcloud)",message="ibmcloud must be set if driverType is 'IBMCloud', but remain unset otherwise"
 // +kubebuilder:validation:XValidation:rule="has(self.driverType) && self.driverType == 'SecretsStore' ? has(self.secretsStore) : !has(self.secretsStore)",message="secretsStore must be set if driverType is 'SecretsStore', but remain unset otherwise"
 // +union
@@ -148,7 +149,7 @@ type CSIDriverConfigSpec struct {
 	// driverType indicates type of CSI driver for which the
 	// driverConfig is being applied to.
 	// Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and empty.
-	// Cinder is also valid when CinderCSIDirectAttach is enabled.
+	// OpenStack is also valid when CinderCSIDirectAttach is enabled.
 	// Consumers should treat unknown values as a NO-OP.
 	// +required
 	// +unionDiscriminator
@@ -178,18 +179,51 @@ type CSIDriverConfigSpec struct {
 	// +optional
 	SecretsStore SecretsStoreCSIDriverConfigSpec `json:"secretsStore,omitzero"`
 
-	// cinder is required when driverType is Cinder and forbidden otherwise.
-	// Omission preserves Nova attachment unless the operator has locked Direct,
-	// in which case the operator rejects removal without changing the mode.
+	// openstack is required when driverType is OpenStack and forbidden otherwise.
+	// For Cinder, omission preserves Nova attachment unless the operator has
+	// locked Direct, in which case removal is rejected without changing the mode.
 	// +openshift:enable:FeatureGate=CinderCSIDirectAttach
+	// +optional
+	OpenStack OpenStackCSIDriverConfigSpec `json:"openstack,omitzero"`
+}
+
+// OpenStackCSIDriverType identifies an OpenStack CSI driver.
+// +kubebuilder:validation:Enum=Cinder
+type OpenStackCSIDriverType string
+
+const (
+	// OpenStackCinderDriverType selects the Cinder CSI driver.
+	OpenStackCinderDriverType OpenStackCSIDriverType = "Cinder"
+)
+
+// OpenStackCSIDriverConfigSpec configures an OpenStack CSI driver.
+// Cinder selection requires cinder, which must be omitted for other types.
+// +kubebuilder:validation:XValidation:rule="self.type == 'Cinder' ? has(self.cinder) : !has(self.cinder)",message="cinder must be set if type is Cinder, but remain unset otherwise"
+// +union
+type OpenStackCSIDriverConfigSpec struct {
+	// type is required and selects the OpenStack CSI driver. The only valid
+	// value is Cinder, which configures cinder.csi.openstack.org.
+	// +unionDiscriminator
+	// +required
+	Type OpenStackCSIDriverType `json:"type,omitempty"`
+
+	// cinder is required when type is Cinder and forbidden otherwise.
 	// +optional
 	Cinder CinderCSIDriverConfigSpec `json:"cinder,omitzero"`
 }
 
-// CinderCSIDriverConfigSpec configures Cinder volume attachment and backend files.
-// +kubebuilder:validation:XValidation:rule="self.attachMode == 'Direct' || !has(self.backendConfig) || size(self.backendConfig) == 0",message="backendConfig is valid only in Direct mode"
+// CinderCSIDriverConfigSpec configures Cinder volume attachment.
 type CinderCSIDriverConfigSpec struct {
-	// attachMode is required. Valid values are Nova (Nova-mediated attachment)
+	// attachment is required and configures how Cinder volumes are attached.
+	// +required
+	Attachment CinderAttachmentConfig `json:"attachment,omitzero"`
+}
+
+// CinderAttachmentConfig selects Cinder attachment and mode-specific settings.
+// +kubebuilder:validation:XValidation:rule="self.mode == 'Direct' ? has(self.direct) : !has(self.direct)",message="direct must be set if mode is Direct, but remain unset otherwise"
+// +union
+type CinderAttachmentConfig struct {
+	// mode is required. Valid values are Nova (Nova-mediated attachment)
 	// and Direct (worker-side os-brick attachment without Nova on all workers).
 	// The operator permits Direct only on self-managed OpenStack clusters before
 	// any Cinder use and when no Cinder PVCs or PVs exist.
@@ -198,12 +232,24 @@ type CinderCSIDriverConfigSpec struct {
 	// The operator rejects changes or removal that would change the locked mode.
 	// HyperShift rejects Direct without changing workloads. These restrictions
 	// are enforced by the operator, not API admission.
+	// +unionDiscriminator
 	// +required
-	AttachMode CinderAttachMode `json:"attachMode,omitempty"`
+	Mode CinderAttachMode `json:"mode,omitempty"`
 
+	// direct is required when mode is Direct and forbidden when mode is Nova.
+	// An empty object selects Direct without additional backend files.
+	// +unionMember
+	// +optional
+	Direct *CinderDirectAttachmentConfig `json:"direct,omitempty"`
+}
+
+// CinderDirectAttachmentConfig configures worker-side os-brick attachment.
+// An empty configuration mounts no additional backend files.
+// +kubebuilder:validation:MinProperties=0
+type CinderDirectAttachmentConfig struct {
 	// backendConfig optionally supplies up to 16 read-only Secret file sources
 	// to each os-brick sidecar. Source names must be unique; mount paths may be
-	// shared if filenames differ. Non-empty configuration requires Direct mode.
+	// shared if filenames differ.
 	// Omission or an empty list mounts no additional files. Before rollout, the
 	// operator rejects missing or empty Secrets, unsafe filenames, and duplicate
 	// destination filenames. Sources may be updated without changing the mode.

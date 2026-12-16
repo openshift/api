@@ -47,9 +47,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -57,12 +60,15 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
         logLevel: Normal
         operatorLogLevel: Normal
-  - name: Should allow empty backend configuration in Nova mode
+  - name: Should reject empty Direct backend configuration in Nova mode
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -70,23 +76,15 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
-            backendConfig: []
-    expected: |
-      apiVersion: operator.openshift.io/v1
-      kind: ClusterCSIDriver
-      metadata:
-        name: cinder.csi.openstack.org
-      spec:
-        driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
-            backendConfig: []
-        logLevel: Normal
-        operatorLogLevel: Normal
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+                direct:
+                  backendConfig: []
+    expectedError: direct must be set if mode is Direct, but remain unset otherwise
   - name: Should allow explicit Direct attachment
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -95,9 +93,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -105,9 +107,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should allow empty backend configuration in Direct mode
@@ -118,10 +124,14 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig: []
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig: []
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -129,10 +139,14 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig: []
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig: []
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should allow backend Secret files in Direct mode
@@ -143,14 +157,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -158,14 +176,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should allow multiple sources at the same destination
@@ -176,18 +198,22 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
-            - name: extra-files
-              secret:
-                name: extra-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
+                  - name: extra-files
+                    secret:
+                      name: extra-backend-config
+                    mountPath: /etc/ceph
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -195,18 +221,22 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
-            - name: extra-files
-              secret:
-                name: extra-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
+                  - name: extra-files
+                    secret:
+                      name: extra-backend-config
+                    mountPath: /etc/ceph
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should allow the maximum 16 backend sources
@@ -217,74 +247,78 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: files-0
-              secret:
-                name: secret-0
-              mountPath: /etc/ceph
-            - name: files-1
-              secret:
-                name: secret-1
-              mountPath: /etc/ceph
-            - name: files-2
-              secret:
-                name: secret-2
-              mountPath: /etc/ceph
-            - name: files-3
-              secret:
-                name: secret-3
-              mountPath: /etc/ceph
-            - name: files-4
-              secret:
-                name: secret-4
-              mountPath: /etc/ceph
-            - name: files-5
-              secret:
-                name: secret-5
-              mountPath: /etc/ceph
-            - name: files-6
-              secret:
-                name: secret-6
-              mountPath: /etc/ceph
-            - name: files-7
-              secret:
-                name: secret-7
-              mountPath: /etc/ceph
-            - name: files-8
-              secret:
-                name: secret-8
-              mountPath: /etc/ceph
-            - name: files-9
-              secret:
-                name: secret-9
-              mountPath: /etc/ceph
-            - name: files-10
-              secret:
-                name: secret-10
-              mountPath: /etc/ceph
-            - name: files-11
-              secret:
-                name: secret-11
-              mountPath: /etc/ceph
-            - name: files-12
-              secret:
-                name: secret-12
-              mountPath: /etc/ceph
-            - name: files-13
-              secret:
-                name: secret-13
-              mountPath: /etc/ceph
-            - name: files-14
-              secret:
-                name: secret-14
-              mountPath: /etc/ceph
-            - name: files-15
-              secret:
-                name: secret-15
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: files-0
+                    secret:
+                      name: secret-0
+                    mountPath: /etc/ceph
+                  - name: files-1
+                    secret:
+                      name: secret-1
+                    mountPath: /etc/ceph
+                  - name: files-2
+                    secret:
+                      name: secret-2
+                    mountPath: /etc/ceph
+                  - name: files-3
+                    secret:
+                      name: secret-3
+                    mountPath: /etc/ceph
+                  - name: files-4
+                    secret:
+                      name: secret-4
+                    mountPath: /etc/ceph
+                  - name: files-5
+                    secret:
+                      name: secret-5
+                    mountPath: /etc/ceph
+                  - name: files-6
+                    secret:
+                      name: secret-6
+                    mountPath: /etc/ceph
+                  - name: files-7
+                    secret:
+                      name: secret-7
+                    mountPath: /etc/ceph
+                  - name: files-8
+                    secret:
+                      name: secret-8
+                    mountPath: /etc/ceph
+                  - name: files-9
+                    secret:
+                      name: secret-9
+                    mountPath: /etc/ceph
+                  - name: files-10
+                    secret:
+                      name: secret-10
+                    mountPath: /etc/ceph
+                  - name: files-11
+                    secret:
+                      name: secret-11
+                    mountPath: /etc/ceph
+                  - name: files-12
+                    secret:
+                      name: secret-12
+                    mountPath: /etc/ceph
+                  - name: files-13
+                    secret:
+                      name: secret-13
+                    mountPath: /etc/ceph
+                  - name: files-14
+                    secret:
+                      name: secret-14
+                    mountPath: /etc/ceph
+                  - name: files-15
+                    secret:
+                      name: secret-15
+                    mountPath: /etc/ceph
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -292,74 +326,78 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: files-0
-              secret:
-                name: secret-0
-              mountPath: /etc/ceph
-            - name: files-1
-              secret:
-                name: secret-1
-              mountPath: /etc/ceph
-            - name: files-2
-              secret:
-                name: secret-2
-              mountPath: /etc/ceph
-            - name: files-3
-              secret:
-                name: secret-3
-              mountPath: /etc/ceph
-            - name: files-4
-              secret:
-                name: secret-4
-              mountPath: /etc/ceph
-            - name: files-5
-              secret:
-                name: secret-5
-              mountPath: /etc/ceph
-            - name: files-6
-              secret:
-                name: secret-6
-              mountPath: /etc/ceph
-            - name: files-7
-              secret:
-                name: secret-7
-              mountPath: /etc/ceph
-            - name: files-8
-              secret:
-                name: secret-8
-              mountPath: /etc/ceph
-            - name: files-9
-              secret:
-                name: secret-9
-              mountPath: /etc/ceph
-            - name: files-10
-              secret:
-                name: secret-10
-              mountPath: /etc/ceph
-            - name: files-11
-              secret:
-                name: secret-11
-              mountPath: /etc/ceph
-            - name: files-12
-              secret:
-                name: secret-12
-              mountPath: /etc/ceph
-            - name: files-13
-              secret:
-                name: secret-13
-              mountPath: /etc/ceph
-            - name: files-14
-              secret:
-                name: secret-14
-              mountPath: /etc/ceph
-            - name: files-15
-              secret:
-                name: secret-15
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: files-0
+                    secret:
+                      name: secret-0
+                    mountPath: /etc/ceph
+                  - name: files-1
+                    secret:
+                      name: secret-1
+                    mountPath: /etc/ceph
+                  - name: files-2
+                    secret:
+                      name: secret-2
+                    mountPath: /etc/ceph
+                  - name: files-3
+                    secret:
+                      name: secret-3
+                    mountPath: /etc/ceph
+                  - name: files-4
+                    secret:
+                      name: secret-4
+                    mountPath: /etc/ceph
+                  - name: files-5
+                    secret:
+                      name: secret-5
+                    mountPath: /etc/ceph
+                  - name: files-6
+                    secret:
+                      name: secret-6
+                    mountPath: /etc/ceph
+                  - name: files-7
+                    secret:
+                      name: secret-7
+                    mountPath: /etc/ceph
+                  - name: files-8
+                    secret:
+                      name: secret-8
+                    mountPath: /etc/ceph
+                  - name: files-9
+                    secret:
+                      name: secret-9
+                    mountPath: /etc/ceph
+                  - name: files-10
+                    secret:
+                      name: secret-10
+                    mountPath: /etc/ceph
+                  - name: files-11
+                    secret:
+                      name: secret-11
+                    mountPath: /etc/ceph
+                  - name: files-12
+                    secret:
+                      name: secret-12
+                    mountPath: /etc/ceph
+                  - name: files-13
+                    secret:
+                      name: secret-13
+                    mountPath: /etc/ceph
+                  - name: files-14
+                    secret:
+                      name: secret-14
+                    mountPath: /etc/ceph
+                  - name: files-15
+                    secret:
+                      name: secret-15
+                    mountPath: /etc/ceph
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should allow a 63-character source name and 253-character Secret name
@@ -370,14 +408,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-              secret:
-                name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                    secret:
+                      name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                    mountPath: /etc/ceph
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -385,17 +427,21 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-              secret:
-                name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                    secret:
+                      name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                    mountPath: /etc/ceph
         logLevel: Normal
         operatorLogLevel: Normal
-  - name: Should require Cinder configuration for the Cinder discriminator
+  - name: Should require OpenStack configuration for the OpenStack discriminator
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -403,9 +449,9 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-    expectedError: cinder must be set if driverType is Cinder
-  - name: Should reject cinder with discriminator empty
+          driverType: OpenStack
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject openstack with discriminator empty
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -414,10 +460,14 @@ tests:
       spec:
         driverConfig:
           driverType: ''
-          cinder:
-            attachMode: Direct
-    expectedError: cinder must be set if driverType is Cinder
-  - name: Should reject cinder with discriminator AWS
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject openstack with discriminator AWS
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -426,10 +476,14 @@ tests:
       spec:
         driverConfig:
           driverType: AWS
-          cinder:
-            attachMode: Direct
-    expectedError: cinder must be set if driverType is Cinder
-  - name: Should reject cinder with discriminator Azure
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject openstack with discriminator Azure
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -438,10 +492,14 @@ tests:
       spec:
         driverConfig:
           driverType: Azure
-          cinder:
-            attachMode: Direct
-    expectedError: cinder must be set if driverType is Cinder
-  - name: Should reject cinder with discriminator GCP
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject openstack with discriminator GCP
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -450,10 +508,14 @@ tests:
       spec:
         driverConfig:
           driverType: GCP
-          cinder:
-            attachMode: Direct
-    expectedError: cinder must be set if driverType is Cinder
-  - name: Should reject cinder with discriminator vSphere
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject openstack with discriminator vSphere
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -462,9 +524,13 @@ tests:
       spec:
         driverConfig:
           driverType: vSphere
-          cinder:
-            attachMode: Direct
-    expectedError: cinder must be set if driverType is Cinder
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: openstack must be set if driverType is OpenStack
   - name: Should require the driver discriminator
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -473,8 +539,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          cinder:
-            attachMode: Direct
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     expectedError: 'driverType: Required value'
   - name: Should reject Cinder configuration on another resource
     initial: |
@@ -484,10 +554,14 @@ tests:
         name: ebs.csi.aws.com
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-    expectedError: driverType Cinder requires metadata.name cinder.csi.openstack.org
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: OpenStack Cinder configuration requires metadata.name cinder.csi.openstack.org
   - name: Should reject AWS selection on the Cinder resource
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -497,7 +571,7 @@ tests:
       spec:
         driverConfig:
           driverType: AWS
-    expectedError: the Cinder resource permits only omitted or Cinder driver configuration
+    expectedError: the Cinder resource permits only omitted or OpenStack driver configuration
   - name: Should reject Azure selection on the Cinder resource
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -507,7 +581,7 @@ tests:
       spec:
         driverConfig:
           driverType: Azure
-    expectedError: the Cinder resource permits only omitted or Cinder driver configuration
+    expectedError: the Cinder resource permits only omitted or OpenStack driver configuration
   - name: Should reject GCP selection on the Cinder resource
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -517,7 +591,7 @@ tests:
       spec:
         driverConfig:
           driverType: GCP
-    expectedError: the Cinder resource permits only omitted or Cinder driver configuration
+    expectedError: the Cinder resource permits only omitted or OpenStack driver configuration
   - name: Should reject vSphere selection on the Cinder resource
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -527,8 +601,8 @@ tests:
       spec:
         driverConfig:
           driverType: vSphere
-    expectedError: the Cinder resource permits only omitted or Cinder driver configuration
-  - name: Should reject Cinder with the aws member
+    expectedError: the Cinder resource permits only omitted or OpenStack driver configuration
+  - name: Should reject OpenStack with the aws member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -536,12 +610,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           aws: {}
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should reject Cinder with the azure member
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should reject OpenStack with the azure member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -549,12 +627,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           azure: {}
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should reject Cinder with the gcp member
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should reject OpenStack with the gcp member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -562,12 +644,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           gcp: {}
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should reject Cinder with the vSphere member
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should reject OpenStack with the vSphere member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -575,12 +661,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           vSphere: {}
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should reject Cinder with the secretsStore member
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should reject OpenStack with the secretsStore member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -588,12 +678,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           secretsStore: {}
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should reject Cinder with the ibmcloud member
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should reject OpenStack with the ibmcloud member
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -601,13 +695,17 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
           ibmcloud:
             encryptionKeyCRN: crn:v1:bluemix:public:kms:us-south:a/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb:key:cccccccc-cccc-cccc-cccc-cccccccccccc
-    expectedError: other driver configuration must be unset when driverType is Cinder
-  - name: Should require attachMode for explicit Cinder configuration
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: other driver configuration must be unset when driverType is OpenStack
+  - name: Should require attachment for explicit Cinder configuration
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -615,10 +713,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder: {}
-    expectedError: 'attachMode: Required value'
-  - name: Should reject attachMode empty
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder: {}
+    expectedError: 'attachment: Required value'
+  - name: Should reject attachment mode empty
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -626,11 +726,14 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: ''
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: ''
     expectedError: Unsupported value
-  - name: Should reject attachMode Auto
+  - name: Should reject attachment mode Auto
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -638,11 +741,14 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Auto
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Auto
     expectedError: Unsupported value
-  - name: Should reject attachMode direct
+  - name: Should reject attachment mode direct
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -650,9 +756,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: direct
     expectedError: Unsupported value
   - name: Should reject backend sources in Nova mode
     initial: |
@@ -662,15 +771,19 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
-    expectedError: backendConfig is valid only in Direct mode
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
+    expectedError: direct must be set if mode is Direct, but remain unset otherwise
   - name: Should reject more than 16 backend sources
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -679,78 +792,82 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: files-0
-              secret:
-                name: secret-0
-              mountPath: /etc/ceph
-            - name: files-1
-              secret:
-                name: secret-1
-              mountPath: /etc/ceph
-            - name: files-2
-              secret:
-                name: secret-2
-              mountPath: /etc/ceph
-            - name: files-3
-              secret:
-                name: secret-3
-              mountPath: /etc/ceph
-            - name: files-4
-              secret:
-                name: secret-4
-              mountPath: /etc/ceph
-            - name: files-5
-              secret:
-                name: secret-5
-              mountPath: /etc/ceph
-            - name: files-6
-              secret:
-                name: secret-6
-              mountPath: /etc/ceph
-            - name: files-7
-              secret:
-                name: secret-7
-              mountPath: /etc/ceph
-            - name: files-8
-              secret:
-                name: secret-8
-              mountPath: /etc/ceph
-            - name: files-9
-              secret:
-                name: secret-9
-              mountPath: /etc/ceph
-            - name: files-10
-              secret:
-                name: secret-10
-              mountPath: /etc/ceph
-            - name: files-11
-              secret:
-                name: secret-11
-              mountPath: /etc/ceph
-            - name: files-12
-              secret:
-                name: secret-12
-              mountPath: /etc/ceph
-            - name: files-13
-              secret:
-                name: secret-13
-              mountPath: /etc/ceph
-            - name: files-14
-              secret:
-                name: secret-14
-              mountPath: /etc/ceph
-            - name: files-15
-              secret:
-                name: secret-15
-              mountPath: /etc/ceph
-            - name: files-16
-              secret:
-                name: secret-16
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: files-0
+                    secret:
+                      name: secret-0
+                    mountPath: /etc/ceph
+                  - name: files-1
+                    secret:
+                      name: secret-1
+                    mountPath: /etc/ceph
+                  - name: files-2
+                    secret:
+                      name: secret-2
+                    mountPath: /etc/ceph
+                  - name: files-3
+                    secret:
+                      name: secret-3
+                    mountPath: /etc/ceph
+                  - name: files-4
+                    secret:
+                      name: secret-4
+                    mountPath: /etc/ceph
+                  - name: files-5
+                    secret:
+                      name: secret-5
+                    mountPath: /etc/ceph
+                  - name: files-6
+                    secret:
+                      name: secret-6
+                    mountPath: /etc/ceph
+                  - name: files-7
+                    secret:
+                      name: secret-7
+                    mountPath: /etc/ceph
+                  - name: files-8
+                    secret:
+                      name: secret-8
+                    mountPath: /etc/ceph
+                  - name: files-9
+                    secret:
+                      name: secret-9
+                    mountPath: /etc/ceph
+                  - name: files-10
+                    secret:
+                      name: secret-10
+                    mountPath: /etc/ceph
+                  - name: files-11
+                    secret:
+                      name: secret-11
+                    mountPath: /etc/ceph
+                  - name: files-12
+                    secret:
+                      name: secret-12
+                    mountPath: /etc/ceph
+                  - name: files-13
+                    secret:
+                      name: secret-13
+                    mountPath: /etc/ceph
+                  - name: files-14
+                    secret:
+                      name: secret-14
+                    mountPath: /etc/ceph
+                  - name: files-15
+                    secret:
+                      name: secret-15
+                    mountPath: /etc/ceph
+                  - name: files-16
+                    secret:
+                      name: secret-16
+                    mountPath: /etc/ceph
     expectedError: must have at most 16 items
   - name: Should reject duplicate backend source names
     initial: |
@@ -760,18 +877,22 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
-            - name: ceph-files
-              secret:
-                name: another-secret
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
+                  - name: ceph-files
+                    secret:
+                      name: another-secret
+                    mountPath: /etc/ceph
     expectedError: Duplicate value
   - name: Should reject invalid backend source name empty
     initial: |
@@ -781,14 +902,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ''
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ''
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     initial: |
@@ -798,14 +923,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name Uppercase
     initial: |
@@ -815,14 +944,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: Uppercase
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: Uppercase
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name -prefix
     initial: |
@@ -832,14 +965,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: -prefix
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: -prefix
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name suffix-
     initial: |
@@ -849,14 +986,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: suffix-
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: suffix-
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name has.dots
     initial: |
@@ -866,14 +1007,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: has.dots
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: has.dots
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid backend source name has_underscores
     initial: |
@@ -883,14 +1028,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: has_underscores
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: has_underscores
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: backendConfig[0].name
   - name: Should reject invalid Secret name empty
     initial: |
@@ -900,14 +1049,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ''
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ''
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     initial: |
@@ -917,14 +1070,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name Uppercase
     initial: |
@@ -934,14 +1091,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: Uppercase
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: Uppercase
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name -prefix
     initial: |
@@ -951,14 +1112,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: -prefix
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: -prefix
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name suffix-
     initial: |
@@ -968,14 +1133,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: suffix-
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: suffix-
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name has_underscores
     initial: |
@@ -985,14 +1154,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: has_underscores
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: has_underscores
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name two..dots
     initial: |
@@ -1002,14 +1175,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: two..dots
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: two..dots
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name .leading
     initial: |
@@ -1019,14 +1196,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: .leading
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: .leading
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should reject invalid Secret name trailing.
     initial: |
@@ -1036,14 +1217,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: trailing.
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: trailing.
+                    mountPath: /etc/ceph
     expectedError: secret.name
   - name: Should require backend name
     initial: |
@@ -1053,13 +1238,17 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     expectedError: 'name: Required value'
   - name: Should require backend secret
     initial: |
@@ -1069,12 +1258,16 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    mountPath: /etc/ceph
     expectedError: 'secret: Required value'
   - name: Should require backend mountPath
     initial: |
@@ -1084,13 +1277,17 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
     expectedError: 'mountPath: Required value'
   - name: Should require the referenced Secret name
     initial: |
@@ -1100,13 +1297,17 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret: {}
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret: {}
+                    mountPath: /etc/ceph
     expectedError: 'name: Required value'
   - name: Should reject unsupported mount path empty
     initial: |
@@ -1116,14 +1317,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: ''
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: ''
     expectedError: Unsupported value
   - name: Should reject unsupported mount path /etc
     initial: |
@@ -1133,14 +1338,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc
     expectedError: Unsupported value
   - name: Should reject unsupported mount path /etc/ceph/
     initial: |
@@ -1150,14 +1359,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph/
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph/
     expectedError: Unsupported value
   - name: Should reject unsupported mount path /host/etc/ceph
     initial: |
@@ -1167,14 +1380,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /host/etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /host/etc/ceph
     expectedError: Unsupported value
   - name: Should reject unsupported mount path /etc/ceph/../iscsi
     initial: |
@@ -1184,16 +1401,20 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph/../iscsi
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph/../iscsi
     expectedError: Unsupported value
-  - name: Should reject null attachMode
+  - name: Should reject null attachment mode
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1201,10 +1422,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: null
-    expectedError: 'attachMode: Required value'
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: null
+    expectedError: 'mode: Required value'
   - name: Should reject a null Secret reference
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -1213,13 +1437,17 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret: null
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret: null
+                    mountPath: /etc/ceph
     expectedError: 'secret: Required value'
   - name: Should preserve legacy driver member behavior
     initial: |
@@ -1244,6 +1472,232 @@ tests:
           azure: {}
         logLevel: Normal
         operatorLogLevel: Normal
+  - name: Should require the OpenStack driver type
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            cinder:
+              attachment:
+                mode: Nova
+    expectedError: 'type: Required value'
+  - name: Should require the Cinder member for OpenStack Cinder selection
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+    expectedError: cinder must be set if type is Cinder
+  - name: Should reject OpenStack driver type empty
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: ''
+            cinder:
+              attachment:
+                mode: Nova
+    expectedError: Unsupported value
+  - name: Should reject OpenStack driver type cinder
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: cinder
+            cinder:
+              attachment:
+                mode: Nova
+    expectedError: Unsupported value
+  - name: Should reject OpenStack driver type Manila
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Manila
+            cinder:
+              attachment:
+                mode: Nova
+    expectedError: Unsupported value
+  - name: Should reject OpenStack driver type Unknown
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Unknown
+            cinder:
+              attachment:
+                mode: Nova
+    expectedError: Unsupported value
+  - name: Should require the attachment mode
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment: {}
+    expectedError: 'mode: Required value'
+  - name: Should require Direct settings for Direct mode
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+    expectedError: direct must be set if mode is Direct
+  - name: Should reject empty Direct settings in Nova mode
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+                direct: {}
+    expectedError: direct must be set if mode is Direct
+  - name: Should reject null Direct settings in Direct mode
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: null
+    expectedError: direct must be set if mode is Direct
+  - name: Should allow Direct without backend configuration
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expected: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+        logLevel: Normal
+        operatorLogLevel: Normal
+  - name: Should reject null openstack configuration
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack: null
+    expectedError: openstack must be set if driverType is OpenStack
+  - name: Should reject a null Cinder configuration
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder: null
+    expectedError: cinder must be set if type is Cinder
+  - name: Should reject a null attachment configuration
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment: null
+    expectedError: 'attachment: Required value'
+  - name: Should reject the superseded Cinder discriminator
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: Cinder
+    expectedError: 'Unsupported value: "Cinder"'
   onUpdate:
   - name: Should admit initial selection of Direct without a schema lock
     initial: |
@@ -1259,9 +1713,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1269,9 +1727,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should admit mode changes for operator lifecycle enforcement
@@ -1282,9 +1744,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
     updated: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1292,9 +1757,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1302,9 +1771,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should admit configuration removal for operator lifecycle enforcement
@@ -1315,9 +1788,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     updated: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1340,14 +1817,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: ceph-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: ceph-backend-config
+                    mountPath: /etc/ceph
     updated: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1355,14 +1836,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: rotated-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: rotated-backend-config
+                    mountPath: /etc/ceph
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -1370,14 +1855,18 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-            backendConfig:
-            - name: ceph-files
-              secret:
-                name: rotated-backend-config
-              mountPath: /etc/ceph
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct:
+                  backendConfig:
+                  - name: ceph-files
+                    secret:
+                      name: rotated-backend-config
+                    mountPath: /etc/ceph
         logLevel: Normal
         operatorLogLevel: Normal
   - name: Should report observed Nova without explicit driver configuration
@@ -1467,9 +1956,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
       status:
         cinder:
           observedAttachMode: Nova
@@ -1480,9 +1973,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
       status:
         cinder:
           observedAttachMode: Direct
@@ -1493,9 +1990,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
         logLevel: Normal
         operatorLogLevel: Normal
       status:
@@ -1509,9 +2010,12 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Nova
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
       status:
         cinder:
           observedAttachMode: Nova
@@ -1522,9 +2026,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
       status:
         cinder:
           observedAttachMode: Nova
@@ -1535,9 +2043,13 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
         logLevel: Normal
         operatorLogLevel: Normal
       status:
@@ -1577,3 +2089,60 @@ tests:
         cinder:
           observedAttachMode: Direct
     expectedStatusError: Cinder status is valid only on the Cinder resource
+  - name: Should reject invalid Nova settings on update
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+    updated: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+                direct: {}
+    expectedError: direct must be set if mode is Direct
+  - name: Should reject invalid Direct settings on update
+    initial: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Nova
+    updated: |
+      apiVersion: operator.openshift.io/v1
+      kind: ClusterCSIDriver
+      metadata:
+        name: cinder.csi.openstack.org
+      spec:
+        driverConfig:
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+    expectedError: direct must be set if mode is Direct

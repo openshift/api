@@ -24,8 +24,9 @@ spec:
           ClusterCSIDriver object allows management and configuration of a CSI driver operator
           installed by default in OpenShift. Name of the object must be name of the CSI driver
           it operates. See CSIDriverName type for list of allowed values.
-          With CinderCSIDirectAttach enabled, Cinder configuration and status are valid
-          only on cinder.csi.openstack.org, which permits only omitted or Cinder configuration.
+          With CinderCSIDirectAttach enabled, OpenStack Cinder configuration and Cinder
+          status are valid only on cinder.csi.openstack.org, which permits only omitted
+          or OpenStack driver configuration.
 
           Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
         properties:
@@ -170,7 +171,7 @@ spec:
                       driverType indicates type of CSI driver for which the
                       driverConfig is being applied to.
                       Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and empty.
-                      Cinder is also valid when CinderCSIDirectAttach is enabled.
+                      OpenStack is also valid when CinderCSIDirectAttach is enabled.
                       Consumers should treat unknown values as a NO-OP.
                     type: string
                   gcp:

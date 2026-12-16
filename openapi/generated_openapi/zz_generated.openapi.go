@@ -1148,10 +1148,12 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		operatorv1.CSISnapshotControllerStatus{}.OpenAPIModelName():                            schema_openshift_api_operator_v1_CSISnapshotControllerStatus(ref),
 		operatorv1.Capability{}.OpenAPIModelName():                                             schema_openshift_api_operator_v1_Capability(ref),
 		operatorv1.CapabilityVisibility{}.OpenAPIModelName():                                   schema_openshift_api_operator_v1_CapabilityVisibility(ref),
+		operatorv1.CinderAttachmentConfig{}.OpenAPIModelName():                                 schema_openshift_api_operator_v1_CinderAttachmentConfig(ref),
 		operatorv1.CinderBackendConfig{}.OpenAPIModelName():                                    schema_openshift_api_operator_v1_CinderBackendConfig(ref),
 		operatorv1.CinderBackendSecret{}.OpenAPIModelName():                                    schema_openshift_api_operator_v1_CinderBackendSecret(ref),
 		operatorv1.CinderCSIDriverConfigSpec{}.OpenAPIModelName():                              schema_openshift_api_operator_v1_CinderCSIDriverConfigSpec(ref),
 		operatorv1.CinderCSIDriverStatus{}.OpenAPIModelName():                                  schema_openshift_api_operator_v1_CinderCSIDriverStatus(ref),
+		operatorv1.CinderDirectAttachmentConfig{}.OpenAPIModelName():                           schema_openshift_api_operator_v1_CinderDirectAttachmentConfig(ref),
 		operatorv1.ClientTLS{}.OpenAPIModelName():                                              schema_openshift_api_operator_v1_ClientTLS(ref),
 		operatorv1.CloudCredential{}.OpenAPIModelName():                                        schema_openshift_api_operator_v1_CloudCredential(ref),
 		operatorv1.CloudCredentialList{}.OpenAPIModelName():                                    schema_openshift_api_operator_v1_CloudCredentialList(ref),
@@ -1333,6 +1335,7 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		operatorv1.OpenShiftControllerManagerSpec{}.OpenAPIModelName():                         schema_openshift_api_operator_v1_OpenShiftControllerManagerSpec(ref),
 		operatorv1.OpenShiftControllerManagerStatus{}.OpenAPIModelName():                       schema_openshift_api_operator_v1_OpenShiftControllerManagerStatus(ref),
 		operatorv1.OpenShiftSDNConfig{}.OpenAPIModelName():                                     schema_openshift_api_operator_v1_OpenShiftSDNConfig(ref),
+		operatorv1.OpenStackCSIDriverConfigSpec{}.OpenAPIModelName():                           schema_openshift_api_operator_v1_OpenStackCSIDriverConfigSpec(ref),
 		operatorv1.OpenStackLoadBalancerParameters{}.OpenAPIModelName():                        schema_openshift_api_operator_v1_OpenStackLoadBalancerParameters(ref),
 		operatorv1.OperatorCondition{}.OpenAPIModelName():                                      schema_openshift_api_operator_v1_OperatorCondition(ref),
 		operatorv1.OperatorSpec{}.OpenAPIModelName():                                           schema_openshift_api_operator_v1_OperatorSpec(ref),
@@ -54854,12 +54857,12 @@ func schema_openshift_api_operator_v1_CSIDriverConfigSpec(ref common.ReferenceCa
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CSIDriverConfigSpec defines configuration spec that can be used to optionally configure a specific CSI Driver. Selecting Cinder requires cinder and prohibits all other driver configuration members. The cinder member must be omitted for all other driver types.",
+				Description: "CSIDriverConfigSpec defines configuration spec that can be used to optionally configure a specific CSI Driver. Selecting OpenStack requires openstack and prohibits other driver configuration members. The openstack member must be omitted for all other driver types.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"driverType": {
 						SchemaProps: spec.SchemaProps{
-							Description: "driverType indicates type of CSI driver for which the driverConfig is being applied to. Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and empty. Cinder is also valid when CinderCSIDirectAttach is enabled. Consumers should treat unknown values as a NO-OP.",
+							Description: "driverType indicates type of CSI driver for which the driverConfig is being applied to. Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and empty. OpenStack is also valid when CinderCSIDirectAttach is enabled. Consumers should treat unknown values as a NO-OP.",
 							Default:     "",
 							Type:        []string{"string"},
 							Format:      "",
@@ -54902,11 +54905,11 @@ func schema_openshift_api_operator_v1_CSIDriverConfigSpec(ref common.ReferenceCa
 							Ref:         ref(operatorv1.SecretsStoreCSIDriverConfigSpec{}.OpenAPIModelName()),
 						},
 					},
-					"cinder": {
+					"openstack": {
 						SchemaProps: spec.SchemaProps{
-							Description: "cinder is required when driverType is Cinder and forbidden otherwise. Omission preserves Nova attachment unless the operator has locked Direct, in which case the operator rejects removal without changing the mode.",
+							Description: "openstack is required when driverType is OpenStack and forbidden otherwise. For Cinder, omission preserves Nova attachment unless the operator has locked Direct, in which case removal is rejected without changing the mode.",
 							Default:     map[string]interface{}{},
-							Ref:         ref(operatorv1.CinderCSIDriverConfigSpec{}.OpenAPIModelName()),
+							Ref:         ref(operatorv1.OpenStackCSIDriverConfigSpec{}.OpenAPIModelName()),
 						},
 					},
 				},
@@ -54920,9 +54923,9 @@ func schema_openshift_api_operator_v1_CSIDriverConfigSpec(ref common.ReferenceCa
 							"fields-to-discriminateBy": map[string]interface{}{
 								"aws":          "AWS",
 								"azure":        "Azure",
-								"cinder":       "Cinder",
 								"gcp":          "GCP",
 								"ibmcloud":     "IBMCloud",
+								"openstack":    "OpenStack",
 								"secretsStore": "SecretsStore",
 								"vSphere":      "VSphere",
 							},
@@ -54932,7 +54935,7 @@ func schema_openshift_api_operator_v1_CSIDriverConfigSpec(ref common.ReferenceCa
 			},
 		},
 		Dependencies: []string{
-			operatorv1.AWSCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.AzureCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.CinderCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.GCPCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.IBMCloudCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.SecretsStoreCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.VSphereCSIDriverConfigSpec{}.OpenAPIModelName()},
+			operatorv1.AWSCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.AzureCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.GCPCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.IBMCloudCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.OpenStackCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.SecretsStoreCSIDriverConfigSpec{}.OpenAPIModelName(), operatorv1.VSphereCSIDriverConfigSpec{}.OpenAPIModelName()},
 	}
 }
 
@@ -55238,6 +55241,47 @@ func schema_openshift_api_operator_v1_CapabilityVisibility(ref common.ReferenceC
 	}
 }
 
+func schema_openshift_api_operator_v1_CinderAttachmentConfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "CinderAttachmentConfig selects Cinder attachment and mode-specific settings.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"mode": {
+						SchemaProps: spec.SchemaProps{
+							Description: "mode is required. Valid values are Nova (Nova-mediated attachment) and Direct (worker-side os-brick attachment without Nova on all workers). The operator permits Direct only on self-managed OpenStack clusters before any Cinder use and when no Cinder PVCs or PVs exist. The operator locks Nova on first Cinder use and Direct on acceptance, before rollout. The lock survives rollout failures and resource recreation. The operator rejects changes or removal that would change the locked mode. HyperShift rejects Direct without changing workloads. These restrictions are enforced by the operator, not API admission.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"direct": {
+						SchemaProps: spec.SchemaProps{
+							Description: "direct is required when mode is Direct and forbidden when mode is Nova. An empty object selects Direct without additional backend files.",
+							Ref:         ref(operatorv1.CinderDirectAttachmentConfig{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"mode"},
+			},
+			VendorExtensible: spec.VendorExtensible{
+				Extensions: spec.Extensions{
+					"x-kubernetes-unions": []interface{}{
+						map[string]interface{}{
+							"discriminator": "mode",
+							"fields-to-discriminateBy": map[string]interface{}{
+								"direct": "Direct",
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			operatorv1.CinderDirectAttachmentConfig{}.OpenAPIModelName()},
+	}
+}
+
 func schema_openshift_api_operator_v1_CinderBackendConfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
@@ -55300,43 +55344,22 @@ func schema_openshift_api_operator_v1_CinderCSIDriverConfigSpec(ref common.Refer
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CinderCSIDriverConfigSpec configures Cinder volume attachment and backend files.",
+				Description: "CinderCSIDriverConfigSpec configures Cinder volume attachment.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
-					"attachMode": {
+					"attachment": {
 						SchemaProps: spec.SchemaProps{
-							Description: "attachMode is required. Valid values are Nova (Nova-mediated attachment) and Direct (worker-side os-brick attachment without Nova on all workers). The operator permits Direct only on self-managed OpenStack clusters before any Cinder use and when no Cinder PVCs or PVs exist. The operator locks Nova on first Cinder use and Direct on acceptance, before rollout. The lock survives rollout failures and resource recreation. The operator rejects changes or removal that would change the locked mode. HyperShift rejects Direct without changing workloads. These restrictions are enforced by the operator, not API admission.",
-							Type:        []string{"string"},
-							Format:      "",
-						},
-					},
-					"backendConfig": {
-						VendorExtensible: spec.VendorExtensible{
-							Extensions: spec.Extensions{
-								"x-kubernetes-list-map-keys": []interface{}{
-									"name",
-								},
-								"x-kubernetes-list-type": "map",
-							},
-						},
-						SchemaProps: spec.SchemaProps{
-							Description: "backendConfig optionally supplies up to 16 read-only Secret file sources to each os-brick sidecar. Source names must be unique; mount paths may be shared if filenames differ. Non-empty configuration requires Direct mode. Omission or an empty list mounts no additional files. Before rollout, the operator rejects missing or empty Secrets, unsafe filenames, and duplicate destination filenames. Sources may be updated without changing the mode.",
-							Type:        []string{"array"},
-							Items: &spec.SchemaOrArray{
-								Schema: &spec.Schema{
-									SchemaProps: spec.SchemaProps{
-										Ref: ref(operatorv1.CinderBackendConfig{}.OpenAPIModelName()),
-									},
-								},
-							},
+							Description: "attachment is required and configures how Cinder volumes are attached.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(operatorv1.CinderAttachmentConfig{}.OpenAPIModelName()),
 						},
 					},
 				},
-				Required: []string{"attachMode"},
+				Required: []string{"attachment"},
 			},
 		},
 		Dependencies: []string{
-			operatorv1.CinderBackendConfig{}.OpenAPIModelName()},
+			operatorv1.CinderAttachmentConfig{}.OpenAPIModelName()},
 	}
 }
 
@@ -55357,6 +55380,42 @@ func schema_openshift_api_operator_v1_CinderCSIDriverStatus(ref common.Reference
 				},
 			},
 		},
+	}
+}
+
+func schema_openshift_api_operator_v1_CinderDirectAttachmentConfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "CinderDirectAttachmentConfig configures worker-side os-brick attachment. An empty configuration mounts no additional backend files.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"backendConfig": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"name",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "backendConfig optionally supplies up to 16 read-only Secret file sources to each os-brick sidecar. Source names must be unique; mount paths may be shared if filenames differ. Omission or an empty list mounts no additional files. Before rollout, the operator rejects missing or empty Secrets, unsafe filenames, and duplicate destination filenames. Sources may be updated without changing the mode.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(operatorv1.CinderBackendConfig{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			operatorv1.CinderBackendConfig{}.OpenAPIModelName()},
 	}
 }
 
@@ -56148,7 +56207,7 @@ func schema_openshift_api_operator_v1_ClusterCSIDriver(ref common.ReferenceCallb
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "ClusterCSIDriver object allows management and configuration of a CSI driver operator installed by default in OpenShift. Name of the object must be name of the CSI driver it operates. See CSIDriverName type for list of allowed values. With CinderCSIDirectAttach enabled, Cinder configuration and status are valid only on cinder.csi.openstack.org, which permits only omitted or Cinder configuration.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "ClusterCSIDriver object allows management and configuration of a CSI driver operator installed by default in OpenShift. Name of the object must be name of the CSI driver it operates. See CSIDriverName type for list of allowed values. With CinderCSIDirectAttach enabled, OpenStack Cinder configuration and Cinder status are valid only on cinder.csi.openstack.org, which permits only omitted or OpenStack driver configuration.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -64717,6 +64776,48 @@ func schema_openshift_api_operator_v1_OpenShiftSDNConfig(ref common.ReferenceCal
 				Required: []string{"mode"},
 			},
 		},
+	}
+}
+
+func schema_openshift_api_operator_v1_OpenStackCSIDriverConfigSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Description: "OpenStackCSIDriverConfigSpec configures an OpenStack CSI driver. Cinder selection requires cinder, which must be omitted for other types.",
+				Type:        []string{"object"},
+				Properties: map[string]spec.Schema{
+					"type": {
+						SchemaProps: spec.SchemaProps{
+							Description: "type is required and selects the OpenStack CSI driver. The only valid value is Cinder, which configures cinder.csi.openstack.org.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"cinder": {
+						SchemaProps: spec.SchemaProps{
+							Description: "cinder is required when type is Cinder and forbidden otherwise.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(operatorv1.CinderCSIDriverConfigSpec{}.OpenAPIModelName()),
+						},
+					},
+				},
+				Required: []string{"type"},
+			},
+			VendorExtensible: spec.VendorExtensible{
+				Extensions: spec.Extensions{
+					"x-kubernetes-unions": []interface{}{
+						map[string]interface{}{
+							"discriminator": "type",
+							"fields-to-discriminateBy": map[string]interface{}{
+								"cinder": "Cinder",
+							},
+						},
+					},
+				},
+			},
+		},
+		Dependencies: []string{
+			operatorv1.CinderCSIDriverConfigSpec{}.OpenAPIModelName()},
 	}
 }
 

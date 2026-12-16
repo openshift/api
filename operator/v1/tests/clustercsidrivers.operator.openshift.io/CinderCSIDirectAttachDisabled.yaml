@@ -20,7 +20,7 @@ tests:
       spec:
         logLevel: Normal
         operatorLogLevel: Normal
-  - name: Should reject the Cinder discriminator with the gate disabled
+  - name: Should reject the OpenStack discriminator with the gate disabled
     initial: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver
@@ -28,10 +28,14 @@ tests:
         name: cinder.csi.openstack.org
       spec:
         driverConfig:
-          driverType: Cinder
-          cinder:
-            attachMode: Direct
-    expectedError: 'Unsupported value: "Cinder"'
+          driverType: OpenStack
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
+    expectedError: 'Unsupported value: "OpenStack"'
   - name: Should prune gated Cinder configuration with the gate disabled
     initial: |
       apiVersion: operator.openshift.io/v1
@@ -41,8 +45,12 @@ tests:
       spec:
         driverConfig:
           driverType: ''
-          cinder:
-            attachMode: Direct
+          openstack:
+            type: Cinder
+            cinder:
+              attachment:
+                mode: Direct
+                direct: {}
     expected: |
       apiVersion: operator.openshift.io/v1
       kind: ClusterCSIDriver

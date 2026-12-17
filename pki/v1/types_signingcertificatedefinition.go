@@ -41,6 +41,19 @@ type SigningCertificateDefinitionSpec struct {
 	// Both its name and namespace are required.
 	// +required
 	Secret *SecretReference `json:"secret,omitempty"`
+
+	// issuer references the SigningCertificateDefinition whose live signing
+	// certificate is expected to issue this signer's certificate.
+	// It is optional; when omitted, this signer's certificate is expected to be
+	// self-signed, rooting a certificate chain.
+	// When present, this signer is an intermediate whose certificate is
+	// expected to be issued by the referenced definition's live material.
+	// Observed issuance is recorded on SigningCertificate.spec.issuer;
+	// controllers verify it matches this declared issuer before regenerating.
+	// Rotation orchestrators use these declared edges to resolve rotation
+	// scopes, stage rotation fan-out, and detect issuer cycles.
+	// +optional
+	Issuer *SigningCertificateDefinitionReference `json:"issuer,omitempty"`
 }
 
 // SigningCertificateDefinitionStatus defines the observed state of a signing certificate definition.
@@ -62,6 +75,7 @@ type SigningCertificateDefinitionStatus struct {
 	// When specified, must be at least 1.
 	// +optional
 	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:XValidation:rule="self >= oldSelf",message="nextSigningCertificateOrdinal must only increase"
 	NextSigningCertificateOrdinal int64 `json:"nextSigningCertificateOrdinal,omitempty"`
 }
 

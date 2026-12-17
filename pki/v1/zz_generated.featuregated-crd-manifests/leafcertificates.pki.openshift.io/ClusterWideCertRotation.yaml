@@ -55,49 +55,6 @@ spec:
                 maxLength: 256
                 minLength: 1
                 type: string
-              issuer:
-                description: |-
-                  issuer is reference to the signing certificate that issued this leaf certificate.
-                  issuer is optional.
-                  When omitted, we could not determine the issuer for this leaf certificate.
-                properties:
-                  signingCertificate:
-                    description: |-
-                      signingCertificate is a reference to the SigningCertificate that issued the certificate.
-                      signingCertificate is optional, and when omitted means that we do not know where the
-                      signing certificate that issued the certificate originated from.
-                    properties:
-                      name:
-                        description: |-
-                          name is the metadata.name of the upstream SigningCertificate.
-                          Must be between 1 and 253 characters and a lowercase RFC 1123
-                          subdomain: alphanumeric characters, '-' or '.', starting and ending
-                          with an alphanumeric character.
-                          This field is required.
-                        maxLength: 253
-                        minLength: 1
-                        type: string
-                        x-kubernetes-validations:
-                        - message: name must be a lowercase RFC 1123 subdomain
-                          rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
-                    required:
-                    - name
-                    type: object
-                  thumbprint:
-                    description: |-
-                      thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate.
-                      Must be exactly 64 characters drawn from 0-9 and a-f.
-                      thumbprint is required.
-                    maxLength: 64
-                    minLength: 64
-                    type: string
-                    x-kubernetes-validations:
-                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
-                        64 characters drawn from 0-9 and a-f'
-                      rule: self.matches('^[0-9a-f]{64}$')
-                required:
-                - thumbprint
-                type: object
               leafCertificateDefinition:
                 description: |-
                   leafCertificateDefinition is the required reference to the LeafCertificateDefinition
@@ -123,7 +80,7 @@ spec:
                 description: |-
                   thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
                   Must be exactly 64 characters drawn from 0-9 and a-f.
-                  When omitted, there is no certificate in the backing Secret.
+                  thumbprint is required.
                 maxLength: 64
                 minLength: 64
                 type: string
@@ -133,6 +90,7 @@ spec:
                   rule: self.matches('^[0-9a-f]{64}$')
             required:
             - leafCertificateDefinition
+            - thumbprint
             type: object
             x-kubernetes-validations:
             - message: spec is immutable
@@ -209,6 +167,48 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              issuer:
+                description: |-
+                  issuer is the verified issuer of this leaf certificate.
+                  issuer is optional.
+                properties:
+                  signingCertificate:
+                    description: |-
+                      signingCertificate is a reference to the SigningCertificate that issued the certificate.
+                      signingCertificate is optional.
+                      When omitted, there is not yet a SigningCertificate associated with the thumbprint.
+                    properties:
+                      name:
+                        description: |-
+                          name is the metadata.name of the upstream SigningCertificate.
+                          Must be between 1 and 253 characters and a lowercase RFC 1123
+                          subdomain: alphanumeric characters, '-' or '.', starting and ending
+                          with an alphanumeric character.
+                          This field is required.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                        x-kubernetes-validations:
+                        - message: name must be a lowercase RFC 1123 subdomain
+                          rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                    required:
+                    - name
+                    type: object
+                  thumbprint:
+                    description: |-
+                      thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate.
+                      Must be exactly 64 characters drawn from 0-9 and a-f.
+                      thumbprint is required.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                required:
+                - thumbprint
+                type: object
             type: object
         required:
         - spec

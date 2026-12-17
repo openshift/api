@@ -146,8 +146,10 @@ type CABundleDefinitionStatus struct {
 	// nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle.
 	// It is optional and defaults to zero when omitted.
 	// When specified, must be at least 1.
+	// Must only increase in value.
 	// +optional
 	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:XValidation:rule="self >= oldSelf",message="nextCABundleOrdinal must only increase"
 	NextCABundleOrdinal int64 `json:"nextCABundleOrdinal,omitempty"`
 }
 

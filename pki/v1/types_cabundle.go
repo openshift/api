@@ -55,7 +55,7 @@ type CABundleSpec struct {
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=64
 	// +optional
-	CertificateThumbprints []CABundleCertificateThumbprint `json:"certificateThumbprints,omitempty"`
+	CertificateThumbprints []SHA256Digest `json:"certificateThumbprints,omitempty"`
 
 	// thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
 	// the bundle: the individual lowercase hexadecimal SHA-256 DER
@@ -64,29 +64,24 @@ type CABundleSpec struct {
 	// to certificate order and duplicates within the bundle.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
 	// When omitted, the CABundle has no thumbprint (i.e no contents).
-	// +kubebuilder:validation:MinLength=64
-	// +kubebuilder:validation:MaxLength=64
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +optional
-	Thumbprint string `json:"thumbprint,omitempty"`
+	Thumbprint SHA256Digest `json:"thumbprint,omitempty"`
 }
 
 type CABundleCertificateThumbprint struct {
-	// source is a reference to the canonical source of this certificate.
-	// source is optional.
-	// When omitted, we don't have a reference for where this thumbprint
-	// originated from.
-	// +optional
-	Source *CABundleCertificateSource `json:"source,omitempty"`
+	// references is a list of references to the canonical sources of this certificate.
+	// references is required.
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=64
+	// +listType=atomic
+	// +required
+	References []CABundleCertificateSource `json:"references,omitempty"`
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
 	// thumbprint is required.
-	// +kubebuilder:validation:MinLength=64
-	// +kubebuilder:validation:MaxLength=64
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +required
-	Thumbprint string `json:"thumbprint,omitempty"`
+	Thumbprint SHA256Digest `json:"thumbprint,omitempty"`
 }
 
 // CABundleCertificateSource is a discriminated union declaring one upstream trust input
@@ -172,6 +167,19 @@ type CABundleStatus struct {
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=8
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
+
+	// sources is a mapping of certificateThumbprints to their canonical sources.
+	// sources is optional.
+	// When omitted, we have not mapped any certificateThumbprints to their
+	// canonical source. When a certificateThumbprints entry is missing from
+	// this list, that particular thumbprint does not yet have any identified
+	// canonical sources.
+	// +optional
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=64
+	// +listType=map
+	// +listMapKey=thumbprint
+	Sources []CABundleCertificateThumbprint `json:"sources,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

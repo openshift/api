@@ -63,7 +63,7 @@ tests:
             name: aggregator-bundle
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-    - name: Should be able to create a CABundle with certificate thumbprints and their sources
+    - name: Should be able to create a CABundle with certificate thumbprints
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
@@ -71,13 +71,8 @@ tests:
           caBundleDefinition:
             name: aggregator-bundle
           certificateThumbprints:
-          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          - source:
-              type: ConfigMap
-              configMap:
-                namespace: openshift-config
-                name: user-ca-bundle
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+          - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
@@ -85,27 +80,8 @@ tests:
           caBundleDefinition:
             name: aggregator-bundle
           certificateThumbprints:
-          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          - source:
-              type: ConfigMap
-              configMap:
-                namespace: openshift-config
-                name: user-ca-bundle
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-    - name: Should reject a certificate thumbprint entry without a thumbprint
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: CABundle
-        spec:
-          caBundleDefinition:
-            name: aggregator-bundle
-          certificateThumbprints:
-          - source:
-              type: ConfigMap
-              configMap:
-                namespace: openshift-config
-                name: user-ca-bundle
-      expectedError: "spec.certificateThumbprints[0].thumbprint: Required value"
+          - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
     - name: Should reject a certificate thumbprint entry that is not a lowercase hexadecimal digest
       initial: |
         apiVersion: pki.openshift.io/v1
@@ -114,46 +90,9 @@ tests:
           caBundleDefinition:
             name: aggregator-bundle
           certificateThumbprints:
-          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          - thumbprint: g3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-      expectedError: "spec.certificateThumbprints[1].thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-    - name: Should reject a certificate thumbprint source without a type
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: CABundle
-        spec:
-          caBundleDefinition:
-            name: aggregator-bundle
-          certificateThumbprints:
-          - source: {}
-            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-      expectedError: "spec.certificateThumbprints[0].source.type: Required value"
-    - name: Should reject a SigningCertificate source without signingCertificate
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: CABundle
-        spec:
-          caBundleDefinition:
-            name: aggregator-bundle
-          certificateThumbprints:
-          - source:
-              type: SigningCertificate
-            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-      expectedError: "spec.certificateThumbprints[0].source: Invalid value: \"object\": signingCertificate is required when type is SigningCertificate, and forbidden otherwise"
-    - name: Should reject a source member that does not match the source type
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: CABundle
-        spec:
-          caBundleDefinition:
-            name: aggregator-bundle
-          certificateThumbprints:
-          - source:
-              type: ConfigMap
-              caBundle:
-                name: aggregator-bundle
-            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-      expectedError: "spec.certificateThumbprints[0].source: Invalid value: \"object\": caBundle is required when type is CABundle, and forbidden otherwise"
+          - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          - g3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec.certificateThumbprints[1]: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
   onUpdate:
     - name: Should reject changing the thumbprint of an existing CABundle
       initial: |
@@ -170,6 +109,25 @@ tests:
           caBundleDefinition:
             name: aggregator-bundle
           thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+    - name: Should reject changing the certificateThumbprints of an existing CABundle
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          certificateThumbprints:
+          - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          certificateThumbprints:
+          - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should reject dropping the thumbprint of an existing CABundle
       initial: |
@@ -275,4 +233,202 @@ tests:
             reason: ErrorOccurred
             message: cabundle unresolved
             lastTransitionTime: "2026-01-02T00:00:00Z"
+      expectedStatusError: "Duplicate value"
+    - name: Should be able to write certificate thumbprint sources to the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+            references:
+            - type: SigningCertificate
+              signingCertificate:
+                name: etcd-signer-1
+            - type: ConfigMap
+              configMap:
+                namespace: openshift-config
+                name: user-ca-bundle
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: CABundle
+              caBundle:
+                name: aggregator-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+            references:
+            - type: SigningCertificate
+              signingCertificate:
+                name: etcd-signer-1
+            - type: ConfigMap
+              configMap:
+                namespace: openshift-config
+                name: user-ca-bundle
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: CABundle
+              caBundle:
+                name: aggregator-bundle
+    - name: Should reject a source mapping without a thumbprint in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - references:
+            - type: ConfigMap
+              configMap:
+                namespace: openshift-config
+                name: user-ca-bundle
+      expectedStatusError: "status.sources[0].thumbprint: Required value"
+    - name: Should reject a source mapping without references in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedStatusError: "status.sources[0].references: Required value"
+    - name: Should reject a source reference without a type in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - configMap:
+                namespace: openshift-config
+                name: user-ca-bundle
+      expectedStatusError: "status.sources[0].references[0].type: Required value"
+    - name: Should reject a SigningCertificate source reference without signingCertificate in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: SigningCertificate
+      expectedStatusError: "status.sources[0].references[0]: Invalid value: \"object\": signingCertificate is required when type is SigningCertificate, and forbidden otherwise"
+    - name: Should reject a source reference member that does not match the source type in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: ConfigMap
+              caBundle:
+                name: aggregator-bundle
+      expectedStatusError: "status.sources[0].references[0]: Invalid value: \"object\": caBundle is required when type is CABundle, and forbidden otherwise"
+    - name: Should reject a source reference with an invalid name in the CABundle status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: SigningCertificate
+              signingCertificate:
+                name: Invalid_Name
+      expectedStatusError: "status.sources[0].references[0].signingCertificate.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject duplicate thumbprint keys in the CABundle status sources
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+        status:
+          sources:
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: ConfigMap
+              configMap:
+                namespace: openshift-config
+                name: user-ca-bundle
+          - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            references:
+            - type: CABundle
+              caBundle:
+                name: aggregator-bundle
       expectedStatusError: "Duplicate value"

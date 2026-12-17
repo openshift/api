@@ -69,6 +69,7 @@ type LeafCertificateDefinitionStatus struct {
 	// When specified, must be at least 1.
 	// +optional
 	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:XValidation:rule="self >= oldSelf",message="nextLeafCertificateOrdinal must only increase"
 	NextLeafCertificateOrdinal int64 `json:"nextLeafCertificateOrdinal,omitempty"`
 }
 

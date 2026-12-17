@@ -72125,10 +72125,22 @@ func schema_openshift_api_pki_v1_CABundleCertificateThumbprint(ref common.Refere
 			SchemaProps: spec.SchemaProps{
 				Type: []string{"object"},
 				Properties: map[string]spec.Schema{
-					"source": {
+					"references": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "atomic",
+							},
+						},
 						SchemaProps: spec.SchemaProps{
-							Description: "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
-							Ref:         ref(pkiv1.CABundleCertificateSource{}.OpenAPIModelName()),
+							Description: "references is a list of references to the canonical sources of this certificate. references is required.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.CABundleCertificateSource{}.OpenAPIModelName()),
+									},
+								},
+							},
 						},
 					},
 					"thumbprint": {
@@ -72139,7 +72151,7 @@ func schema_openshift_api_pki_v1_CABundleCertificateThumbprint(ref common.Refere
 						},
 					},
 				},
-				Required: []string{"thumbprint"},
+				Required: []string{"references", "thumbprint"},
 			},
 		},
 		Dependencies: []string{
@@ -72392,7 +72404,7 @@ func schema_openshift_api_pki_v1_CABundleDefinitionStatus(ref common.ReferenceCa
 					},
 					"nextCABundleOrdinal": {
 						SchemaProps: spec.SchemaProps{
-							Description: "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+							Description: "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1. Must only increase in value.",
 							Type:        []string{"integer"},
 							Format:      "int64",
 						},
@@ -72501,7 +72513,8 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{
 									SchemaProps: spec.SchemaProps{
-										Ref: ref(pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName()),
+										Type:   []string{"string"},
+										Format: "",
 									},
 								},
 							},
@@ -72519,7 +72532,7 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 			},
 		},
 		Dependencies: []string{
-			pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName(), pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()},
+			pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -72551,11 +72564,32 @@ func schema_openshift_api_pki_v1_CABundleStatus(ref common.ReferenceCallback) co
 							},
 						},
 					},
+					"sources": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-map-keys": []interface{}{
+									"thumbprint",
+								},
+								"x-kubernetes-list-type": "map",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "sources is a mapping of certificateThumbprints to their canonical sources. sources is optional. When omitted, we have not mapped any certificateThumbprints to their canonical source. When a certificateThumbprints entry is missing from this list, that particular thumbprint does not yet have any identified canonical sources.",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Ref: ref(pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName()),
+									},
+								},
+							},
+						},
+					},
 				},
 			},
 		},
 		Dependencies: []string{
-			metav1.Condition{}.OpenAPIModelName()},
+			pkiv1.CABundleCertificateThumbprint{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -72596,7 +72630,7 @@ func schema_openshift_api_pki_v1_IssuerThumbprint(ref common.ReferenceCallback) 
 				Properties: map[string]spec.Schema{
 					"signingCertificate": {
 						SchemaProps: spec.SchemaProps{
-							Description: "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
+							Description: "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional. When omitted, there is not yet a SigningCertificate associated with the thumbprint.",
 							Ref:         ref(pkiv1.SigningCertificateReference{}.OpenAPIModelName()),
 						},
 					},
@@ -72928,23 +72962,17 @@ func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallbac
 					},
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"issuer": {
-						SchemaProps: spec.SchemaProps{
-							Description: "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
-							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"leafCertificateDefinition"},
+				Required: []string{"leafCertificateDefinition", "thumbprint"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()},
+			pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -72976,11 +73004,17 @@ func schema_openshift_api_pki_v1_LeafCertificateStatus(ref common.ReferenceCallb
 							},
 						},
 					},
+					"issuer": {
+						SchemaProps: spec.SchemaProps{
+							Description: "issuer is the verified issuer of this leaf certificate. issuer is optional.",
+							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
+						},
+					},
 				},
 			},
 		},
 		Dependencies: []string{
-			metav1.Condition{}.OpenAPIModelName()},
+			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 
@@ -73194,12 +73228,18 @@ func schema_openshift_api_pki_v1_SigningCertificateDefinitionSpec(ref common.Ref
 							Ref:         ref(pkiv1.SecretReference{}.OpenAPIModelName()),
 						},
 					},
+					"issuer": {
+						SchemaProps: spec.SchemaProps{
+							Description: "issuer references the SigningCertificateDefinition whose live signing certificate is expected to issue this signer's certificate. It is optional; when omitted, this signer's certificate is expected to be self-signed, rooting a certificate chain. When present, this signer is an intermediate whose certificate is expected to be issued by the referenced definition's live material. Observed issuance is recorded on SigningCertificate.spec.issuer; controllers verify it matches this declared issuer before regenerating. Rotation orchestrators use these declared edges to resolve rotation scopes, stage rotation fan-out, and detect issuer cycles.",
+							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
+						},
+					},
 				},
 				Required: []string{"secret"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.SecretReference{}.OpenAPIModelName()},
+			pkiv1.SecretReference{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -73339,23 +73379,17 @@ func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCall
 					},
 					"thumbprint": {
 						SchemaProps: spec.SchemaProps{
-							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+							Description: "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
 					},
-					"issuer": {
-						SchemaProps: spec.SchemaProps{
-							Description: "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
-							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
-						},
-					},
 				},
-				Required: []string{"signingCertificateDefinition"},
+				Required: []string{"signingCertificateDefinition", "thumbprint"},
 			},
 		},
 		Dependencies: []string{
-			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
+			pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -73387,11 +73421,17 @@ func schema_openshift_api_pki_v1_SigningCertificateStatus(ref common.ReferenceCa
 							},
 						},
 					},
+					"issuer": {
+						SchemaProps: spec.SchemaProps{
+							Description: "issuer is the verified issuer of this signing certificate. issuer is optional.\n\nSelf-signed signing certificates will never have this field set.",
+							Ref:         ref(pkiv1.IssuerThumbprint{}.OpenAPIModelName()),
+						},
+					},
 				},
 			},
 		},
 		Dependencies: []string{
-			metav1.Condition{}.OpenAPIModelName()},
+			pkiv1.IssuerThumbprint{}.OpenAPIModelName(), metav1.Condition{}.OpenAPIModelName()},
 	}
 }
 

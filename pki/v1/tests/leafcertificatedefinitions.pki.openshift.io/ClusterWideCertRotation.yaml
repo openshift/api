@@ -198,3 +198,27 @@ tests:
             message: issuer secret missing
             lastTransitionTime: "2026-01-02T00:00:00Z"
       expectedStatusError: "Duplicate value"
+    - name: Should reject decreasing the next leaf certificate ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificateDefinition
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          secret:
+            namespace: workload-namespace
+            name: leaf-cert-secret
+        status:
+          nextLeafCertificateOrdinal: 2
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificateDefinition
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          secret:
+            namespace: workload-namespace
+            name: leaf-cert-secret
+        status:
+          nextLeafCertificateOrdinal: 1
+      expectedStatusError: "status.nextLeafCertificateOrdinal: Invalid value: \"integer\": nextLeafCertificateOrdinal must only increase"

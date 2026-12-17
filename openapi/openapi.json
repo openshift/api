@@ -41605,12 +41605,17 @@
     "com.github.openshift.api.pki.v1.CABundleCertificateThumbprint": {
       "type": "object",
       "required": [
+        "references",
         "thumbprint"
       ],
       "properties": {
-        "source": {
-          "description": "source is a reference to the canonical source of this certificate. source is optional. When omitted, we don't have a reference for where this thumbprint originated from.",
-          "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleCertificateSource"
+        "references": {
+          "description": "references is a list of references to the canonical sources of this certificate. references is required.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleCertificateSource"
+          },
+          "x-kubernetes-list-type": "atomic"
         },
         "thumbprint": {
           "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
@@ -41763,7 +41768,7 @@
           "x-kubernetes-list-type": "map"
         },
         "nextCABundleOrdinal": {
-          "description": "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1.",
+          "description": "nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle. It is optional and defaults to zero when omitted. When specified, must be at least 1. Must only increase in value.",
           "type": "integer",
           "format": "int64"
         }
@@ -41826,7 +41831,7 @@
           "description": "certificateThumbprints is the set of thumbprints and, optionally, their source that are present within this CA bundle. When set, must have at least 1 entry and must not exceed 64 entries. certificateThumbprints is optional. When omitted, there are not certificates in the bundle.",
           "type": "array",
           "items": {
-            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleCertificateThumbprint"
+            "type": "string"
           },
           "x-kubernetes-list-type": "atomic"
         },
@@ -41848,6 +41853,17 @@
           },
           "x-kubernetes-list-map-keys": [
             "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "sources": {
+          "description": "sources is a mapping of certificateThumbprints to their canonical sources. sources is optional. When omitted, we have not mapped any certificateThumbprints to their canonical source. When a certificateThumbprints entry is missing from this list, that particular thumbprint does not yet have any identified canonical sources.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.pki.v1.CABundleCertificateThumbprint"
+          },
+          "x-kubernetes-list-map-keys": [
+            "thumbprint"
           ],
           "x-kubernetes-list-type": "map"
         }
@@ -41879,7 +41895,7 @@
       ],
       "properties": {
         "signingCertificate": {
-          "description": "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional, and when omitted means that we do not know where the signing certificate that issued the certificate originated from.",
+          "description": "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional. When omitted, there is not yet a SigningCertificate associated with the thumbprint.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateReference"
         },
         "thumbprint": {
@@ -42063,23 +42079,20 @@
       "description": "LeafCertificateSpec defines the observed state of a certificate.",
       "type": "object",
       "required": [
-        "leafCertificateDefinition"
+        "leafCertificateDefinition",
+        "thumbprint"
       ],
       "properties": {
         "algorithm": {
           "description": "algorithm specifies the observed algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
           "type": "string"
         },
-        "issuer": {
-          "description": "issuer is reference to the signing certificate that issued this leaf certificate. issuer is optional. When omitted, we could not determine the issuer for this leaf certificate.",
-          "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
-        },
         "leafCertificateDefinition": {
           "description": "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.LeafCertificateDefinitionReference"
         },
         "thumbprint": {
-          "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+          "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
           "type": "string"
         }
       }
@@ -42098,6 +42111,10 @@
             "type"
           ],
           "x-kubernetes-list-type": "map"
+        },
+        "issuer": {
+          "description": "issuer is the verified issuer of this leaf certificate. issuer is optional.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
         }
       }
     },
@@ -42228,6 +42245,10 @@
         "secret"
       ],
       "properties": {
+        "issuer": {
+          "description": "issuer references the SigningCertificateDefinition whose live signing certificate is expected to issue this signer's certificate. It is optional; when omitted, this signer's certificate is expected to be self-signed, rooting a certificate chain. When present, this signer is an intermediate whose certificate is expected to be issued by the referenced definition's live material. Observed issuance is recorded on SigningCertificate.spec.issuer; controllers verify it matches this declared issuer before regenerating. Rotation orchestrators use these declared edges to resolve rotation scopes, stage rotation fan-out, and detect issuer cycles.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
+        },
         "secret": {
           "description": "secret is the required reference to the Secret containing the signing certificate. Both its name and namespace are required.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SecretReference"
@@ -42302,23 +42323,20 @@
       "description": "SigningCertificateSpec defines the observed state of a signing certificate.",
       "type": "object",
       "required": [
-        "signingCertificateDefinition"
+        "signingCertificateDefinition",
+        "thumbprint"
       ],
       "properties": {
         "algorithm": {
           "description": "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
           "type": "string"
         },
-        "issuer": {
-          "description": "issuer is reference to the signing certificate that issued this signing certificate. issuer is optional. When omitted, this signing certificate is a self-signed signing certificate. When present, this signing certificate is an intermediate signing certificate.",
-          "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
-        },
         "signingCertificateDefinition": {
           "description": "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateDefinitionReference"
         },
         "thumbprint": {
-          "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, there is no certificate in the backing Secret.",
+          "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
           "type": "string"
         }
       }
@@ -42337,6 +42355,10 @@
             "type"
           ],
           "x-kubernetes-list-type": "map"
+        },
+        "issuer": {
+          "description": "issuer is the verified issuer of this signing certificate. issuer is optional.\n\nSelf-signed signing certificates will never have this field set.",
+          "$ref": "#/definitions/com.github.openshift.api.pki.v1.IssuerThumbprint"
         }
       }
     },

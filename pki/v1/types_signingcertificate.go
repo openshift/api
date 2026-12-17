@@ -55,19 +55,9 @@ type SigningCertificateSpec struct {
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
-	// When omitted, there is no certificate in the backing Secret.
-	// +kubebuilder:validation:MinLength=64
-	// +kubebuilder:validation:MaxLength=64
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-	// +optional
-	Thumbprint string `json:"thumbprint,omitempty"`
-
-	// issuer is reference to the signing certificate that issued this signing certificate.
-	// issuer is optional.
-	// When omitted, this signing certificate is a self-signed signing certificate.
-	// When present, this signing certificate is an intermediate signing certificate.
-	// +optional
-	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
+	// thumbprint is required.
+	// +required
+	Thumbprint SHA256Digest `json:"thumbprint,omitempty"`
 }
 
 // SigningCertStatus defines the observed state of a signing certificate.
@@ -83,6 +73,14 @@ type SigningCertificateStatus struct {
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=8
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
+
+	// issuer is the verified issuer of this signing certificate.
+	// issuer is optional.
+	//
+	// Self-signed signing certificates will never have this field set.
+	//
+	// +optional
+	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

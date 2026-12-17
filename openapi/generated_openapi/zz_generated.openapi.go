@@ -28022,7 +28022,7 @@ func schema_openshift_api_config_v1alpha1_RelabelConfig(ref common.ReferenceCall
 					},
 					"regex": {
 						SchemaProps: spec.SchemaProps{
-							Description: "regex is the regular expression to match against the concatenated source label values. Must be a valid RE2 regular expression (https://github.com/google/re2/wiki/Syntax). When omitted, this means no opinion and the platform is left to choose a reasonable default, which is subject to change over time. The default value is \"(.*)\" to match everything. Must be between 1 and 8192 characters in length when specified.",
+							Description: "regex is the regular expression to match against the concatenated source label values. Must be a valid RE2 regular expression (https://github.com/google/re2/wiki/Syntax). The expression is anchored at both ends, so it must match the whole concatenated value. When omitted, this means no opinion and the platform is left to choose a reasonable default, which is subject to change over time. The default value is \"(.*)\" to match everything. An empty string is allowed and differs from omitting the field: it matches only when the joined source label values are empty, for example when a single source label is absent or empty. Must be at most 8192 characters in length.",
 							Type:        []string{"string"},
 							Format:      "",
 						},

@@ -86,16 +86,17 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                  "MLDSA" is a valid value as well.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
-                                enum:
-                                - RSA
-                                - ECDSA
+
+                                  When set to MLDSA, the mldsa field must be specified. The generated key
+                                  uses ML-DSA with the configured parameter set.
                                 type: string
                               ecdsa:
                                 description: |-
@@ -172,16 +173,17 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                  "MLDSA" is a valid value as well.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
-                                enum:
-                                - RSA
-                                - ECDSA
+
+                                  When set to MLDSA, the mldsa field must be specified. The generated key
+                                  uses ML-DSA with the configured parameter set.
                                 type: string
                               ecdsa:
                                 description: |-
@@ -259,16 +261,17 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                  "MLDSA" is a valid value as well.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
-                                enum:
-                                - RSA
-                                - ECDSA
+
+                                  When set to MLDSA, the mldsa field must be specified. The generated key
+                                  uses ML-DSA with the configured parameter set.
                                 type: string
                               ecdsa:
                                 description: |-
@@ -346,16 +349,17 @@ spec:
                               algorithm:
                                 description: |-
                                   algorithm specifies the key generation algorithm.
-                                  Valid values are "RSA" and "ECDSA".
+                                  Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                  "MLDSA" is a valid value as well.
 
                                   When set to RSA, the rsa field must be specified and the generated key
                                   will be an RSA key with the configured key size.
 
                                   When set to ECDSA, the ecdsa field must be specified and the generated key
                                   will be an ECDSA key using the configured elliptic curve.
-                                enum:
-                                - RSA
-                                - ECDSA
+
+                                  When set to MLDSA, the mldsa field must be specified. The generated key
+                                  uses ML-DSA with the configured parameter set.
                                 type: string
                               ecdsa:
                                 description: |-
@@ -477,16 +481,17 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                              "MLDSA" is a valid value as well.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
-                            enum:
-                            - RSA
-                            - ECDSA
+
+                              When set to MLDSA, the mldsa field must be specified. The generated key
+                              uses ML-DSA with the configured parameter set.
                             type: string
                           ecdsa:
                             description: |-
@@ -560,16 +565,17 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                              "MLDSA" is a valid value as well.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
-                            enum:
-                            - RSA
-                            - ECDSA
+
+                              When set to MLDSA, the mldsa field must be specified. The generated key
+                              uses ML-DSA with the configured parameter set.
                             type: string
                           ecdsa:
                             description: |-
@@ -644,16 +650,17 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                              "MLDSA" is a valid value as well.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
-                            enum:
-                            - RSA
-                            - ECDSA
+
+                              When set to MLDSA, the mldsa field must be specified. The generated key
+                              uses ML-DSA with the configured parameter set.
                             type: string
                           ecdsa:
                             description: |-
@@ -733,16 +740,17 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                "MLDSA" is a valid value as well.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
-                              enum:
-                              - RSA
-                              - ECDSA
+
+                                When set to MLDSA, the mldsa field must be specified. The generated key
+                                uses ML-DSA with the configured parameter set.
                               type: string
                             ecdsa:
                               description: |-
@@ -842,16 +850,17 @@ spec:
                           algorithm:
                             description: |-
                               algorithm specifies the key generation algorithm.
-                              Valid values are "RSA" and "ECDSA".
+                              Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                              "MLDSA" is a valid value as well.
 
                               When set to RSA, the rsa field must be specified and the generated key
                               will be an RSA key with the configured key size.
 
                               When set to ECDSA, the ecdsa field must be specified and the generated key
                               will be an ECDSA key using the configured elliptic curve.
-                            enum:
-                            - RSA
-                            - ECDSA
+
+                              When set to MLDSA, the mldsa field must be specified. The generated key
+                              uses ML-DSA with the configured parameter set.
                             type: string
                           ecdsa:
                             description: |-
@@ -944,16 +953,17 @@ spec:
                             algorithm:
                               description: |-
                                 algorithm specifies the key generation algorithm.
-                                Valid values are "RSA" and "ECDSA".
+                                Valid values are "RSA" and "ECDSA". When the "ConfigurablePKIWithMLDSA" gate is enabled,
+                                "MLDSA" is a valid value as well.
 
                                 When set to RSA, the rsa field must be specified and the generated key
                                 will be an RSA key with the configured key size.
 
                                 When set to ECDSA, the ecdsa field must be specified and the generated key
                                 will be an ECDSA key using the configured elliptic curve.
-                              enum:
-                              - RSA
-                              - ECDSA
+
+                                When set to MLDSA, the mldsa field must be specified. The generated key
+                                uses ML-DSA with the configured parameter set.
                               type: string
                             ecdsa:
                               description: |-

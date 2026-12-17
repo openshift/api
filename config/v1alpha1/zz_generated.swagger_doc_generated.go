@@ -927,9 +927,10 @@ func (PKIECDSAKeyConfig) SwaggerDoc() map[string]string {
 
 var map_PKIKeyConfig = map[string]string{
 	"":          "PKIKeyConfig specifies cryptographic parameters for key generation.",
-	"algorithm": "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\".\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.",
+	"algorithm": "algorithm specifies the key generation algorithm. Valid values are \"RSA\" and \"ECDSA\". When the \"ConfigurablePKIWithMLDSA\" gate is enabled, \"MLDSA\" is a valid value as well.\n\nWhen set to RSA, the rsa field must be specified and the generated key will be an RSA key with the configured key size.\n\nWhen set to ECDSA, the ecdsa field must be specified and the generated key will be an ECDSA key using the configured elliptic curve.\n\nWhen set to MLDSA, the mldsa field must be specified. The generated key uses ML-DSA with the configured parameter set.",
 	"rsa":       "rsa specifies RSA key parameters. Required when algorithm is RSA, and forbidden otherwise.",
 	"ecdsa":     "ecdsa specifies ECDSA key parameters. Required when algorithm is ECDSA, and forbidden otherwise.",
+	"mldsa":     "mldsa specifies ML-DSA key parameters. Required when algorithm is MLDSA, and forbidden otherwise.",
 }
 
 func (PKIKeyConfig) SwaggerDoc() map[string]string {
@@ -953,6 +954,15 @@ var map_PKIList = map[string]string{
 
 func (PKIList) SwaggerDoc() map[string]string {
 	return map_PKIList
+}
+
+var map_PKIMLDSAKeyConfig = map[string]string{
+	"":             "PKIMLDSAKeyConfig specifies parameters for ML-DSA key generation.",
+	"parameterSet": "parameterSet selects the ML-DSA parameter set used to generate the key. This field is required. Valid values are \"MLDSA44\", \"MLDSA65\", and \"MLDSA87\".",
+}
+
+func (PKIMLDSAKeyConfig) SwaggerDoc() map[string]string {
+	return map_PKIMLDSAKeyConfig
 }
 
 var map_PKINamedCertificateConfig = map[string]string{

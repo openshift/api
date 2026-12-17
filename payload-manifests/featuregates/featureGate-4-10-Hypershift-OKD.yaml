@@ -122,6 +122,9 @@
                         "name": "ConfigurablePKI"
                     },
                     {
+                        "name": "ConfigurablePKIWithMLDSA"
+                    },
+                    {
                         "name": "ControllerManagerConfig"
                     },
                     {

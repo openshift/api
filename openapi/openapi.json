@@ -36258,7 +36258,8 @@
             "$ref": "#/definitions/com.github.openshift.api.operator.v1.AdditionalNetworkDefinition"
           },
           "x-kubernetes-list-map-keys": [
-            "name"
+            "name",
+            "namespace"
           ],
           "x-kubernetes-list-type": "map"
         },

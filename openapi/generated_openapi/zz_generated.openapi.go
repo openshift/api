@@ -63179,6 +63179,7 @@ func schema_openshift_api_operator_v1_NetworkSpec(ref common.ReferenceCallback) 
 							Extensions: spec.Extensions{
 								"x-kubernetes-list-map-keys": []interface{}{
 									"name",
+									"namespace",
 								},
 								"x-kubernetes-list-type": "map",
 							},

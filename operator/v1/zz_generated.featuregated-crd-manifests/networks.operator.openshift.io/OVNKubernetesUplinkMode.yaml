@@ -62,6 +62,7 @@ spec:
                         This must be unique.
                       type: string
                     namespace:
+                      default: default
                       description: |-
                         namespace is the namespace of the network. This will be populated in the resulting CRD
                         If not given the network will be created in the default namespace.
@@ -177,6 +178,7 @@ spec:
                 type: array
                 x-kubernetes-list-map-keys:
                 - name
+                - namespace
                 x-kubernetes-list-type: map
               additionalRoutingCapabilities:
                 description: |-

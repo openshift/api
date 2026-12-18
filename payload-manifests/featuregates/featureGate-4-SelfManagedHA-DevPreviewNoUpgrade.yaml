@@ -250,9 +250,6 @@
                         "name": "IngressControllerLBSecurityGroupsAWS"
                     },
                     {
-                        "name": "IngressControllerMultipleHAProxyVersions"
-                    },
-                    {
                         "name": "IngressControllerResourceConfiguration"
                     },
                     {

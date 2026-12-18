@@ -129,6 +129,9 @@
                         "name": "GatewayAPIController"
                     },
                     {
+                        "name": "GatewayAPIManagementMode"
+                    },
+                    {
                         "name": "HardwareSpeed"
                     },
                     {

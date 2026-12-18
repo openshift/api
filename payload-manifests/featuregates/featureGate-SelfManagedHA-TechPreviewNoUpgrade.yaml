@@ -179,6 +179,9 @@
                         "name": "GatewayAPIController"
                     },
                     {
+                        "name": "GatewayAPIManagementMode"
+                    },
+                    {
                         "name": "GatewayAPIWithoutOLM"
                     },
                     {

@@ -46,6 +46,35 @@ spec:
             description: spec is the required desired configuration of the signing
               certificate definition.
             properties:
+              issuer:
+                description: |-
+                  issuer references the SigningCertificateDefinition whose live signing
+                  certificate is expected to issue this signer's certificate.
+                  It is optional; when omitted, this signer's certificate is expected to be
+                  self-signed, rooting a certificate chain.
+                  When present, this signer is an intermediate whose certificate is
+                  expected to be issued by the referenced definition's live material.
+                  Observed issuance is recorded on SigningCertificate.spec.issuer;
+                  controllers verify it matches this declared issuer before regenerating.
+                  Rotation orchestrators use these declared edges to resolve rotation
+                  scopes, stage rotation fan-out, and detect issuer cycles.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the upstream SigningCertificateDefinition.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                      This field is required.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
               secret:
                 description: |-
                   secret is the required reference to the Secret containing the signing certificate.
@@ -165,6 +194,9 @@ spec:
                 format: int64
                 minimum: 1
                 type: integer
+                x-kubernetes-validations:
+                - message: nextSigningCertificateOrdinal must only increase
+                  rule: self >= oldSelf
             type: object
         required:
         - spec

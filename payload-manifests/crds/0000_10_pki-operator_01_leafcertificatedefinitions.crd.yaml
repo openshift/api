@@ -189,6 +189,9 @@ spec:
                 format: int64
                 minimum: 1
                 type: integer
+                x-kubernetes-validations:
+                - message: nextLeafCertificateOrdinal must only increase
+                  rule: self >= oldSelf
             type: object
         required:
         - spec

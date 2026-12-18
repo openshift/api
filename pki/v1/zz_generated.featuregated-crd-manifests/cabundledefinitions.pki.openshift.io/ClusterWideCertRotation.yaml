@@ -303,9 +303,13 @@ spec:
                   nextCABundleOrdinal is the ordinal to use for the next certificate authority bundle.
                   It is optional and defaults to zero when omitted.
                   When specified, must be at least 1.
+                  Must only increase in value.
                 format: int64
                 minimum: 1
                 type: integer
+                x-kubernetes-validations:
+                - message: nextCABundleOrdinal must only increase
+                  rule: self >= oldSelf
             type: object
         required:
         - spec

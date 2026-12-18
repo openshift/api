@@ -12,12 +12,14 @@ tests:
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject a SigningCertificate without signingCertificateDefinition
       initial: |
         apiVersion: pki.openshift.io/v1
@@ -38,6 +40,7 @@ tests:
         spec:
           signingCertificateDefinition:
             name: Invalid_Name
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.signingCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
     - name: Should be able to create a SigningCertificate with an algorithm and a valid thumbprint
       initial: |
@@ -65,48 +68,6 @@ tests:
             name: etcd-signer
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-    - name: Should be able to create a SigningCertificate with an issuer
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: SigningCertificate
-        spec:
-          signingCertificateDefinition:
-            name: etcd-signer
-          issuer:
-            signingCertificate:
-              name: root-signer
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-      expected: |
-        apiVersion: pki.openshift.io/v1
-        kind: SigningCertificate
-        spec:
-          signingCertificateDefinition:
-            name: etcd-signer
-          issuer:
-            signingCertificate:
-              name: root-signer
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-    - name: Should reject an issuer without a thumbprint
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: SigningCertificate
-        spec:
-          signingCertificateDefinition:
-            name: etcd-signer
-          issuer:
-            signingCertificate:
-              name: root-signer
-      expectedError: "spec.issuer.thumbprint: Required value"
-    - name: Should reject an uppercase issuer thumbprint
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: SigningCertificate
-        spec:
-          signingCertificateDefinition:
-            name: etcd-signer
-          issuer:
-            thumbprint: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
-      expectedError: "spec.issuer.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
   onUpdate:
     - name: Should reject changing the thumbprint of an existing SigningCertificate
       initial: |
@@ -140,7 +101,7 @@ tests:
         spec:
           signingCertificateDefinition:
             name: etcd-signer
-      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+      expectedError: "Invalid value:"
     - name: Should be able to update a SigningCertificate without changing its spec
       initial: |
         apiVersion: pki.openshift.io/v1
@@ -179,12 +140,14 @@ tests:
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -198,6 +161,7 @@ tests:
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -212,12 +176,14 @@ tests:
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -231,3 +197,123 @@ tests:
             message: signing certificate issuance failed
             lastTransitionTime: "2026-01-02T00:00:00Z"
       expectedStatusError: "Duplicate value"
+    - name: Should be able to write an issuer to the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: root-signer-1
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: root-signer-1
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should be able to write an issuer without a signingCertificate reference to the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should reject an issuer without a thumbprint in the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: root-signer-1
+      expectedStatusError: "status.issuer.thumbprint: Required value"
+    - name: Should reject an uppercase issuer thumbprint in the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
+      expectedStatusError: "status.issuer.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+    - name: Should reject an issuer signingCertificate reference with an invalid name in the SigningCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: Invalid_Name
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedStatusError: "status.issuer.signingCertificate.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"

@@ -12,17 +12,20 @@ tests:
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject a LeafCertificate without leafCertificateDefinition
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
-        spec: {}
+        spec:
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition: Required value"
     - name: Should reject a LeafCertificate without leafCertificateDefinition.name
       initial: |
@@ -30,6 +33,7 @@ tests:
         kind: LeafCertificate
         spec:
           leafCertificateDefinition: {}
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition.name: Required value"
     - name: Should reject a leafCertificateDefinition with an invalid name
       initial: |
@@ -38,8 +42,17 @@ tests:
         spec:
           leafCertificateDefinition:
             name: Invalid_Name
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
-    - name: Should be able to create a LeafCertificate with valid thumbprints
+    - name: Should reject a LeafCertificate without a thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+      expectedError: "spec.thumbprint: Required value"
+    - name: Should be able to create a LeafCertificate with an algorithm and a valid thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
@@ -48,10 +61,6 @@ tests:
             name: api-server-cert
           algorithm: ECDSAP256
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          issuer:
-            signingCertificate:
-              name: etcd-signer-1
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
@@ -60,10 +69,6 @@ tests:
             name: api-server-cert
           algorithm: ECDSAP256
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          issuer:
-            signingCertificate:
-              name: etcd-signer-1
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
     - name: Should reject an uppercase thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
@@ -73,27 +78,6 @@ tests:
             name: api-server-cert
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-    - name: Should reject an uppercase issuer thumbprint
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: LeafCertificate
-        spec:
-          leafCertificateDefinition:
-            name: api-server-cert
-          issuer:
-            thumbprint: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
-      expectedError: "spec.issuer.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-    - name: Should reject an issuer without a thumbprint
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: LeafCertificate
-        spec:
-          leafCertificateDefinition:
-            name: api-server-cert
-          issuer:
-            signingCertificate:
-              name: etcd-signer-1
-      expectedError: "spec.issuer.thumbprint: Required value"
   onUpdate:
     - name: Should reject changing the thumbprint of an existing LeafCertificate
       initial: |
@@ -103,8 +87,6 @@ tests:
           leafCertificateDefinition:
             name: api-server-cert
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-          issuer:
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
@@ -112,10 +94,25 @@ tests:
           leafCertificateDefinition:
             name: api-server-cert
           thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-          issuer:
-            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
-    - name: Should reject dropping the thumbprint of an existing LeafCertificate
+    - name: Should reject dropping the algorithm of an existing LeafCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          algorithm: ECDSAP256
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+    - name: Should be able to write conditions to the LeafCertificate status
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
@@ -129,20 +126,7 @@ tests:
         spec:
           leafCertificateDefinition:
             name: api-server-cert
-      expectedError: "spec: Invalid value: \"object\": spec is immutable"
-    - name: Should be able to write conditions to the LeafCertificate status
-      initial: |
-        apiVersion: pki.openshift.io/v1
-        kind: LeafCertificate
-        spec:
-          leafCertificateDefinition:
-            name: api-server-cert
-      updated: |
-        apiVersion: pki.openshift.io/v1
-        kind: LeafCertificate
-        spec:
-          leafCertificateDefinition:
-            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -156,6 +140,7 @@ tests:
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -170,12 +155,14 @@ tests:
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
           - type: Issued
@@ -189,3 +176,123 @@ tests:
             message: leaf certificate issuance failed
             lastTransitionTime: "2026-01-02T00:00:00Z"
       expectedStatusError: "Duplicate value"
+    - name: Should be able to write an issuer to the LeafCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: etcd-signer-1
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: etcd-signer-1
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should be able to write an issuer without a signingCertificate reference to the LeafCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should reject an issuer without a thumbprint in the LeafCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: etcd-signer-1
+      expectedStatusError: "status.issuer.thumbprint: Required value"
+    - name: Should reject an uppercase issuer thumbprint in the LeafCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            thumbprint: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD
+      expectedStatusError: "status.issuer.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+    - name: Should reject an issuer signingCertificate reference with an invalid name in the LeafCertificate status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        status:
+          issuer:
+            signingCertificate:
+              name: Invalid_Name
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedStatusError: "status.issuer.signingCertificate.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"

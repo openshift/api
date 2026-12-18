@@ -60,6 +60,46 @@ tests:
             namespace: 1invalid-ns
             name: signing-cert-secret
       expectedError: "spec.secret.namespace: Invalid value: \"string\": namespace must be a lowercase RFC 1123 label"
+    - name: Should be able to create a SigningCertificateDefinition with an issuer
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: root-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: root-signer
+    - name: Should reject an issuer without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer: {}
+      expectedError: "spec.issuer.name: Required value"
+    - name: Should reject an issuer reference with an invalid name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: Invalid_Name
+      expectedError: "spec.issuer.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
   onUpdate:
     - name: Should be able to rotate the backing secret of an existing SigningCertificateDefinition
       initial: |
@@ -149,3 +189,51 @@ tests:
             message: signer missing
             lastTransitionTime: "2026-01-02T00:00:00Z"
       expectedStatusError: "Duplicate value"
+    - name: Should be able to change the issuer of an existing SigningCertificateDefinition
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: root-signer
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: intermediate-signer
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+          issuer:
+            name: intermediate-signer
+    - name: Should reject decreasing the next signing certificate ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+        status:
+          nextSigningCertificateOrdinal: 5
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+        status:
+          nextSigningCertificateOrdinal: 3
+      expectedStatusError: "status.nextSigningCertificateOrdinal: Invalid value: \"integer\": nextSigningCertificateOrdinal must only increase"

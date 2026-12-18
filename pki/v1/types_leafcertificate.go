@@ -56,18 +56,9 @@ type LeafCertificateSpec struct {
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
-	// When omitted, there is no certificate in the backing Secret.
-	// +kubebuilder:validation:MinLength=64
-	// +kubebuilder:validation:MaxLength=64
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
-	// +optional
-	Thumbprint string `json:"thumbprint,omitempty"`
-
-	// issuer is reference to the signing certificate that issued this leaf certificate.
-	// issuer is optional.
-	// When omitted, we could not determine the issuer for this leaf certificate.
-	// +optional
-	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
+	// thumbprint is required.
+	// +required
+	Thumbprint SHA256Digest `json:"thumbprint,omitempty"`
 }
 
 // IssuerThumbprint is a representation of a signing certificate thumbprint
@@ -75,19 +66,16 @@ type LeafCertificateSpec struct {
 // of a SigningCertificate.
 type IssuerThumbprint struct {
 	// signingCertificate is a reference to the SigningCertificate that issued the certificate.
-	// signingCertificate is optional, and when omitted means that we do not know where the
-	// signing certificate that issued the certificate originated from.
+	// signingCertificate is optional.
+	// When omitted, there is not yet a SigningCertificate associated with the thumbprint.
 	// +optional
 	SigningCertificate *SigningCertificateReference `json:"signingCertificate,omitempty"`
 
 	// thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded signing certificate.
 	// Must be exactly 64 characters drawn from 0-9 and a-f.
 	// thumbprint is required.
-	// +kubebuilder:validation:MinLength=64
-	// +kubebuilder:validation:MaxLength=64
-	// +kubebuilder:validation:XValidation:rule="self.matches('^[0-9a-f]{64}$')",message="must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
 	// +required
-	Thumbprint string `json:"thumbprint,omitempty"`
+	Thumbprint SHA256Digest `json:"thumbprint,omitempty"`
 }
 
 // LeafCertificateStatus defines the observed state of a certificate.
@@ -103,6 +91,11 @@ type LeafCertificateStatus struct {
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=8
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
+
+	// issuer is the verified issuer of this leaf certificate.
+	// issuer is optional.
+	// +optional
+	Issuer *IssuerThumbprint `json:"issuer,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

@@ -447,3 +447,33 @@ tests:
             message: a source failed to coalesce
             lastTransitionTime: "2026-01-02T00:00:00Z"
       expectedStatusError: "Duplicate value"
+    - name: Should reject decreasing the next CABundle ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+        status:
+          nextCABundleOrdinal: 3
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+        status:
+          nextCABundleOrdinal: 1
+      expectedStatusError: "status.nextCABundleOrdinal: Invalid value: \"integer\": nextCABundleOrdinal must only increase"

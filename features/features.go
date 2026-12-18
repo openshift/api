@@ -1003,7 +1003,7 @@ var (
 						contactPerson("jtakvori").
 						productScope(ocpSpecific).
 						enhancementPR("https://github.com/openshift/enhancements/pull/1908").
-						enable(inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
+						enable(inDefault(), inOKD(), inDevPreviewNoUpgrade(), inTechPreviewNoUpgrade()).
 						mustRegister()
 
 	FeatureGateTLSGroupPreferences = newFeatureGate("TLSGroupPreferences").

@@ -33,7 +33,6 @@ type Proxy struct {
 	Status ProxyStatus `json:"status"`
 }
 
-// ProxySpec contains cluster proxy creation configuration.
 type ProxySpec struct {
 	// httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.
 	// +optional
@@ -78,6 +77,21 @@ type ProxySpec struct {
 	//
 	// +optional
 	TrustedCA ConfigMapNameReference `json:"trustedCA,omitempty"`
+
+	// credentialsSecret references a Secret in the "openshift-config" namespace
+	// containing HTTP Basic credentials for the proxy, in the keys "username"
+	// and "password". The credentials apply to both httpProxy and httpsProxy.
+	// Inline userinfo ("user:pass@") in httpProxy and httpsProxy is allowed
+	// alongside this reference. When both are set, the Secret credentials take
+	// precedence and the inline userinfo is ignored by consumers that use the
+	// managed Secret. The cluster-network-operator validates the credentials
+	// and publishes the resolved proxy configuration to the
+	// "proxy-credentials" Secret in the "openshift-config-managed" namespace
+	// for use by platform components. Once every consumer uses the managed
+	// Secret, the inline userinfo can be removed from httpProxy and
+	// httpsProxy.
+	// +optional
+	CredentialsSecret SecretNameReference `json:"credentialsSecret,omitzero"`
 }
 
 // ProxyStatus shows current known state of the cluster proxy.
@@ -93,6 +107,15 @@ type ProxyStatus struct {
 	// noProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used.
 	// +optional
 	NoProxy string `json:"noProxy,omitempty"`
+
+	// credentialsSecret references the validated proxy configuration published
+	// in a Secret in the "openshift-config-managed" namespace. When set, the
+	// Secret is the configuration source for migrated consumers. The proxy
+	// URLs in status mirror the values in spec unchanged, including any inline
+	// userinfo, so that consumers that do not use the Secret keep working.
+	// When unset, all consumers use the proxy URLs and noProxy from status.
+	// +optional
+	CredentialsSecret SecretNameReference `json:"credentialsSecret,omitzero"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

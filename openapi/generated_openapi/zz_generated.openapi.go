@@ -21655,8 +21655,7 @@ func schema_openshift_api_config_v1_ProxySpec(ref common.ReferenceCallback) comm
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "ProxySpec contains cluster proxy creation configuration.",
-				Type:        []string{"object"},
+				Type: []string{"object"},
 				Properties: map[string]spec.Schema{
 					"httpProxy": {
 						SchemaProps: spec.SchemaProps{
@@ -21700,11 +21699,18 @@ func schema_openshift_api_config_v1_ProxySpec(ref common.ReferenceCallback) comm
 							Ref:         ref(configv1.ConfigMapNameReference{}.OpenAPIModelName()),
 						},
 					},
+					"credentialsSecret": {
+						SchemaProps: spec.SchemaProps{
+							Description: "credentialsSecret references a Secret in the \"openshift-config\" namespace containing HTTP Basic credentials for the proxy, in the keys \"username\" and \"password\". The credentials apply to both httpProxy and httpsProxy. Inline userinfo (\"user:pass@\") in httpProxy and httpsProxy is allowed alongside this reference. When both are set, the Secret credentials take precedence and the inline userinfo is ignored by consumers that use the managed Secret. The cluster-network-operator validates the credentials and publishes the resolved proxy configuration to the \"proxy-credentials\" Secret in the \"openshift-config-managed\" namespace for use by platform components. Once every consumer uses the managed Secret, the inline userinfo can be removed from httpProxy and httpsProxy.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(configv1.SecretNameReference{}.OpenAPIModelName()),
+						},
+					},
 				},
 			},
 		},
 		Dependencies: []string{
-			configv1.ConfigMapNameReference{}.OpenAPIModelName()},
+			configv1.ConfigMapNameReference{}.OpenAPIModelName(), configv1.SecretNameReference{}.OpenAPIModelName()},
 	}
 }
 
@@ -21736,9 +21742,18 @@ func schema_openshift_api_config_v1_ProxyStatus(ref common.ReferenceCallback) co
 							Format:      "",
 						},
 					},
+					"credentialsSecret": {
+						SchemaProps: spec.SchemaProps{
+							Description: "credentialsSecret references the validated proxy configuration published in a Secret in the \"openshift-config-managed\" namespace. When set, the Secret is the configuration source for migrated consumers. The proxy URLs in status mirror the values in spec unchanged, including any inline userinfo, so that consumers that do not use the Secret keep working. When unset, all consumers use the proxy URLs and noProxy from status.",
+							Default:     map[string]interface{}{},
+							Ref:         ref(configv1.SecretNameReference{}.OpenAPIModelName()),
+						},
+					},
 				},
 			},
 		},
+		Dependencies: []string{
+			configv1.SecretNameReference{}.OpenAPIModelName()},
 	}
 }
 

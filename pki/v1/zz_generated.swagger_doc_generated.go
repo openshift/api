@@ -127,6 +127,58 @@ func (CABundleDefinitionStatus) SwaggerDoc() map[string]string {
 	return map_CABundleDefinitionStatus
 }
 
+var map_ChainRotation = map[string]string{
+	"":         "ChainRotation requests the rotation of one platform-managed signer and retains its progress and outcome. It is a platform primitive created only by the rotation orchestrator for a parent RotationRequest — immediately for the scope's roots, and for a signer's declared children once the signer's own rotation passes its SignersRotated milestone — and is consumed by the controller responsible for rotating that single signer. End users interface with rotations only through RotationRequest.\n\nThe rotation covers exactly one signer: its key and certificate are regenerated, the CA bundles containing its trust are expanded, the leaves it issued are reissued, and its predecessor trust is removed. Declared children of the signer are not part of this rotation; they rotate through their own requests. Because verification implementations differ in whether a chain may terminate at a non-self-signed trust anchor, predecessor trust remains load-bearing for full-chain verification of declared children's material until each child's rotation has terminally completed: the OldTrustRemoved milestone waits for every declared child's terminal outcome, and a child's terminal failure fails this rotation like any other leaf.\n\nCreating another request requests another rotation. Deleting a request stops further orchestration and observation for that request, but does not cancel issuance already triggered in other controllers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard object's metadata. When omitted on creation, the request is rejected because metadata.name or metadata.generateName must be provided. The name is chosen by the orchestrator; the convention is <rotation-request-name>-<signing-certificate-definition-name>.",
+	"spec":     "spec is the required, immutable identity of the chain to rotate and the parent rotation request that triggered it.",
+	"status":   "status records historical milestones and the desired replacement identity for one signer. When omitted, no state has been reported.",
+}
+
+func (ChainRotation) SwaggerDoc() map[string]string {
+	return map_ChainRotation
+}
+
+var map_ChainRotationList = map[string]string{
+	"":         "ChainRotationList is a collection of chain rotation requests.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard list's metadata. When omitted, no list resource version or pagination information is provided.",
+	"items":    "items contains the chain rotation requests in the list.",
+}
+
+func (ChainRotationList) SwaggerDoc() map[string]string {
+	return map_ChainRotationList
+}
+
+var map_ChainRotationSpec = map[string]string{
+	"":                   "ChainRotationSpec identifies the signer to rotate and the parent rotation request that triggered it.",
+	"rotationRequest":    "rotationRequest references the RotationRequest that triggered this chain rotation. The orchestrator owns the referenced request; deleting it garbage-collects this request and stops this chain's orchestration. This field is required.",
+	"signingCertificate": "signingCertificate references the SigningCertificate instance this request rotates: its key and certificate are regenerated, the CA bundles containing its trust are expanded, the leaves it issued are reissued, and its predecessor trust is removed. When the signer has a declared issuer, the replacement certificate is signed by the issuer's live material. This field is required.",
+}
+
+func (ChainRotationSpec) SwaggerDoc() map[string]string {
+	return map_ChainRotationSpec
+}
+
+var map_ChainRotationStatus = map[string]string{
+	"":            "ChainRotationStatus records historical milestones and the desired replacement identity for one signer. It does not declare a frozen inventory of bundles or leaves; bundle and leaf convergence is established through the existing PKI observation APIs and is not duplicated here. Milestones completed before a terminal outcome are preserved. Condition transition times record milestone achievement and the terminal outcome; separate stage-start times are not retained. The controller manages progression, historical milestones, and terminal outcomes. The schema does not constrain status transitions or condition combinations, allowing controller implementation to evolve.",
+	"conditions":  "conditions are the optional historical milestones and the current Progressing condition. When omitted, the controller has not classified the request. There must be between 1 and 16 conditions when present, with unique types. Progressing=True includes waiting for rollout, transient errors, and waiting for declared children's rotations. Progressing=False is terminal: reason Completed reports success, reason Failed reports failure; its lastTransitionTime records when the rotation terminated. The milestones, in order, are SignersRotated, TrustBundlesUpdated, TrustBundlesRolledOut, LeavesRotated, LeavesRolledOut, OldTrustRemoved, and OldTrustRemovalRolledOut. SignersRotated covers this rotation's own signer only. OldTrustRemoved and OldTrustRemovalRolledOut are reached only after every declared child's rotation has terminally completed; a child's terminal failure fails this rotation. The controller defines the rollout evidence for the TrustBundlesRolledOut, LeavesRolledOut, and OldTrustRemovalRolledOut milestones. Other condition types are permitted.",
+	"previous":    "previous is the SigningCertificate and its thumbprint that is going to be rotated away from. This reference will match the spec.signingCertificate value. previous is optional. When omitted, we have not yet observed the thumbprint of the signing certificate to rotate.",
+	"replacement": "replacement is the SigningCertificate and its thumbprint that is replacing the signing certificate referenced in spec.signingCertificate and previous. replacement is optional. When omitted, we have not yet observed the replacement signing certificate.",
+}
+
+func (ChainRotationStatus) SwaggerDoc() map[string]string {
+	return map_ChainRotationStatus
+}
+
+var map_SigningCertificateThumbprint = map[string]string{
+	"":                   "SigningCertificateThumbprint is a reference to a SigningCertificate instance and its thumbprint. Both the reference and the thumbprint are required.",
+	"signingCertificate": "signingCertificate is a reference to the SigningCertificate associated with the thumbprint. signingCertificate is required.",
+	"thumbprint":         "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
+}
+
+func (SigningCertificateThumbprint) SwaggerDoc() map[string]string {
+	return map_SigningCertificateThumbprint
+}
+
 var map_IssuerThumbprint = map[string]string{
 	"":                   "IssuerThumbprint is a representation of a signing certificate thumbprint with an optional reference linking the thumbprint to an observed instance of a SigningCertificate.",
 	"signingCertificate": "signingCertificate is a reference to the SigningCertificate that issued the certificate. signingCertificate is optional. When omitted, there is not yet a SigningCertificate associated with the thumbprint.",
@@ -257,6 +309,15 @@ func (LeafCertificateDefinitionReference) SwaggerDoc() map[string]string {
 	return map_LeafCertificateDefinitionReference
 }
 
+var map_RotationRequestReference = map[string]string{
+	"":     "RotationRequestReference references the RotationRequest that triggered a chain rotation.",
+	"name": "name is the metadata.name of the parent RotationRequest. Must be between 1 and 253 characters and a lowercase RFC 1123 subdomain: alphanumeric characters, '-' or '.', starting and ending with an alphanumeric character. This field is required.",
+}
+
+func (RotationRequestReference) SwaggerDoc() map[string]string {
+	return map_RotationRequestReference
+}
+
 var map_SecretReference = map[string]string{
 	"":          "SecretReference identifies a Secret by its namespace and name.",
 	"namespace": "namespace is the metadata.namespace of the upstream Secret. When set, must be between 1 and 63 characters and a lowercase RFC 1123 label: lowercase alphanumeric characters or '-', starting with an alphabetic character and ending with an alphanumeric character. This field is required.",
@@ -283,6 +344,55 @@ var map_SigningCertificateReference = map[string]string{
 
 func (SigningCertificateReference) SwaggerDoc() map[string]string {
 	return map_SigningCertificateReference
+}
+
+var map_RotationRequest = map[string]string{
+	"":         "RotationRequest requests one rotation of platform-managed PKI material and retains its aggregated progress and outcome. Creating another request requests another rotation. The rotation orchestrator resolves the requested scope into a set of signers through the declared issuer edges on SigningCertificateDefinitions, fans the request out to one ChainRotation per signer, and aggregates their outcomes; per-rotation conditions and replacement identities are recorded on the chain rotations, not duplicated here. The initial implementation assumes only one rotation event at a time; this API does not enforce exclusivity or specify concurrent request handling. Deleting a request stops further orchestration and observation for that request through garbage collection of its chain rotations, but does not cancel issuance already triggered in other controllers.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard object's metadata. When omitted on creation, the request is rejected because metadata.name or metadata.generateName must be provided.",
+	"spec":     "spec is the required, immutable scope of this rotation.",
+	"status":   "status records aggregated rotation progress across every chain in scope. When omitted, no state has been reported.",
+}
+
+func (RotationRequest) SwaggerDoc() map[string]string {
+	return map_RotationRequest
+}
+
+var map_RotationRequestList = map[string]string{
+	"":         "RotationRequestList is a collection of rotation requests.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+	"metadata": "metadata is the standard list's metadata. When omitted, no list resource version or pagination information is provided.",
+	"items":    "items contains the rotation requests in the list.",
+}
+
+func (RotationRequestList) SwaggerDoc() map[string]string {
+	return map_RotationRequestList
+}
+
+var map_RotationRequestSingleChain = map[string]string{
+	"":                             "RotationRequestSingleChain identifies the single signer selected for rotation.",
+	"signingCertificateDefinition": "signingCertificateDefinition references the SigningCertificateDefinition whose signer, and whose declared descendants, are selected for rotation. Rotating a signer whose declared issuer is not in scope leaves the issuer untouched: the signer's replacement certificate is signed by the issuer's live material. This field is required.",
+}
+
+func (RotationRequestSingleChain) SwaggerDoc() map[string]string {
+	return map_RotationRequestSingleChain
+}
+
+var map_RotationRequestSpec = map[string]string{
+	"":            "RotationRequestSpec selects the scope of one rotation. The scope determines which signers the orchestrator fans out to ChainRotations, resolved through the declared issuer edges on SigningCertificateDefinitions. Rotation means regenerating keys and reissuing certificates; algorithms are configured separately through pkis.config.openshift.io.",
+	"type":        "type is the required scope of the rotation. Valid values are \"All\", \"InternalOnly\" and \"SingleChain\". When set to All, every signer in the cluster is rotated, including signers whose material is consumed externally: the orchestrator creates one ChainRotation per signer, staged by declared issuer relationships, and applicable predecessor signer trust is removed unconditionally. When set to InternalOnly, only signers whose entire declared subtree has no external consumers are rotated. The internal/external determination is curated platform knowledge that propagates up declared issuer edges: a signer whose material, or any material derived from it through declared descendants, requires external action is excluded together with its ancestors and left untouched. When set to SingleChain, the signer identified by the singleChain field and its declared descendants are rotated. Every signer declared by a SigningCertificateDefinition is fully platform-controlled, including externally consumed ones, and off-platform consumers must independently re-obtain material. ServiceAccount keys and tokens are deferred. This field is required.",
+	"singleChain": "singleChain identifies the specific signer to rotate, together with its declared descendants. It is required when type is SingleChain and forbidden otherwise. When omitted, type is All or InternalOnly and no specific signer is selected.",
+}
+
+func (RotationRequestSpec) SwaggerDoc() map[string]string {
+	return map_RotationRequestSpec
+}
+
+var map_RotationRequestStatus = map[string]string{
+	"":           "RotationRequestStatus records aggregated rotation progress across every chain rotation in scope. It does not duplicate the per-rotation conditions or replacement identities recorded on ChainRotations; the fan-out inventory is discovered by listing ChainRotations and their parent references. Milestones completed before a terminal outcome are preserved. Condition transition times record milestone achievement and the terminal outcome; separate stage-start times are not retained. The controller manages progression, historical milestones, and terminal outcomes. The schema does not constrain status transitions or condition combinations, allowing controller implementation to evolve.",
+	"conditions": "conditions are the aggregated states of individual certificate chain rotations and the current Progressing condition. When omitted, the controller has not classified the request. There must be between 1 and 16 conditions when present, with unique types.",
+}
+
+func (RotationRequestStatus) SwaggerDoc() map[string]string {
+	return map_RotationRequestStatus
 }
 
 var map_SigningCertificate = map[string]string{

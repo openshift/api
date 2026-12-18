@@ -295,3 +295,35 @@ tests:
               resourceGroupName: test-rg
             type: Azure
       expectedStatusError: "status.platformStatus.azure.ipFamily: Invalid value: \"string\": ipFamily is immutable once set" 
+    - name: Should not be able to remove the azure platform status to circumvent ipFamily immutability
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            azure: {}
+            type: Azure
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: Azure
+          platformStatus:
+            azure:
+              resourceGroupName: test-rg
+              networkResourceGroupName: test-rg
+              ipFamily: DualStackIPv4Primary
+            type: Azure
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            azure: {}
+            type: Azure
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: Azure
+          platformStatus:
+            type: Azure
+      expectedStatusError: "azure may not be removed from platformStatus once set"

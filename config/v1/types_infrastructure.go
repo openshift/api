@@ -90,6 +90,7 @@ type InfrastructureSpec struct {
 }
 
 // InfrastructureStatus describes the infrastructure the cluster is leveraging.
+// +kubebuilder:validation:XValidation:rule="!oldSelf.?platformStatus.hasValue() || self.?platformStatus.hasValue()",message="platformStatus may not be removed once set"
 type InfrastructureStatus struct {
 	// infrastructureName uniquely identifies a cluster with a human friendly name.
 	// Once set it should not be changed. Must be of max length 27 and must have only
@@ -105,6 +106,10 @@ type InfrastructureStatus struct {
 
 	// platformStatus holds status information specific to the underlying
 	// infrastructure provider.
+	// When omitted, no provider specific status information is available.
+	// Once set, platformStatus may not be removed, as the provider specific
+	// status it holds records facts about the cluster that are fixed at
+	// installation time.
 	// +optional
 	PlatformStatus *PlatformStatus `json:"platformStatus,omitempty"`
 
@@ -472,6 +477,9 @@ type ExternalPlatformStatus struct {
 // PlatformStatus holds the current status specific to the underlying infrastructure provider
 // of the current cluster. Since these are used at status-level for the underlying cluster, it
 // is supposed that only one of the status structs is set.
+// +kubebuilder:validation:XValidation:rule="!oldSelf.?aws.hasValue() || self.?aws.hasValue()",message="aws may not be removed from platformStatus once set"
+// +kubebuilder:validation:XValidation:rule="!oldSelf.?azure.hasValue() || self.?azure.hasValue()",message="azure may not be removed from platformStatus once set"
+// +kubebuilder:validation:XValidation:rule="!oldSelf.?gcp.hasValue() || self.?gcp.hasValue()",message="gcp may not be removed from platformStatus once set"
 type PlatformStatus struct {
 	// type is the underlying infrastructure provider for the cluster. This
 	// value controls whether infrastructure automation such as service load
@@ -487,14 +495,23 @@ type PlatformStatus struct {
 	Type PlatformType `json:"type"`
 
 	// aws contains settings specific to the Amazon Web Services infrastructure provider.
+	// When omitted, the cluster is not running on Amazon Web Services.
+	// Once set, aws may not be removed, as it records facts about the cluster
+	// that are fixed at installation time.
 	// +optional
 	AWS *AWSPlatformStatus `json:"aws,omitempty"`
 
 	// azure contains settings specific to the Azure infrastructure provider.
+	// When omitted, the cluster is not running on Azure.
+	// Once set, azure may not be removed, as it records facts about the cluster
+	// that are fixed at installation time.
 	// +optional
 	Azure *AzurePlatformStatus `json:"azure,omitempty"`
 
 	// gcp contains settings specific to the Google Cloud Platform infrastructure provider.
+	// When omitted, the cluster is not running on Google Cloud Platform.
+	// Once set, gcp may not be removed, as it records facts about the cluster
+	// that are fixed at installation time.
 	// +optional
 	GCP *GCPPlatformStatus `json:"gcp,omitempty"`
 
@@ -588,6 +605,7 @@ type AWSPlatformSpec struct {
 }
 
 // AWSPlatformStatus holds the current status of the Amazon Web Services infrastructure provider.
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=AWSDualStackInstall,rule="has(oldSelf.ipFamily) ? has(self.ipFamily) : true",message="ipFamily may not be removed once set"
 type AWSPlatformStatus struct {
 	// region holds the default AWS region for new AWS resources created by the cluster.
 	Region string `json:"region"`
@@ -672,6 +690,7 @@ type AzurePlatformSpec struct{}
 
 // AzurePlatformStatus holds the current status of the Azure infrastructure provider.
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.resourceTags) && !has(self.resourceTags) || has(oldSelf.resourceTags) && has(self.resourceTags)",message="resourceTags may only be configured during installation"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=AzureDualStackInstall,rule="has(oldSelf.ipFamily) ? has(self.ipFamily) : true",message="ipFamily may not be removed once set"
 type AzurePlatformStatus struct {
 	// resourceGroupName is the Resource Group for new Azure resources created for the cluster.
 	ResourceGroupName string `json:"resourceGroupName"`
@@ -814,6 +833,7 @@ type GCPPlatformSpec struct{}
 // GCPPlatformStatus holds the current status of the Google Cloud Platform infrastructure provider.
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.resourceLabels) && !has(self.resourceLabels) || has(oldSelf.resourceLabels) && has(self.resourceLabels)",message="resourceLabels may only be configured during installation"
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.resourceTags) && !has(self.resourceTags) || has(oldSelf.resourceTags) && has(self.resourceTags)",message="resourceTags may only be configured during installation"
+// +openshift:validation:FeatureGateAwareXValidation:featureGate=GCPDualStackInstall,rule="has(oldSelf.ipFamily) ? has(self.ipFamily) : true",message="ipFamily may not be removed once set"
 type GCPPlatformStatus struct {
 	// resourceGroupName is the Project ID for new GCP resources created for the cluster.
 	ProjectID string `json:"projectID"`
@@ -878,6 +898,26 @@ type GCPPlatformStatus struct {
 	// +optional
 	// +openshift:enable:FeatureGate=GCPSovereignCloudInstall
 	UniverseDomain string `json:"universeDomain,omitempty"`
+
+	// ipFamily specifies the IP protocol family that should be used for GCP
+	// network resources. This controls whether GCP resources are created with
+	// IPv4-only, or dual-stack networking with IPv4 or IPv6 as the primary
+	// protocol family.
+	//
+	// Valid values are:
+	// * "IPv4" (default): Cloud platform resources use IPv4 addressing only.
+	// * "DualStackIPv6Primary": Cloud platform resources use dual-stack networking with IPv6 as the primary protocol family.
+	// * "DualStackIPv4Primary": Cloud platform resources use dual-stack networking with IPv4 as the primary protocol family.
+	//
+	// When omitted, this field defaults to "IPv4".
+	//
+	// This field is immutable and cannot be changed once set.
+	//
+	// +default="IPv4"
+	// +kubebuilder:validation:XValidation:rule="oldSelf == '' || self == oldSelf",message="ipFamily is immutable once set"
+	// +openshift:enable:FeatureGate=GCPDualStackInstall
+	// +optional
+	IPFamily IPFamilyType `json:"ipFamily,omitempty"`
 
 	// This field was introduced and removed under tech preview.
 	// serviceEndpoints specifies endpoints that override the default endpoints

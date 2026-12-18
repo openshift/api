@@ -2047,3 +2047,63 @@ tests:
                 type: OpenShiftManagedDefault
             type: BareMetal
       expectedStatusError: 'status.infrastructureTopology: Unsupported value: "DualReplica": supported values: "HighlyAvailable", "SingleReplica"'
+    - name: Should not be able to remove the gcp platform status once it has been set
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            gcp: {}
+            type: GCP
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: GCP
+          platformStatus:
+            gcp:
+              projectID: test-project
+              region: us-central1
+            type: GCP
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            gcp: {}
+            type: GCP
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: GCP
+          platformStatus:
+            type: GCP
+      expectedStatusError: "gcp may not be removed from platformStatus once set"
+    - name: Should not be able to remove platformStatus once it has been set
+      initial: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            gcp: {}
+            type: GCP
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: GCP
+          platformStatus:
+            gcp:
+              projectID: test-project
+              region: us-central1
+            type: GCP
+      updated: |
+        apiVersion: config.openshift.io/v1
+        kind: Infrastructure
+        spec:
+          platformSpec:
+            gcp: {}
+            type: GCP
+        status:
+          controlPlaneTopology: HighlyAvailable
+          infrastructureTopology: HighlyAvailable
+          platform: GCP
+      expectedStatusError: "platformStatus may not be removed once set"

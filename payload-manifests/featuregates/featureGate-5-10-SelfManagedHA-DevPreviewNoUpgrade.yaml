@@ -52,12 +52,6 @@
                 ],
                 "enabled": [
                     {
-                        "name": "AWSClusterHostedDNS"
-                    },
-                    {
-                        "name": "AWSClusterHostedDNSInstall"
-                    },
-                    {
                         "name": "AWSDedicatedHosts"
                     },
                     {

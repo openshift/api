@@ -2343,7 +2343,6 @@ type IngressControllerTuningOptions struct {
 	// Note: The "Dynamic" option is currently experimental and should not
 	// be enabled on production clusters.
 	//
-	// +openshift:enable:FeatureGate=IngressControllerDynamicConfigurationManager
 	// +optional
 	ConfigurationManagement IngressControllerConfigurationManagement `json:"configurationManagement,omitempty"`
 }

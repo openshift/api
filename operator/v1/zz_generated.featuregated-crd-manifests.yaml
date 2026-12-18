@@ -229,7 +229,6 @@ ingresscontrollers.operator.openshift.io:
   Capability: Ingress
   Category: ""
   FeatureGates:
-  - IngressControllerDynamicConfigurationManager
   - IngressControllerLBSecurityGroupsAWS
   - IngressControllerMultipleHAProxyVersions
   - IngressControllerResourceConfiguration

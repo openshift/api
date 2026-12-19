@@ -24,6 +24,7 @@ spec:
           CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition.
           Its references identify concrete SigningCertificate objects, including those resolved transitively
           through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.
+          Its metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}".
 
           Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
         properties:
@@ -94,6 +95,16 @@ spec:
                 minItems: 1
                 type: array
                 x-kubernetes-list-type: atomic
+              ordinal:
+                description: |-
+                  ordinal is the monotonically increasing sequence number assigned to this
+                  certificate authority bundle by its CABundleDefinition.
+                  Must be greater than or equal to 0.
+                  metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}".
+                  ordinal is required.
+                format: int64
+                minimum: 0
+                type: integer
               thumbprint:
                 description: |-
                   thumbprint is the canonical lowercase hexadecimal SHA-256 digest of
@@ -112,6 +123,7 @@ spec:
                   rule: self.matches('^[0-9a-f]{64}$')
             required:
             - caBundleDefinition
+            - ordinal
             type: object
             x-kubernetes-validations:
             - message: spec is immutable
@@ -357,6 +369,13 @@ spec:
         required:
         - spec
         type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}"
+          messageExpression: '''metadata.name must be "%s-%d"''.format([self.spec.caBundleDefinition.name,
+            self.spec.ordinal])'
+          rule: '!self.?spec.caBundleDefinition.name.hasValue() || !self.?spec.ordinal.hasValue()
+            || self.metadata.name == ''%s-%d''.format([self.spec.caBundleDefinition.name,
+            self.spec.ordinal])'
     served: true
     storage: true
     subresources:

@@ -16,13 +16,15 @@ import (
 // +openshift:compatibility-gen:level=1
 
 // LeafCertificate represents an instance of a leaf certificate.
+// Its metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}".
 //
 // Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
+// +kubebuilder:validation:XValidation:rule="!self.?spec.leafCertificateDefinition.name.hasValue() || !self.?spec.ordinal.hasValue() || self.metadata.name == '%s-%d'.format([self.spec.leafCertificateDefinition.name, self.spec.ordinal])",message=`metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}"`,messageExpression=`'metadata.name must be "%s-%d"'.format([self.spec.leafCertificateDefinition.name, self.spec.ordinal])`
 type LeafCertificate struct {
 	metav1.TypeMeta `json:",inline"`
 
 	// metadata is the standard object's metadata.
-	// the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal
+	// The name must always be "{spec.leafCertificateDefinition.name}-{spec.ordinal}".
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
@@ -45,6 +47,15 @@ type LeafCertificateSpec struct {
 	// that defines this leaf certificate in the cluster.
 	// +required
 	LeafCertificateDefinition *LeafCertificateDefinitionReference `json:"leafCertificateDefinition,omitempty"`
+
+	// ordinal is the monotonically increasing sequence number assigned to this
+	// leaf certificate by its LeafCertificateDefinition.
+	// Must be greater than or equal to 0.
+	// metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}".
+	// ordinal is required.
+	// +required
+	// +kubebuilder:validation:Minimum=0
+	Ordinal *int64 `json:"ordinal,omitempty"`
 
 	// algorithm specifies the observed algorithm for the certificate.
 	// It is optional. When omitted, no algorithm is specified.

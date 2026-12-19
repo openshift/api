@@ -483,18 +483,18 @@ func FilterForVersionedFeatureSet(payloadFeatureGatePath, clusterProfile, featur
 }
 
 type ManifestFilter interface {
-	UseManifest([]byte) (bool, error)
+	UseManifest(metav1.Object) (bool, error)
 }
 
 type AllFeatureGates struct{}
 
-func (*AllFeatureGates) UseManifest([]byte) (bool, error) {
+func (*AllFeatureGates) UseManifest(metav1.Object) (bool, error) {
 	return true, nil
 }
 
 type CustomNoUpgrade struct{}
 
-func (*CustomNoUpgrade) UseManifest([]byte) (bool, error) {
+func (*CustomNoUpgrade) UseManifest(metav1.Object) (bool, error) {
 	return true, nil
 }
 
@@ -506,13 +506,8 @@ type ForFeatureGates struct {
 	allowedFeatureGates sets.String
 }
 
-func (f *ForFeatureGates) UseManifest(data []byte) (bool, error) {
-	partialObject := &metav1.PartialObjectMetadata{}
-	if err := kyaml.Unmarshal(data, partialObject); err != nil {
-		return false, err
-	}
-
-	manifestFeatureGates := featureGatesFromManifest(partialObject)
+func (f *ForFeatureGates) UseManifest(obj metav1.Object) (bool, error) {
+	manifestFeatureGates := featureGatesFromManifest(obj)
 	if len(manifestFeatureGates) == 0 || manifestFeatureGates.Has("") {
 		// always include ungated manifests
 		return true, nil
@@ -540,18 +535,15 @@ type ClusterProfileFilter struct {
 	clusterProfile sets.Set[string]
 }
 
-func (f *ClusterProfileFilter) UseManifest(data []byte) (bool, error) {
-	partialObject := &metav1.PartialObjectMetadata{}
-	if err := kyaml.Unmarshal(data, partialObject); err != nil {
-		return false, err
-	}
-	// if there's no preferenceinclude everywhere
-	if !utils.HasClusterProfilePreference(partialObject.GetAnnotations()) {
+func (f *ClusterProfileFilter) UseManifest(obj metav1.Object) (bool, error) {
+	annotations := obj.GetAnnotations()
+	// if there's no preference include everywhere
+	if !utils.HasClusterProfilePreference(annotations) {
 		return true, nil
 	}
 
 	for _, currClusterProfile := range f.clusterProfile.UnsortedList() {
-		if partialObject.GetAnnotations()[currClusterProfile] == "true" {
+		if annotations[currClusterProfile] == "true" {
 			return true, nil
 		}
 	}
@@ -570,13 +562,8 @@ type VersionFilter struct {
 	targetVersion sets.Set[uint64]
 }
 
-func (f *VersionFilter) UseManifest(data []byte) (bool, error) {
-	partialObject := &metav1.PartialObjectMetadata{}
-	if err := kyaml.Unmarshal(data, partialObject); err != nil {
-		return false, err
-	}
-
-	versionStr, found := partialObject.GetAnnotations()["release.openshift.io/major-version"]
+func (f *VersionFilter) UseManifest(obj metav1.Object) (bool, error) {
+	versionStr, found := obj.GetAnnotations()["release.openshift.io/major-version"]
 	if !found {
 		// If the manifest doesn't restrict itself to a specific version, we must include it.
 		return true, nil
@@ -584,7 +571,7 @@ func (f *VersionFilter) UseManifest(data []byte) (bool, error) {
 
 	versionRange, err := parseVersionsFromAnnotation(versionStr)
 	if err != nil {
-		return false, fmt.Errorf("invalid version annotation in %s: %w", partialObject.GetName(), err)
+		return false, fmt.Errorf("invalid version annotation in %s: %w", obj.GetName(), err)
 	}
 	return f.targetVersion.Equal(sets.New[uint64](versionRange...)), nil
 }
@@ -601,9 +588,9 @@ type AndManifestFilter struct {
 	filters []ManifestFilter
 }
 
-func (f *AndManifestFilter) UseManifest(data []byte) (bool, error) {
+func (f *AndManifestFilter) UseManifest(obj metav1.Object) (bool, error) {
 	for _, curr := range f.filters {
-		ret, err := curr.UseManifest(data)
+		ret, err := curr.UseManifest(obj)
 		if err != nil {
 			return false, err
 		}
@@ -654,13 +641,8 @@ type FeatureSetFilter struct {
 	featureSetName sets.Set[string]
 }
 
-func (f *FeatureSetFilter) UseManifest(data []byte) (bool, error) {
-	partialObject := &metav1.PartialObjectMetadata{}
-	if err := kyaml.Unmarshal(data, partialObject); err != nil {
-		return false, err
-	}
-
-	manifestFeatureSet := partialObject.GetAnnotations()["release.openshift.io/feature-set"]
+func (f *FeatureSetFilter) UseManifest(obj metav1.Object) (bool, error) {
+	manifestFeatureSet := obj.GetAnnotations()["release.openshift.io/feature-set"]
 	return f.featureSetName.Has(manifestFeatureSet), nil
 }
 
@@ -698,7 +680,7 @@ func (f *EqualData) String() string {
 type Everything struct {
 }
 
-func (f *Everything) UseManifest(data []byte) (bool, error) {
+func (f *Everything) UseManifest(obj metav1.Object) (bool, error) {
 	return true, nil
 }
 

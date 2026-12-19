@@ -188,6 +188,12 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 			continue
 		}
 
+		loadedDirs, loadErrs := loadPartialManifestDirs(allResourcePaths)
+		if len(loadErrs) > 0 {
+			errs = append(errs, loadErrs...)
+			continue
+		}
+
 		mergedBySelection := map[string]*unstructured.Unstructured{}
 
 		for _, version := range targetVersions {
@@ -199,7 +205,7 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 						continue
 					}
 
-					selectedFiles, selectErrs := selectPertinentFilesInDirs(allResourcePaths, partialManifestFilter)
+					selectedFiles, selectErrs := selectPertinentFilesInDirs(loadedDirs, partialManifestFilter)
 					if len(selectErrs) > 0 {
 						errs = append(errs, selectErrs...)
 						continue
@@ -748,12 +754,12 @@ func (c *crdForFeatureSet) deepCopy() *crdForFeatureSet {
 	}
 }
 
-type pertinentFile struct {
+type partialManifest struct {
 	path string
-	data []byte
+	obj  *unstructured.Unstructured
 }
 
-func selectionCacheKey(files []pertinentFile) string {
+func selectionCacheKey(files []partialManifest) string {
 	paths := make([]string, len(files))
 	for i, f := range files {
 		paths[i] = f.path
@@ -761,27 +767,20 @@ func selectionCacheKey(files []pertinentFile) string {
 	return strings.Join(paths, "\x00")
 }
 
-// selectPertinentFilesInDirs selects the ordered list of partial manifest files across resourcePaths
-// that pass filter. If any directory yields no matching files, the accumulated selection is reset
-// to empty, preserving the semantics where an unmatched override directory suppresses the CRD.
-func selectPertinentFilesInDirs(resourcePaths []string, filter ManifestFilter) ([]pertinentFile, []error) {
-	var selected []pertinentFile
+func loadPartialManifestDirs(resourcePaths []string) ([][]partialManifest, []error) {
+	loaded := make([][]partialManifest, 0, len(resourcePaths))
 	var errs []error
 
 	for _, resourcePath := range resourcePaths {
-		dirFiles, currErrs := selectPertinentFilesInDir(resourcePath, filter)
+		dirManifests, currErrs := loadPartialManifestDir(resourcePath)
 		errs = append(errs, currErrs...)
-		if len(dirFiles) == 0 {
-			selected = nil
-			continue
-		}
-		selected = append(selected, dirFiles...)
+		loaded = append(loaded, dirManifests)
 	}
 
-	return selected, errs
+	return loaded, errs
 }
 
-func selectPertinentFilesInDir(resourcePath string, filter ManifestFilter) ([]pertinentFile, []error) {
+func loadPartialManifestDir(resourcePath string) ([]partialManifest, []error) {
 	partialManifestFiles, err := os.ReadDir(resourcePath)
 	if err != nil {
 		return nil, []error{err}
@@ -804,31 +803,57 @@ func selectPertinentFilesInDir(resourcePath string, filter ManifestFilter) ([]pe
 		return strings.Compare(aBase, bBase)
 	})
 
-	var selected []pertinentFile
+	loaded := make([]partialManifest, 0, len(partialManifestFiles))
 	var errs []error
-	for _, partialManifest := range partialManifestFiles {
-		path := filepath.Join(resourcePath, partialManifest.Name())
+	for _, entry := range partialManifestFiles {
+		path := filepath.Join(resourcePath, entry.Name())
 		data, err := os.ReadFile(path)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("could not read file %s: %w", path, err))
 			continue
 		}
-		useManifest, err := filter.UseManifest(data)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("could not determine whether to use file %s: %w", path, err))
+		obj := &unstructured.Unstructured{Object: map[string]interface{}{}}
+		if err := kyaml.Unmarshal(data, &obj.Object); err != nil {
+			errs = append(errs, fmt.Errorf("could not unmarshal file %s: %w", path, err))
 			continue
 		}
-		if !useManifest {
-			continue
-		}
+		loaded = append(loaded, partialManifest{path: path, obj: obj})
+	}
 
-		selected = append(selected, pertinentFile{path: path, data: data})
+	return loaded, errs
+}
+
+// selectPertinentFilesInDirs selects the ordered list of partial manifests across loadedDirs
+// that pass filter. If any directory yields no matching files, the accumulated selection is reset
+// to empty, preserving the semantics where an unmatched override directory suppresses the CRD.
+func selectPertinentFilesInDirs(loadedDirs [][]partialManifest, filter ManifestFilter) ([]partialManifest, []error) {
+	var selected []partialManifest
+	var errs []error
+
+	for _, dirManifests := range loadedDirs {
+		var dirFiles []partialManifest
+		for _, m := range dirManifests {
+			useManifest, err := filter.UseManifest(m.obj)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("could not determine whether to use file %s: %w", m.path, err))
+				continue
+			}
+			if !useManifest {
+				continue
+			}
+			dirFiles = append(dirFiles, m)
+		}
+		if len(dirFiles) == 0 {
+			selected = nil
+			continue
+		}
+		selected = append(selected, dirFiles...)
 	}
 
 	return selected, errs
 }
 
-func mergePertinentFiles(files []pertinentFile) (*unstructured.Unstructured, []error) {
+func mergePertinentFiles(files []partialManifest) (*unstructured.Unstructured, []error) {
 	if len(files) == 0 {
 		return nil, nil
 	}
@@ -843,7 +868,7 @@ func mergePertinentFiles(files []pertinentFile) (*unstructured.Unstructured, []e
 	var errs []error
 
 	for _, f := range files {
-		newResult, err := mergeCRD(resultingCRD, f.data, f.path)
+		newResult, err := mergeCRDObject(resultingCRD, f.obj, f.path)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("error applying %q: %w", f.path, err))
 			continue
@@ -861,13 +886,21 @@ func mergePertinentFiles(files []pertinentFile) (*unstructured.Unstructured, []e
 }
 
 func mergeCRD(obj runtime.Object, patchBytes []byte, fieldManager string) (runtime.Object, error) {
+	patchObj := &unstructured.Unstructured{Object: map[string]interface{}{}}
+	if err := kyaml.Unmarshal(patchBytes, &patchObj.Object); err != nil {
+		return nil, fmt.Errorf("unable to unmarshal the patch: %w", err)
+	}
+	return mergeCRDObject(obj, patchObj, fieldManager)
+}
+
+func mergeCRDObject(obj runtime.Object, patchObj *unstructured.Unstructured, fieldManager string) (runtime.Object, error) {
 	ssaFieldManager, err := getApplyFieldManager()
 	if err != nil {
 		return nil, err
 	}
 
 	serverSideApplyPatcher := &applyPatcher{
-		patch: patchBytes,
+		patchObj: patchObj,
 		options: &metav1.PatchOptions{
 			Force:        pointer.BoolPtr(true),
 			FieldManager: fieldManager,
@@ -945,7 +978,7 @@ func getApplyFieldManager() (*managedfields.FieldManager, error) {
 }
 
 type applyPatcher struct {
-	patch        []byte
+	patchObj     *unstructured.Unstructured
 	options      *metav1.PatchOptions
 	fieldManager *managedfields.FieldManager
 }
@@ -959,12 +992,7 @@ func (p *applyPatcher) applyPatchToCurrentObject(obj runtime.Object) (runtime.Ob
 		panic("FieldManager must be installed to run apply")
 	}
 
-	patchObj := &unstructured.Unstructured{Object: map[string]interface{}{}}
-	if err := kyaml.Unmarshal(p.patch, &patchObj.Object); err != nil {
-		return nil, fmt.Errorf("unable to unmarshal the patch: %w", err)
-	}
-
-	obj, err := p.fieldManager.Apply(obj, patchObj, p.options.FieldManager, force)
+	obj, err := p.fieldManager.Apply(obj, p.patchObj.DeepCopy(), p.options.FieldManager, force)
 	if err != nil {
 		return obj, err
 	}

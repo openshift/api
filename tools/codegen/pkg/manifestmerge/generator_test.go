@@ -217,12 +217,17 @@ metadata:
 		t.Fatal(err)
 	}
 
+	loadedDirs, errs := loadPartialManifestDirs([]string{baseDir, overrideDir})
+	if len(errs) > 0 {
+		t.Fatalf("unexpected load errors: %v", errs)
+	}
+
 	// On Hypershift, baseDir matches AAA_ungated.yaml but overrideDir matches nothing,
 	// which must suppress the CRD (return empty selection).
 	hypershiftFilter := &ClusterProfileFilter{
 		clusterProfile: sets.New[string]("include.release.openshift.io/ibm-cloud-managed"),
 	}
-	selected, errs := selectPertinentFilesInDirs([]string{baseDir, overrideDir}, hypershiftFilter)
+	selected, errs := selectPertinentFilesInDirs(loadedDirs, hypershiftFilter)
 	if len(errs) > 0 {
 		t.Fatalf("unexpected errors: %v", errs)
 	}
@@ -234,7 +239,7 @@ metadata:
 	selfManagedFilter := &ClusterProfileFilter{
 		clusterProfile: sets.New[string]("include.release.openshift.io/self-managed-high-availability"),
 	}
-	selected, errs = selectPertinentFilesInDirs([]string{baseDir, overrideDir}, selfManagedFilter)
+	selected, errs = selectPertinentFilesInDirs(loadedDirs, selfManagedFilter)
 	if len(errs) > 0 {
 		t.Fatalf("unexpected errors: %v", errs)
 	}

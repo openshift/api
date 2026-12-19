@@ -41556,7 +41556,7 @@
       }
     },
     "com.github.openshift.api.pki.v1.CABundle": {
-      "description": "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "description": "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps. Its metadata.name must be \"{spec.caBundleDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
       "type": "object",
       "required": [
         "spec"
@@ -41571,7 +41571,7 @@
           "type": "string"
         },
         "metadata": {
-          "description": "metadata is the standard object's metadata. the name will always be CABundleDefinition.name-<.status.nextOrdinal>",
+          "description": "metadata is the standard object's metadata. The name must always be \"{spec.caBundleDefinition.name}-{spec.ordinal}\".",
           "default": {},
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
@@ -41838,7 +41838,8 @@
       "description": "CABundleSpec defines the observed state of a certificate authority bundle.",
       "type": "object",
       "required": [
-        "caBundleDefinition"
+        "caBundleDefinition",
+        "ordinal"
       ],
       "properties": {
         "caBundleDefinition": {
@@ -41852,6 +41853,11 @@
             "type": "string"
           },
           "x-kubernetes-list-type": "atomic"
+        },
+        "ordinal": {
+          "description": "ordinal is the monotonically increasing sequence number assigned to this certificate authority bundle by its CABundleDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.caBundleDefinition.name}-{spec.ordinal}\". ordinal is required.",
+          "type": "integer",
+          "format": "int64"
         },
         "thumbprint": {
           "description": "thumbprint is the canonical lowercase hexadecimal SHA-256 digest of the bundle: the individual lowercase hexadecimal SHA-256 DER certificate thumbprints are deduplicated, sorted lexicographically, joined with \"\\n\", and hashed again. This makes the digest insensitive to certificate order and duplicates within the bundle. Must be exactly 64 characters drawn from 0-9 and a-f. When omitted, the CABundle has no thumbprint (i.e no contents).",
@@ -41923,7 +41929,7 @@
       }
     },
     "com.github.openshift.api.pki.v1.LeafCertificate": {
-      "description": "LeafCertificate represents an instance of a leaf certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "description": "LeafCertificate represents an instance of a leaf certificate. Its metadata.name must be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
       "type": "object",
       "required": [
         "spec"
@@ -41938,7 +41944,7 @@
           "type": "string"
         },
         "metadata": {
-          "description": "metadata is the standard object's metadata. the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal",
+          "description": "metadata is the standard object's metadata. The name must always be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\".",
           "default": {},
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
@@ -42098,6 +42104,7 @@
       "type": "object",
       "required": [
         "leafCertificateDefinition",
+        "ordinal",
         "thumbprint"
       ],
       "properties": {
@@ -42108,6 +42115,11 @@
         "leafCertificateDefinition": {
           "description": "leafCertificateDefinition is the required reference to the LeafCertificateDefinition that defines this leaf certificate in the cluster.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.LeafCertificateDefinitionReference"
+        },
+        "ordinal": {
+          "description": "ordinal is the monotonically increasing sequence number assigned to this leaf certificate by its LeafCertificateDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\". ordinal is required.",
+          "type": "integer",
+          "format": "int64"
         },
         "thumbprint": {
           "description": "thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate. Must be exactly 64 characters drawn from 0-9 and a-f. thumbprint is required.",
@@ -42155,7 +42167,7 @@
       }
     },
     "com.github.openshift.api.pki.v1.SigningCertificate": {
-      "description": "SigningCertificate represents a signing certificate, and the secret for it to be written to.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "description": "SigningCertificate represents a signing certificate, and the secret for it to be written to. Its metadata.name must be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
       "type": "object",
       "required": [
         "spec"
@@ -42170,12 +42182,12 @@
           "type": "string"
         },
         "metadata": {
-          "description": "metadata is the standard object's metadata. the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>",
+          "description": "metadata is the standard object's metadata. The name must always be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\".",
           "default": {},
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
         },
         "spec": {
-          "description": "spec is the observed configuration of the signing certificate.",
+          "description": "spec is the required observed configuration of the signing certificate. spec is immutable.",
           "$ref": "#/definitions/com.github.openshift.api.pki.v1.SigningCertificateSpec"
         },
         "status": {
@@ -42342,12 +42354,18 @@
       "type": "object",
       "required": [
         "signingCertificateDefinition",
+        "ordinal",
         "thumbprint"
       ],
       "properties": {
         "algorithm": {
           "description": "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
           "type": "string"
+        },
+        "ordinal": {
+          "description": "ordinal is the monotonically increasing sequence number assigned to this signing certificate by its SigningCertificateDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\". ordinal is required.",
+          "type": "integer",
+          "format": "int64"
         },
         "signingCertificateDefinition": {
           "description": "signingCertificateDefinition is the required reference to the SigningCertDefinition that defines this signing certificate in the cluster.",

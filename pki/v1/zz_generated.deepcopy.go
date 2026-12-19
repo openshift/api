@@ -324,6 +324,11 @@ func (in *CABundleSpec) DeepCopyInto(out *CABundleSpec) {
 		*out = new(CABundleDefinitionReference)
 		**out = **in
 	}
+	if in.Ordinal != nil {
+		in, out := &in.Ordinal, &out.Ordinal
+		*out = new(int64)
+		**out = **in
+	}
 	if in.CertificateThumbprints != nil {
 		in, out := &in.CertificateThumbprints, &out.CertificateThumbprints
 		*out = make([]SHA256Digest, len(*in))
@@ -620,6 +625,11 @@ func (in *LeafCertificateSpec) DeepCopyInto(out *LeafCertificateSpec) {
 		*out = new(LeafCertificateDefinitionReference)
 		**out = **in
 	}
+	if in.Ordinal != nil {
+		in, out := &in.Ordinal, &out.Ordinal
+		*out = new(int64)
+		**out = **in
+	}
 	return
 }
 
@@ -902,6 +912,11 @@ func (in *SigningCertificateSpec) DeepCopyInto(out *SigningCertificateSpec) {
 	if in.SigningCertificateDefinition != nil {
 		in, out := &in.SigningCertificateDefinition, &out.SigningCertificateDefinition
 		*out = new(SigningCertificateDefinitionReference)
+		**out = **in
+	}
+	if in.Ordinal != nil {
+		in, out := &in.Ordinal, &out.Ordinal
+		*out = new(int64)
 		**out = **in
 	}
 	return

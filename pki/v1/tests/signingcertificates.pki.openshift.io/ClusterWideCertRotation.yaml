@@ -9,81 +9,248 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should be able to create a SigningCertificate with a multi-digit ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-42
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 42
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-42
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 42
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject a SigningCertificate without signingCertificateDefinition
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
-        spec: {}
+        metadata:
+          name: etcd-signer-1
+        spec:
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.signingCertificateDefinition: Required value"
     - name: Should reject a SigningCertificate without signingCertificateDefinition.name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition: {}
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.signingCertificateDefinition.name: Required value"
     - name: Should reject a signingCertificateDefinition with an invalid name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: Invalid_Name
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.signingCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a SigningCertificate without ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec.ordinal: Required value"
+    - name: Should be able to create a SigningCertificate with ordinal of 0
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-0
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 0
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-0
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 0
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should reject a SigningCertificate with a negative ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: -1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec.ordinal: Invalid value: -1: spec.ordinal in body should be greater than or equal to 0"
+    - name: Should reject a SigningCertificate whose metadata.name does not match the definition name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: other-signer-1
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"etcd-signer-1\""
+    - name: Should reject a SigningCertificate whose metadata.name does not match the ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-2
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"etcd-signer-1\""
+    - name: Should reject a SigningCertificate whose metadata.name has a leading zero in the ordinal suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-01
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"etcd-signer-1\""
+    - name: Should reject a SigningCertificate whose metadata.name has an unexpected suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-foo
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"etcd-signer-1\""
     - name: Should be able to create a SigningCertificate with an algorithm and a valid thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           algorithm: RSA2048
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           algorithm: RSA2048
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject an uppercase thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
   onUpdate:
+    - name: Should reject changing the ordinal of an existing SigningCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          ordinal: 2
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should reject changing the thumbprint of an existing SigningCertificate
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           algorithm: RSA2048
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           algorithm: RSA2048
           thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
@@ -91,62 +258,80 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
       expectedError: "Invalid value:"
     - name: Should be able to update a SigningCertificate without changing its spec
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         metadata:
+          name: etcd-signer-1
           labels:
             revision: "1"
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         metadata:
+          name: etcd-signer-1
           labels:
             revision: "2"
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
         metadata:
+          name: etcd-signer-1
           labels:
             revision: "2"
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should be able to write conditions to the SigningCertificate status
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -158,9 +343,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -173,16 +361,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -201,16 +395,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -220,9 +420,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -233,16 +436,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -250,9 +459,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -261,16 +473,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -281,16 +499,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -300,16 +524,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: SigningCertificate
+        metadata:
+          name: etcd-signer-1
         spec:
           signingCertificateDefinition:
             name: etcd-signer
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:

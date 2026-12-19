@@ -57,6 +57,12 @@ type Options struct {
 	PayloadFeatureGatePath string
 }
 
+type versionedFilterKey struct {
+	version        uint64
+	clusterProfile string
+	featureSet     string
+}
+
 // generator implements the generation.Generator interface.
 // It is designed to generate schemapatch updates for a particular API group.
 type generator struct {
@@ -64,6 +70,8 @@ type generator struct {
 	verify                 bool
 	payloadFeatureGatePath string
 	allKnownFeatureSets    sets.Set[string]
+	targetVersions         []uint64
+	versionedFilters       map[versionedFilterKey]ManifestFilter
 }
 
 // NewGenerator builds a new schemapatch generator.
@@ -78,12 +86,59 @@ func NewGenerator(opts Options) generation.Generator {
 		panic(err)
 	}
 
+	allVersionedFeatureSets, err := AllVersionedFeatureSets(payloadFeatureGatePath)
+	if err != nil {
+		panic(err)
+	}
+
+	targetVersions := knownVersionsFromFeatureSets(allVersionedFeatureSets)
+	versionedFilters, err := buildVersionedFilters(allVersionedFeatureSets, targetVersions, allKnownFeatureSets)
+	if err != nil {
+		panic(err)
+	}
+
 	return &generator{
 		disabled:               opts.Disabled,
 		verify:                 opts.Verify,
 		payloadFeatureGatePath: payloadFeatureGatePath,
 		allKnownFeatureSets:    allKnownFeatureSets,
+		targetVersions:         targetVersions,
+		versionedFilters:       versionedFilters,
 	}
+}
+
+func buildVersionedFilters(allVersioned []VersionedFeatureSet, targetVersions []uint64, allKnownFeatureSets sets.Set[string]) (map[versionedFilterKey]ManifestFilter, error) {
+	filters := make(map[versionedFilterKey]ManifestFilter)
+
+	for _, targetVersion := range targetVersions {
+		for _, clusterProfile := range allClusterProfiles {
+			clusterProfileShortName, err := utils.ClusterProfileToShortName(clusterProfile)
+			if err != nil {
+				return nil, fmt.Errorf("unrecognized clusterprofile name %q: %w", clusterProfile, err)
+			}
+
+			for _, featureSetName := range allKnownFeatureSets.UnsortedList() {
+				key := versionedFilterKey{
+					version:        targetVersion,
+					clusterProfile: clusterProfile,
+					featureSet:     featureSetName,
+				}
+				if featureSetName == "CustomNoUpgrade" {
+					filters[key] = customNoUpgradeFilter(clusterProfile)
+					continue
+				}
+
+				for _, vfs := range allVersioned {
+					if vfs.VersionRange.Contains(targetVersion) && vfs.ClusterProfile == clusterProfileShortName && vfs.FeatureSet == featureSetName {
+						filters[key] = versionedFeatureSetFilter(vfs.EnabledFeatureGates, clusterProfile, targetVersion)
+						break
+					}
+				}
+			}
+		}
+	}
+
+	return filters, nil
 }
 
 // ApplyConfig creates returns a new generator based on the configuration passed.
@@ -93,13 +148,14 @@ func (g *generator) ApplyConfig(config *generation.Config) generation.Generator 
 		return g
 	}
 
-	return NewGenerator(
-		Options{
-			Disabled:               config.ManifestMerge.Disabled,
-			Verify:                 g.verify,
-			PayloadFeatureGatePath: g.payloadFeatureGatePath,
-		},
-	)
+	return &generator{
+		disabled:               config.ManifestMerge.Disabled,
+		verify:                 g.verify,
+		payloadFeatureGatePath: g.payloadFeatureGatePath,
+		allKnownFeatureSets:    g.allKnownFeatureSets,
+		targetVersions:         g.targetVersions,
+		versionedFilters:       g.versionedFilters,
+	}
 }
 
 // Name returns the name of the generator.
@@ -181,12 +237,7 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 		resultingCRDs := []crdForFeatureSet{}
 		crdFilenamePattern := ""
 
-		// Get all known versions from the versioned feature sets
-		targetVersions, err := AllKnownVersions(g.payloadFeatureGatePath)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("failed to get known versions: %w", err))
-			continue
-		}
+		targetVersions := g.targetVersions
 
 		loadedDirs, loadErrs := loadPartialManifestDirs(allResourcePaths)
 		if len(loadErrs) > 0 {
@@ -199,8 +250,12 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 		for _, version := range targetVersions {
 			for _, clusterProfile := range allClusterProfiles {
 				for _, featureSetName := range g.allKnownFeatureSets.UnsortedList() {
-					partialManifestFilter, err := FilterForVersionedFeatureSet(g.payloadFeatureGatePath, clusterProfile, featureSetName, version)
-					if err != nil {
+					partialManifestFilter, ok := g.versionedFilters[versionedFilterKey{
+						version:        version,
+						clusterProfile: clusterProfile,
+						featureSet:     featureSetName,
+					}]
+					if !ok {
 						// Skip if no feature gate file found for this version/profile/featureset combination
 						continue
 					}

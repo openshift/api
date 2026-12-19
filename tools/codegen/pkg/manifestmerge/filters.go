@@ -54,10 +54,11 @@ func AllKnownFeatureSets(payloadFeatureGatePath string) (sets.Set[string], error
 
 // VersionedFeatureSet represents a feature set with its version information
 type VersionedFeatureSet struct {
-	FeatureSet      string
-	ClusterProfile  string
-	VersionRange    VersionRange
-	FeatureGateFile string
+	FeatureSet          string
+	ClusterProfile      string
+	VersionRange        VersionRange
+	FeatureGateFile     string
+	EnabledFeatureGates sets.String
 }
 
 // VersionRange represents a list of major versions (may not be consecutive)
@@ -187,12 +188,43 @@ func parseFeatureGateFile(filePath string) (*VersionedFeatureSet, error) {
 		featureSet = "Default"
 	}
 
+	enabledFeatureGatesSet, err := extractEnabledFeatureGates(featureGateMap)
+	if err != nil {
+		return nil, fmt.Errorf("unable to extract enabled feature gates from %s: %w", filename, err)
+	}
+
 	return &VersionedFeatureSet{
-		FeatureSet:      featureSet,
-		ClusterProfile:  clusterProfile,
-		VersionRange:    versionRange,
-		FeatureGateFile: filename,
+		FeatureSet:          featureSet,
+		ClusterProfile:      clusterProfile,
+		VersionRange:        versionRange,
+		FeatureGateFile:     filename,
+		EnabledFeatureGates: enabledFeatureGatesSet,
 	}, nil
+}
+
+func extractEnabledFeatureGates(uncastFeatureGate map[string]interface{}) (sets.String, error) {
+	enabledFeatureGatesSet := sets.NewString()
+
+	uncastFeatureGateSlice, _, err := unstructured.NestedSlice(uncastFeatureGate, "status", "featureGates")
+	if err != nil {
+		return nil, fmt.Errorf("no slice found %w", err)
+	}
+	if len(uncastFeatureGateSlice) == 0 {
+		return enabledFeatureGatesSet, nil
+	}
+	enabledFeatureGates, _, err := unstructured.NestedSlice(uncastFeatureGateSlice[0].(map[string]interface{}), "enabled")
+	if err != nil {
+		return nil, fmt.Errorf("no enabled found %w", err)
+	}
+	for _, currGate := range enabledFeatureGates {
+		featureGateName, _, err := unstructured.NestedString(currGate.(map[string]interface{}), "name")
+		if err != nil {
+			return nil, fmt.Errorf("no gate name found %w", err)
+		}
+		enabledFeatureGatesSet.Insert(featureGateName)
+	}
+
+	return enabledFeatureGatesSet, nil
 }
 
 // parseVersionsFromAnnotation parses a comma-separated list of versions like "4,5,6,7,8,9,10"
@@ -293,6 +325,10 @@ func AllKnownVersions(payloadFeatureGatePath string) ([]uint64, error) {
 		return nil, err
 	}
 
+	return knownVersionsFromFeatureSets(allVersioned), nil
+}
+
+func knownVersionsFromFeatureSets(allVersioned []VersionedFeatureSet) []uint64 {
 	versionSet := sets.New[uint64]()
 	for _, vfs := range allVersioned {
 		for _, version := range vfs.VersionRange {
@@ -309,7 +345,7 @@ func AllKnownVersions(payloadFeatureGatePath string) ([]uint64, error) {
 		return versions[i] < versions[j]
 	})
 
-	return versions, nil
+	return versions
 }
 
 func FilterForFeatureSet(payloadFeatureGatePath, clusterProfile, featureSetName string) (ManifestFilter, error) {
@@ -403,14 +439,7 @@ func FilterForFeatureSet(payloadFeatureGatePath, clusterProfile, featureSetName 
 // FilterForVersionedFeatureSet returns a filter for a specific version, cluster profile, and feature set
 func FilterForVersionedFeatureSet(payloadFeatureGatePath, clusterProfile, featureSetName string, targetVersion uint64) (ManifestFilter, error) {
 	if featureSetName == "CustomNoUpgrade" {
-		return &AndManifestFilter{
-			filters: []ManifestFilter{
-				&CustomNoUpgrade{},
-				&ClusterProfileFilter{
-					clusterProfile: sets.New[string](clusterProfile),
-				},
-			},
-		}, nil
+		return customNoUpgradeFilter(clusterProfile), nil
 	}
 
 	// Get versioned feature sets for the target version
@@ -425,52 +454,31 @@ func FilterForVersionedFeatureSet(payloadFeatureGatePath, clusterProfile, featur
 	}
 
 	// Find the specific versioned feature set for this combination
-	var matchingFeatureGateFile string
 	for _, vfs := range versionedFeatureSets {
 		if vfs.ClusterProfile == clusterProfileShortName && vfs.FeatureSet == featureSetName {
-			matchingFeatureGateFile = vfs.FeatureGateFile
-			break
+			return versionedFeatureSetFilter(vfs.EnabledFeatureGates, clusterProfile, targetVersion), nil
 		}
 	}
 
-	if matchingFeatureGateFile == "" {
-		return nil, fmt.Errorf("no feature gate file found for version %d, cluster profile %s, feature set %s", targetVersion, clusterProfile, featureSetName)
-	}
+	return nil, fmt.Errorf("no feature gate file found for version %d, cluster profile %s, feature set %s", targetVersion, clusterProfile, featureSetName)
+}
 
-	featureGateFilename := path.Join(payloadFeatureGatePath, matchingFeatureGateFile)
-	enabledFeatureGatesSet := sets.NewString()
+func customNoUpgradeFilter(clusterProfile string) ManifestFilter {
+	return &AndManifestFilter{
+		filters: []ManifestFilter{
+			&CustomNoUpgrade{},
+			&ClusterProfileFilter{
+				clusterProfile: sets.New[string](clusterProfile),
+			},
+		},
+	}
+}
 
-	featureGateBytes, err := os.ReadFile(featureGateFilename)
-	if err != nil {
-		return nil, fmt.Errorf("unable to read feature gate file %s: %w", featureGateFilename, err)
-	}
-
-	// use unstructured to pull this information to avoid vendoring openshift/api
-	uncastFeatureGate := map[string]interface{}{}
-	if err := kyaml.Unmarshal(featureGateBytes, &uncastFeatureGate); err != nil {
-		return nil, fmt.Errorf("unable to parse featuregate %q: %w", featureGateFilename, err)
-	}
-
-	uncastFeatureGateSlice, _, err := unstructured.NestedSlice(uncastFeatureGate, "status", "featureGates")
-	if err != nil {
-		return nil, fmt.Errorf("no slice found %w", err)
-	}
-	enabledFeatureGates, _, err := unstructured.NestedSlice(uncastFeatureGateSlice[0].(map[string]interface{}), "enabled")
-	if err != nil {
-		return nil, fmt.Errorf("no enabled found %w", err)
-	}
-	for _, currGate := range enabledFeatureGates {
-		featureGateName, _, err := unstructured.NestedString(currGate.(map[string]interface{}), "name")
-		if err != nil {
-			return nil, fmt.Errorf("no gate name found %w", err)
-		}
-		enabledFeatureGatesSet.Insert(featureGateName)
-	}
-
+func versionedFeatureSetFilter(enabledFeatureGates sets.String, clusterProfile string, targetVersion uint64) ManifestFilter {
 	return &AndManifestFilter{
 		filters: []ManifestFilter{
 			&ForFeatureGates{
-				allowedFeatureGates: enabledFeatureGatesSet,
+				allowedFeatureGates: enabledFeatureGates,
 			},
 			&ClusterProfileFilter{
 				clusterProfile: sets.New[string](clusterProfile),
@@ -479,7 +487,7 @@ func FilterForVersionedFeatureSet(payloadFeatureGatePath, clusterProfile, featur
 				targetVersion: sets.New[uint64](targetVersion),
 			},
 		},
-	}, nil
+	}
 }
 
 type ManifestFilter interface {

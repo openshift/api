@@ -9,6 +9,7 @@ import (
 
 	"github.com/openshift/api/tools/codegen/pkg/generation"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/util/sets"
 	kyaml "sigs.k8s.io/yaml"
 )
 
@@ -183,5 +184,64 @@ spec:
 	}
 	if strings.Contains(errMsg, "test.openshift.io/v1:") {
 		t.Errorf("unexpected verification error attributed to sibling version test.openshift.io/v1: %s", errMsg)
+	}
+}
+
+func TestSelectPertinentFilesInDirsEmptyOverrideResetsSelection(t *testing.T) {
+	tmpDir := t.TempDir()
+	baseDir := filepath.Join(tmpDir, "base")
+	overrideDir := filepath.Join(tmpDir, "override")
+	if err := os.MkdirAll(baseDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(overrideDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	ungatedYAML := `apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.test.openshift.io
+`
+	selfManagedOnlyYAML := `apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.test.openshift.io
+  annotations:
+    include.release.openshift.io/self-managed-high-availability: "true"
+`
+	if err := os.WriteFile(filepath.Join(baseDir, "AAA_ungated.yaml"), []byte(ungatedYAML), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(overrideDir, "SelfManagedHA.yaml"), []byte(selfManagedOnlyYAML), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	// On Hypershift, baseDir matches AAA_ungated.yaml but overrideDir matches nothing,
+	// which must suppress the CRD (return empty selection).
+	hypershiftFilter := &ClusterProfileFilter{
+		clusterProfile: sets.New[string]("include.release.openshift.io/ibm-cloud-managed"),
+	}
+	selected, errs := selectPertinentFilesInDirs([]string{baseDir, overrideDir}, hypershiftFilter)
+	if len(errs) > 0 {
+		t.Fatalf("unexpected errors: %v", errs)
+	}
+	if len(selected) != 0 {
+		t.Fatalf("expected empty selection when override dir matches nothing, got %d files", len(selected))
+	}
+
+	// On SelfManagedHA, both directories match and must be returned in order.
+	selfManagedFilter := &ClusterProfileFilter{
+		clusterProfile: sets.New[string]("include.release.openshift.io/self-managed-high-availability"),
+	}
+	selected, errs = selectPertinentFilesInDirs([]string{baseDir, overrideDir}, selfManagedFilter)
+	if len(errs) > 0 {
+		t.Fatalf("unexpected errors: %v", errs)
+	}
+	if len(selected) != 2 {
+		t.Fatalf("expected 2 files, got %d", len(selected))
+	}
+	if filepath.Base(selected[0].path) != "AAA_ungated.yaml" || filepath.Base(selected[1].path) != "SelfManagedHA.yaml" {
+		t.Errorf("unexpected file order: %s, %s", selected[0].path, selected[1].path)
 	}
 }

@@ -188,6 +188,8 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 			continue
 		}
 
+		mergedBySelection := map[string]*unstructured.Unstructured{}
+
 		for _, version := range targetVersions {
 			for _, clusterProfile := range allClusterProfiles {
 				for _, featureSetName := range g.allKnownFeatureSets.UnsortedList() {
@@ -197,11 +199,28 @@ func (g *generator) genGroupVersion(version generation.APIVersionContext) error 
 						continue
 					}
 
-					var mergeErrors []error
-					resultingCRD, mergeErrors := mergeAllPertinentCRDsInDirs(allResourcePaths, partialManifestFilter)
-					if len(mergeErrors) > 0 {
-						errs = append(errs, mergeErrors...)
+					selectedFiles, selectErrs := selectPertinentFilesInDirs(allResourcePaths, partialManifestFilter)
+					if len(selectErrs) > 0 {
+						errs = append(errs, selectErrs...)
 						continue
+					}
+
+					var resultingCRD *unstructured.Unstructured
+					if len(selectedFiles) > 0 {
+						cacheKey := selectionCacheKey(selectedFiles)
+						if cached, ok := mergedBySelection[cacheKey]; ok {
+							resultingCRD = cached.DeepCopy()
+						} else {
+							var mergeErrors []error
+							resultingCRD, mergeErrors = mergePertinentFiles(selectedFiles)
+							if len(mergeErrors) > 0 {
+								errs = append(errs, mergeErrors...)
+								continue
+							}
+							if resultingCRD != nil {
+								mergedBySelection[cacheKey] = resultingCRD.DeepCopy()
+							}
+						}
 					}
 
 					// TODO the filename is carried on the CRD, need to work out how to clean up. probably easier once we have a dedicated directory
@@ -729,56 +748,48 @@ func (c *crdForFeatureSet) deepCopy() *crdForFeatureSet {
 	}
 }
 
-// pertinent is determined by the `filter`. If it passes the filter, it's pertinent.
-// filters commonly include clusterprofile and featureset-to-feature-gate mapping.
-// for example, the TechPreviewNoUpgrade featureset produces a filter that looks to see if the featuregate specified is
-// enabled when TechPreviewNoUpgrade is set.
-func mergeAllPertinentCRDsInDirs(resourcePaths []string, filter ManifestFilter) (*unstructured.Unstructured, []error) {
-	var resultingCRD *unstructured.Unstructured
+type pertinentFile struct {
+	path string
+	data []byte
+}
+
+func selectionCacheKey(files []pertinentFile) string {
+	paths := make([]string, len(files))
+	for i, f := range files {
+		paths[i] = f.path
+	}
+	return strings.Join(paths, "\x00")
+}
+
+// selectPertinentFilesInDirs selects the ordered list of partial manifest files across resourcePaths
+// that pass filter. If any directory yields no matching files, the accumulated selection is reset
+// to empty, preserving the semantics where an unmatched override directory suppresses the CRD.
+func selectPertinentFilesInDirs(resourcePaths []string, filter ManifestFilter) ([]pertinentFile, []error) {
+	var selected []pertinentFile
 	var errs []error
 
 	for _, resourcePath := range resourcePaths {
-		var currErrs []error
-		resultingCRD, currErrs = mergeAllPertinentCRDsInDir(resourcePath, filter, resultingCRD)
+		dirFiles, currErrs := selectPertinentFilesInDir(resourcePath, filter)
 		errs = append(errs, currErrs...)
+		if len(dirFiles) == 0 {
+			selected = nil
+			continue
+		}
+		selected = append(selected, dirFiles...)
 	}
 
-	return resultingCRD, errs
+	return selected, errs
 }
 
-// pertinent is determined by the `filter`. If it passes the filter, it's pertinent.
-// filters commonly include clusterprofile and featureset-to-feature-gate mapping.
-// for example, the TechPreviewNoUpgrade featureset produces a filter that looks to see if the featuregate specified is
-// enabled when TechPreviewNoUpgrade is set.
-func mergeAllPertinentCRDsInDir(resourcePath string, filter ManifestFilter, startingCRD *unstructured.Unstructured) (*unstructured.Unstructured, []error) {
-
-	var unstructuredResultingCRD *unstructured.Unstructured
-	if startingCRD != nil {
-		unstructuredResultingCRD = startingCRD.DeepCopy()
-
-	} else {
-		annotations := map[string]string{
-			"api.openshift.io/merged-by-featuregates": "true",
-		}
-
-		unstructuredResultingCRD = &unstructured.Unstructured{}
-		unstructuredResultingCRD.GetObjectKind().SetGroupVersionKind(apiextensionsv1.SchemeGroupVersion.WithKind("CustomResourceDefinition"))
-		unstructuredResultingCRD.SetAnnotations(annotations)
-	}
-
-	errs := []error{}
-	var resultingCRD runtime.Object
-	resultingCRD = unstructuredResultingCRD
-
+func selectPertinentFilesInDir(resourcePath string, filter ManifestFilter) ([]pertinentFile, []error) {
 	partialManifestFiles, err := os.ReadDir(resourcePath)
 	if err != nil {
-		errs = append(errs, err)
-		return nil, errs
+		return nil, []error{err}
 	}
 
 	// Sort the manifests such that any combination of feature gates is applied after the gates that it combines.
 	// This means that if we have a file that is "foo+bar" and a file that is "foo", the "foo+bar" file will be applied last.
-	// This enables more speicfic handling for combinations of feature gates that affect the same field.
+	// This enables more specific handling for combinations of feature gates that affect the same field.
 	slices.SortStableFunc(partialManifestFiles, func(a, b os.DirEntry) int {
 		aBase := strings.TrimSuffix(filepath.Base(a.Name()), ".yaml")
 		bBase := strings.TrimSuffix(filepath.Base(b.Name()), ".yaml")
@@ -793,7 +804,8 @@ func mergeAllPertinentCRDsInDir(resourcePath string, filter ManifestFilter, star
 		return strings.Compare(aBase, bBase)
 	})
 
-	foundAFile := false
+	var selected []pertinentFile
+	var errs []error
 	for _, partialManifest := range partialManifestFiles {
 		path := filepath.Join(resourcePath, partialManifest.Name())
 		data, err := os.ReadFile(path)
@@ -810,23 +822,39 @@ func mergeAllPertinentCRDsInDir(resourcePath string, filter ManifestFilter, star
 			continue
 		}
 
-		foundAFile = true
-		newResult, err := mergeCRD(resultingCRD, data, path)
+		selected = append(selected, pertinentFile{path: path, data: data})
+	}
+
+	return selected, errs
+}
+
+func mergePertinentFiles(files []pertinentFile) (*unstructured.Unstructured, []error) {
+	if len(files) == 0 {
+		return nil, nil
+	}
+
+	unstructuredResultingCRD := &unstructured.Unstructured{}
+	unstructuredResultingCRD.GetObjectKind().SetGroupVersionKind(apiextensionsv1.SchemeGroupVersion.WithKind("CustomResourceDefinition"))
+	unstructuredResultingCRD.SetAnnotations(map[string]string{
+		"api.openshift.io/merged-by-featuregates": "true",
+	})
+
+	var resultingCRD runtime.Object = unstructuredResultingCRD
+	var errs []error
+
+	for _, f := range files {
+		newResult, err := mergeCRD(resultingCRD, f.data, f.path)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("error applying %q: %w", path, err))
+			errs = append(errs, fmt.Errorf("error applying %q: %w", f.path, err))
 			continue
 		}
 
 		// I added this to debug which files were being combined part way through the generation
 		annotations := newResult.(*unstructured.Unstructured).GetAnnotations()
-		annotations[fmt.Sprintf("partial-filename.release.openshift.io/%s", path)] = "true"
+		annotations[fmt.Sprintf("partial-filename.release.openshift.io/%s", f.path)] = "true"
 		newResult.(*unstructured.Unstructured).SetAnnotations(annotations)
 
 		resultingCRD = newResult
-	}
-
-	if !foundAFile {
-		return nil, errs
 	}
 
 	return resultingCRD.(*unstructured.Unstructured), errs

@@ -16,12 +16,15 @@ import (
 // +openshift:compatibility-gen:level=1
 
 // SigningCertificateDefinition represents a signing certificate definition.
+// Its metadata.name must not exceed 233 characters so that generated SigningCertificate names
+// ("{name}-{ordinal}") fit within the 253-character Kubernetes name limit for any valid int64 ordinal.
 //
 // Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
 type SigningCertificateDefinition struct {
 	metav1.TypeMeta `json:",inline"`
 
 	// metadata is the standard object's metadata.
+	// The name must not exceed 233 characters.
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 

@@ -9,123 +9,303 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should be able to create a LeafCertificate with a multi-digit ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-42
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 42
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-42
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 42
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject a LeafCertificate without leafCertificateDefinition
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition: Required value"
     - name: Should reject a LeafCertificate without leafCertificateDefinition.name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition: {}
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition.name: Required value"
     - name: Should reject a leafCertificateDefinition with an invalid name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: Invalid_Name
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.leafCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a LeafCertificate without ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec.ordinal: Required value"
+    - name: Should be able to create a LeafCertificate with ordinal of 0
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-0
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 0
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-0
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 0
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Should reject a LeafCertificate with a negative ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: -1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec.ordinal: Invalid value: -1: spec.ordinal in body should be greater than or equal to 0"
+    - name: Should reject a LeafCertificate whose metadata.name does not match the definition name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: other-cert-1
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"api-server-cert-1\""
+    - name: Should reject a LeafCertificate whose metadata.name does not match the ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-2
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"api-server-cert-1\""
+    - name: Should reject a LeafCertificate whose metadata.name has a leading zero in the ordinal suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-01
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"api-server-cert-1\""
+    - name: Should reject a LeafCertificate whose metadata.name has an unexpected suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-foo
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "Invalid value: \"object\": metadata.name must be \"api-server-cert-1\""
     - name: Should reject a LeafCertificate without a thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
       expectedError: "spec.thumbprint: Required value"
     - name: Should be able to create a LeafCertificate with an algorithm and a valid thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           algorithm: ECDSAP256
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           algorithm: ECDSAP256
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject an uppercase thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
   onUpdate:
-    - name: Should reject changing the thumbprint of an existing LeafCertificate
+    - name: Should reject changing the ordinal of an existing LeafCertificate
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 2
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
+    - name: Should reject changing the thumbprint of an existing LeafCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
+          thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
+        spec:
+          leafCertificateDefinition:
+            name: api-server-cert
+          ordinal: 1
           thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should reject dropping the algorithm of an existing LeafCertificate
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           algorithm: ECDSAP256
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should be able to write conditions to the LeafCertificate status
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -137,9 +317,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -152,16 +335,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           conditions:
@@ -180,16 +369,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -199,9 +394,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -212,16 +410,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -229,9 +433,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -240,16 +447,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -260,16 +473,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:
@@ -279,16 +498,22 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: LeafCertificate
+        metadata:
+          name: api-server-cert-1
         spec:
           leafCertificateDefinition:
             name: api-server-cert
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         status:
           issuer:

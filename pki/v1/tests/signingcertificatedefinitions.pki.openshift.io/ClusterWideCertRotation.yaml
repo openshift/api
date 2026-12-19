@@ -100,6 +100,36 @@ tests:
           issuer:
             name: Invalid_Name
       expectedError: "spec.issuer.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should be able to create a SigningCertificateDefinition with a 233-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+    - name: Should reject a SigningCertificateDefinition with a 234-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: SigningCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          secret:
+            namespace: openshift-config
+            name: signing-cert-secret
+      expectedError: "metadata.name: Too long: may not be more than 233 bytes"
   onUpdate:
     - name: Should be able to rotate the backing secret of an existing SigningCertificateDefinition
       initial: |

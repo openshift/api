@@ -22,6 +22,7 @@ spec:
       openAPIV3Schema:
         description: |-
           SigningCertificate represents a signing certificate, and the secret for it to be written to.
+          Its metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}".
 
           Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
         properties:
@@ -43,7 +44,9 @@ spec:
           metadata:
             type: object
           spec:
-            description: spec is the observed configuration of the signing certificate.
+            description: |-
+              spec is the required observed configuration of the signing certificate.
+              spec is immutable.
             properties:
               algorithm:
                 description: |-
@@ -53,6 +56,16 @@ spec:
                 maxLength: 256
                 minLength: 1
                 type: string
+              ordinal:
+                description: |-
+                  ordinal is the monotonically increasing sequence number assigned to this
+                  signing certificate by its SigningCertificateDefinition.
+                  Must be greater than or equal to 0.
+                  metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}".
+                  ordinal is required.
+                format: int64
+                minimum: 0
+                type: integer
               signingCertificateDefinition:
                 description: |-
                   signingCertificateDefinition is the required reference to the SigningCertDefinition
@@ -87,6 +100,7 @@ spec:
                     64 characters drawn from 0-9 and a-f'
                   rule: self.matches('^[0-9a-f]{64}$')
             required:
+            - ordinal
             - signingCertificateDefinition
             - thumbprint
             type: object
@@ -213,6 +227,13 @@ spec:
         required:
         - spec
         type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}"
+          messageExpression: '''metadata.name must be "%s-%d"''.format([self.spec.signingCertificateDefinition.name,
+            self.spec.ordinal])'
+          rule: '!self.?spec.signingCertificateDefinition.name.hasValue() || !self.?spec.ordinal.hasValue()
+            || self.metadata.name == ''%s-%d''.format([self.spec.signingCertificateDefinition.name,
+            self.spec.ordinal])'
     served: true
     storage: true
     subresources:

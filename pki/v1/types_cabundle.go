@@ -16,13 +16,15 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition.
 // Its references identify concrete SigningCertificate objects, including those resolved transitively
 // through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.
+// Its metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}".
 //
 // Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
+// +kubebuilder:validation:XValidation:rule="!self.?spec.caBundleDefinition.name.hasValue() || !self.?spec.ordinal.hasValue() || self.metadata.name == '%s-%d'.format([self.spec.caBundleDefinition.name, self.spec.ordinal])",message=`metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}"`,messageExpression=`'metadata.name must be "%s-%d"'.format([self.spec.caBundleDefinition.name, self.spec.ordinal])`
 type CABundle struct {
 	metav1.TypeMeta `json:",inline"`
 
 	// metadata is the standard object's metadata.
-	// the name will always be CABundleDefinition.name-<.status.nextOrdinal>
+	// The name must always be "{spec.caBundleDefinition.name}-{spec.ordinal}".
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
@@ -45,6 +47,15 @@ type CABundleSpec struct {
 	// that defines this ca bundle in the cluster.
 	// +required
 	CABundleDefinition *CABundleDefinitionReference `json:"caBundleDefinition,omitempty"`
+
+	// ordinal is the monotonically increasing sequence number assigned to this
+	// certificate authority bundle by its CABundleDefinition.
+	// Must be greater than or equal to 0.
+	// metadata.name must be "{spec.caBundleDefinition.name}-{spec.ordinal}".
+	// ordinal is required.
+	// +required
+	// +kubebuilder:validation:Minimum=0
+	Ordinal *int64 `json:"ordinal,omitempty"`
 	
 	// certificateThumbprints is the set of thumbprints and, optionally,
 	// their source that are present within this CA bundle.

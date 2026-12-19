@@ -22,6 +22,7 @@ spec:
       openAPIV3Schema:
         description: |-
           LeafCertificate represents an instance of a leaf certificate.
+          Its metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}".
 
           Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
         properties:
@@ -76,6 +77,16 @@ spec:
                 required:
                 - name
                 type: object
+              ordinal:
+                description: |-
+                  ordinal is the monotonically increasing sequence number assigned to this
+                  leaf certificate by its LeafCertificateDefinition.
+                  Must be greater than or equal to 0.
+                  metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}".
+                  ordinal is required.
+                format: int64
+                minimum: 0
+                type: integer
               thumbprint:
                 description: |-
                   thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
@@ -90,6 +101,7 @@ spec:
                   rule: self.matches('^[0-9a-f]{64}$')
             required:
             - leafCertificateDefinition
+            - ordinal
             - thumbprint
             type: object
             x-kubernetes-validations:
@@ -213,6 +225,13 @@ spec:
         required:
         - spec
         type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be "{spec.leafCertificateDefinition.name}-{spec.ordinal}"
+          messageExpression: '''metadata.name must be "%s-%d"''.format([self.spec.leafCertificateDefinition.name,
+            self.spec.ordinal])'
+          rule: '!self.?spec.leafCertificateDefinition.name.hasValue() || !self.?spec.ordinal.hasValue()
+            || self.metadata.name == ''%s-%d''.format([self.spec.leafCertificateDefinition.name,
+            self.spec.ordinal])'
     served: true
     storage: true
     subresources:

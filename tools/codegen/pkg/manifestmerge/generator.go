@@ -114,8 +114,6 @@ func (g *generator) GenGroup(groupCtx generation.APIGroupContext) ([]generation.
 		return nil, nil
 	}
 
-	versionPaths := allVersionPaths(groupCtx.Versions)
-
 	errs := []error{}
 
 	for _, version := range groupCtx.Versions {
@@ -126,7 +124,7 @@ func (g *generator) GenGroup(groupCtx generation.APIGroupContext) ([]generation.
 
 		klog.Infof("%s %q for for %s/%s", action, g.Name(), groupCtx.Name, version.Name)
 
-		if err := g.genGroupVersion(groupCtx.Name, version, versionPaths); err != nil {
+		if err := g.genGroupVersion(version); err != nil {
 			errs = append(errs, fmt.Errorf("could not run %q generator for group/version %s/%s: %w", g.Name(), groupCtx.Name, version.Name, err))
 		}
 	}
@@ -138,257 +136,256 @@ func (g *generator) GenGroup(groupCtx generation.APIGroupContext) ([]generation.
 	return nil, nil
 }
 
-// genGroupVersion runs the schemapatch generator against a particular version of the API group.
-func (g *generator) genGroupVersion(group string, version generation.APIVersionContext, versionPaths []string) error {
+// genGroupVersion runs the manifestMerge generator against a particular version of the API group.
+func (g *generator) genGroupVersion(version generation.APIVersionContext) error {
 	errs := []error{}
 
-	for _, versionPath := range versionPaths {
-		resourcePaths := []string{}
+	versionPath := version.Path
+	resourcePaths := []string{}
 
-		manualCRDOverridesPath := filepath.Join(versionPath, "manual-override-crd-manifests")
-		byFeatureGatePath := filepath.Join(versionPath, "zz_generated.featuregated-crd-manifests")
-		generatedOutputPath := filepath.Join(versionPath, "zz_generated.crd-manifests")
+	manualCRDOverridesPath := filepath.Join(versionPath, "manual-override-crd-manifests")
+	byFeatureGatePath := filepath.Join(versionPath, "zz_generated.featuregated-crd-manifests")
+	generatedOutputPath := filepath.Join(versionPath, "zz_generated.crd-manifests")
 
-		possibleResources, err := os.ReadDir(byFeatureGatePath)
-		if os.IsNotExist(err) {
+	possibleResources, err := os.ReadDir(byFeatureGatePath)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for _, path := range possibleResources {
+		if path.IsDir() {
+			resourcePaths = append(resourcePaths, filepath.Join(byFeatureGatePath, path.Name()))
+		}
+	}
+
+	allCRDsToRender := []crdForFeatureSet{}
+
+	for _, resourcePath := range resourcePaths {
+		// at this point we have a few paths.  In the end, we want to generate manifests for every (crd, clusterprofile, featureset) tuple.
+		// a prefix can be specified to associate with an image that creates these, but we create one file each.
+		// to start, we need to be able to diff the result against what we already have to do a meaningful review,
+		// so to do this we'll allow an all the tuples to a single file option.
+		crdName := filepath.Base(resourcePath)
+
+		// allResourcePaths has our generated path and the manual overrides if they exist
+		allResourcePaths := []string{resourcePath}
+		manualCRDOverridesForCRDPath := filepath.Join(manualCRDOverridesPath, filepath.Base(resourcePath))
+		if _, err := os.ReadDir(manualCRDOverridesForCRDPath); err == nil {
+			allResourcePaths = append(allResourcePaths, manualCRDOverridesForCRDPath)
+		}
+
+		// again in the future we'll expand to clusterprofile, featureset tuples, but for now all clusterprofiles are considered combined
+		// this assumption works for everything *except* for authentication.
+		resultingCRDs := []crdForFeatureSet{}
+		crdFilenamePattern := ""
+
+		// Get all known versions from the versioned feature sets
+		targetVersions, err := AllKnownVersions(g.payloadFeatureGatePath)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("failed to get known versions: %w", err))
 			continue
 		}
-		if err != nil {
-			return err
-		}
-		for _, path := range possibleResources {
-			if path.IsDir() {
-				resourcePaths = append(resourcePaths, filepath.Join(byFeatureGatePath, path.Name()))
-			}
-		}
 
-		allCRDsToRender := []crdForFeatureSet{}
+		for _, version := range targetVersions {
+			for _, clusterProfile := range allClusterProfiles {
+				for _, featureSetName := range g.allKnownFeatureSets.UnsortedList() {
+					partialManifestFilter, err := FilterForVersionedFeatureSet(g.payloadFeatureGatePath, clusterProfile, featureSetName, version)
+					if err != nil {
+						// Skip if no feature gate file found for this version/profile/featureset combination
+						continue
+					}
 
-		for _, resourcePath := range resourcePaths {
-			// at this point we have a few paths.  In the end, we want to generate manifests for every (crd, clusterprofile, featureset) tuple.
-			// a prefix can be specified to associate with an image that creates these, but we create one file each.
-			// to start, we need to be able to diff the result against what we already have to do a meaningful review,
-			// so to do this we'll allow an all the tuples to a single file option.
-			crdName := filepath.Base(resourcePath)
+					var mergeErrors []error
+					resultingCRD, mergeErrors := mergeAllPertinentCRDsInDirs(allResourcePaths, partialManifestFilter)
+					if len(mergeErrors) > 0 {
+						errs = append(errs, mergeErrors...)
+						continue
+					}
 
-			// allResourcePaths has our generated path and the manual overrides if they exist
-			allResourcePaths := []string{resourcePath}
-			manualCRDOverridesForCRDPath := filepath.Join(manualCRDOverridesPath, filepath.Base(resourcePath))
-			if _, err := os.ReadDir(manualCRDOverridesForCRDPath); err == nil {
-				allResourcePaths = append(allResourcePaths, manualCRDOverridesForCRDPath)
-			}
-
-			// again in the future we'll expand to clusterprofile, featureset tuples, but for now all clusterprofiles are considered combined
-			// this assumption works for everything *except* for authentication.
-			resultingCRDs := []crdForFeatureSet{}
-			crdFilenamePattern := ""
-
-			// Get all known versions from the versioned feature sets
-			targetVersions, err := AllKnownVersions(g.payloadFeatureGatePath)
-			if err != nil {
-				errs = append(errs, fmt.Errorf("failed to get known versions: %w", err))
-				continue
-			}
-
-			for _, version := range targetVersions {
-				for _, clusterProfile := range allClusterProfiles {
-					for _, featureSetName := range g.allKnownFeatureSets.UnsortedList() {
-						partialManifestFilter, err := FilterForVersionedFeatureSet(g.payloadFeatureGatePath, clusterProfile, featureSetName, version)
-						if err != nil {
-							// Skip if no feature gate file found for this version/profile/featureset combination
-							continue
-						}
-
-						var mergeErrors []error
-						resultingCRD, mergeErrors := mergeAllPertinentCRDsInDirs(allResourcePaths, partialManifestFilter)
-						if len(mergeErrors) > 0 {
-							errs = append(errs, mergeErrors...)
-							continue
-						}
-
-						// TODO the filename is carried on the CRD, need to work out how to clean up. probably easier once we have a dedicated directory
-						if resultingCRD == nil { // this means we didn't find any file that matched the filter this is ok, we have nothing to do.
-							unstructuredResultingCRD := &unstructured.Unstructured{}
-							unstructuredResultingCRD.GetObjectKind().SetGroupVersionKind(apiextensionsv1.SchemeGroupVersion.WithKind("CustomResourceDefinition"))
-							unstructuredResultingCRD.SetAnnotations(map[string]string{
-								"CRDNotPresent": fmt.Sprintf("%d", rand.Int31()), // ensures they won't be equal
-							})
-
-							resultingCRDs = append(resultingCRDs, crdForFeatureSet{
-								crd:            unstructuredResultingCRD,
-								featureSet:     sets.New[string](featureSetName),
-								clusterProfile: sets.New[string](clusterProfile),
-								outputFile:     "",
-								noData:         true,
-								version:        sets.New[uint64](version),
-							})
-							continue
-						}
-
-						pluralCRDName, _, _ := unstructured.NestedString(resultingCRD.Object, "spec", "names", "plural")
-						fileCVORunLevel := resultingCRD.GetAnnotations()["api.openshift.io/filename-cvo-runlevel"]
-						fileOperatorName := resultingCRD.GetAnnotations()["api.openshift.io/filename-operator"]
-						fileOperatorOrdering := resultingCRD.GetAnnotations()["api.openshift.io/filename-ordering"]
-						outputFilePattern := ""
-						switch {
-						case len(fileCVORunLevel) > 0 && len(fileOperatorName) > 0 && len(fileOperatorOrdering) > 0:
-							outputFilePattern = fmt.Sprintf("%s_%s_%s_%sMARKERS.crd.yaml", fileCVORunLevel, fileOperatorName, fileOperatorOrdering, pluralCRDName)
-						case len(fileOperatorName) > 0 && len(fileOperatorOrdering) > 0:
-							outputFilePattern = fmt.Sprintf("%s_%s_%sMARKERS.crd.yaml", fileOperatorName, fileOperatorOrdering, pluralCRDName)
-						case len(fileOperatorName) > 0:
-							outputFilePattern = fmt.Sprintf("%s_%sMARKERS.crd.yaml", fileOperatorName, pluralCRDName)
-						case len(fileOperatorOrdering) > 0:
-							outputFilePattern = fmt.Sprintf("%s_%sMARKERS.crd.yaml", fileOperatorOrdering, pluralCRDName)
-						default:
-							outputFilePattern = fmt.Sprintf("%sMARKERS.crd.yaml", pluralCRDName)
-						}
-						fileMarker := fmt.Sprintf("-v%d-%s-%s", version, clusterProfile, featureSetName)
-						outputFileBaseName := strings.ReplaceAll(outputFilePattern, "MARKERS", fileMarker)
-
-						if len(crdFilenamePattern) == 0 {
-							crdFilenamePattern = outputFilePattern
-						}
-						if len(outputFileBaseName) == 0 {
-							errs = append(errs, fmt.Errorf("crd %q needs '// +openshift:file-pattern=' %v", crdName, resultingCRD.GetAnnotations()))
-							continue
-						}
-
-						resultingCRD.SetManagedFields(nil)
-
-						annotations := resultingCRD.GetAnnotations()
-						if annotations == nil {
-							annotations = make(map[string]string)
-						}
-
-						for key := range annotations {
-							if strings.HasPrefix(key, "api.openshift.io/filename") {
-								delete(annotations, key)
-							}
-							if strings.HasPrefix(key, "feature-gate.release.openshift.io/") {
-								delete(annotations, key)
-							}
-							if strings.HasPrefix(key, "include.release.openshift.io/") {
-								delete(annotations, key)
-							}
-							if strings.HasPrefix(key, "partial-filename.release.openshift.io/") {
-								delete(annotations, key)
-							}
-						}
-						for key := range annotations {
-							if strings.HasSuffix(key, "-") {
-								toRemove := key[:len(key)-1]
-								delete(annotations, toRemove)
-								delete(annotations, key)
-							}
-						}
-						resultingCRD.SetAnnotations(annotations)
+					// TODO the filename is carried on the CRD, need to work out how to clean up. probably easier once we have a dedicated directory
+					if resultingCRD == nil { // this means we didn't find any file that matched the filter this is ok, we have nothing to do.
+						unstructuredResultingCRD := &unstructured.Unstructured{}
+						unstructuredResultingCRD.GetObjectKind().SetGroupVersionKind(apiextensionsv1.SchemeGroupVersion.WithKind("CustomResourceDefinition"))
+						unstructuredResultingCRD.SetAnnotations(map[string]string{
+							"CRDNotPresent": fmt.Sprintf("%d", rand.Int31()), // ensures they won't be equal
+						})
 
 						resultingCRDs = append(resultingCRDs, crdForFeatureSet{
-							crd:            resultingCRD,
+							crd:            unstructuredResultingCRD,
 							featureSet:     sets.New[string](featureSetName),
 							clusterProfile: sets.New[string](clusterProfile),
+							outputFile:     "",
+							noData:         true,
 							version:        sets.New[uint64](version),
 						})
+						continue
 					}
+
+					pluralCRDName, _, _ := unstructured.NestedString(resultingCRD.Object, "spec", "names", "plural")
+					fileCVORunLevel := resultingCRD.GetAnnotations()["api.openshift.io/filename-cvo-runlevel"]
+					fileOperatorName := resultingCRD.GetAnnotations()["api.openshift.io/filename-operator"]
+					fileOperatorOrdering := resultingCRD.GetAnnotations()["api.openshift.io/filename-ordering"]
+					outputFilePattern := ""
+					switch {
+					case len(fileCVORunLevel) > 0 && len(fileOperatorName) > 0 && len(fileOperatorOrdering) > 0:
+						outputFilePattern = fmt.Sprintf("%s_%s_%s_%sMARKERS.crd.yaml", fileCVORunLevel, fileOperatorName, fileOperatorOrdering, pluralCRDName)
+					case len(fileOperatorName) > 0 && len(fileOperatorOrdering) > 0:
+						outputFilePattern = fmt.Sprintf("%s_%s_%sMARKERS.crd.yaml", fileOperatorName, fileOperatorOrdering, pluralCRDName)
+					case len(fileOperatorName) > 0:
+						outputFilePattern = fmt.Sprintf("%s_%sMARKERS.crd.yaml", fileOperatorName, pluralCRDName)
+					case len(fileOperatorOrdering) > 0:
+						outputFilePattern = fmt.Sprintf("%s_%sMARKERS.crd.yaml", fileOperatorOrdering, pluralCRDName)
+					default:
+						outputFilePattern = fmt.Sprintf("%sMARKERS.crd.yaml", pluralCRDName)
+					}
+					fileMarker := fmt.Sprintf("-v%d-%s-%s", version, clusterProfile, featureSetName)
+					outputFileBaseName := strings.ReplaceAll(outputFilePattern, "MARKERS", fileMarker)
+
+					if len(crdFilenamePattern) == 0 {
+						crdFilenamePattern = outputFilePattern
+					}
+					if len(outputFileBaseName) == 0 {
+						errs = append(errs, fmt.Errorf("crd %q needs '// +openshift:file-pattern=' %v", crdName, resultingCRD.GetAnnotations()))
+						continue
+					}
+
+					resultingCRD.SetManagedFields(nil)
+
+					annotations := resultingCRD.GetAnnotations()
+					if annotations == nil {
+						annotations = make(map[string]string)
+					}
+
+					for key := range annotations {
+						if strings.HasPrefix(key, "api.openshift.io/filename") {
+							delete(annotations, key)
+						}
+						if strings.HasPrefix(key, "feature-gate.release.openshift.io/") {
+							delete(annotations, key)
+						}
+						if strings.HasPrefix(key, "include.release.openshift.io/") {
+							delete(annotations, key)
+						}
+						if strings.HasPrefix(key, "partial-filename.release.openshift.io/") {
+							delete(annotations, key)
+						}
+					}
+					for key := range annotations {
+						if strings.HasSuffix(key, "-") {
+							toRemove := key[:len(key)-1]
+							delete(annotations, toRemove)
+							delete(annotations, key)
+						}
+					}
+					resultingCRD.SetAnnotations(annotations)
+
+					resultingCRDs = append(resultingCRDs, crdForFeatureSet{
+						crd:            resultingCRD,
+						featureSet:     sets.New[string](featureSetName),
+						clusterProfile: sets.New[string](clusterProfile),
+						version:        sets.New[uint64](version),
+					})
 				}
 			}
-
-			// check to see if all the resultingCRDs are the same
-			crdsToRender, err := getCRDsToRender(resultingCRDs, crdFilenamePattern, generatedOutputPath, g.allKnownFeatureSets, targetVersions)
-			if err != nil {
-				errs = append(errs, fmt.Errorf("crd %q failed to compute CRDs to render: %w", crdName, err))
-				continue
-			}
-			allCRDsToRender = append(allCRDsToRender, crdsToRender...)
 		}
 
-		// write this doc.go out so we can vendor these directories and copy content
-		depGoFilename := filepath.Join(generatedOutputPath, "doc.go")
-		versionFromPath := filepath.Base(versionPath)
-		groupFromPath := filepath.Base(filepath.Dir(versionPath))
-		simplestGoFile := []byte(fmt.Sprintf("package %s_%s_crdmanifests\n", groupFromPath, versionFromPath))
-		if !g.verify {
-			if err := os.MkdirAll(generatedOutputPath, 0755); err != nil {
-				errs = append(errs, fmt.Errorf("failed creating directory: %w", err))
-				continue
-			}
-			if err := os.WriteFile(depGoFilename, simplestGoFile, 0644); err != nil {
-				errs = append(errs, fmt.Errorf("unable to write dep file: %w", err))
-				continue
-			}
-		} else {
-			existingContent, err := os.ReadFile(depGoFilename)
-			switch {
-			case os.IsNotExist(err):
-				errs = append(errs, fmt.Errorf("missing doc.go in %v: %w", depGoFilename, err))
-			case err != nil:
-				errs = append(errs, fmt.Errorf("unable to read dep file: %w", err))
-			default:
-				if !bytes.Equal(simplestGoFile, existingContent) {
-					errs = append(errs, fmt.Errorf("%s content does not match: %v", simplestGoFile, cmp.Diff(simplestGoFile, existingContent)))
-				}
-			}
+		// check to see if all the resultingCRDs are the same
+		crdsToRender, err := getCRDsToRender(resultingCRDs, crdFilenamePattern, generatedOutputPath, g.allKnownFeatureSets, targetVersions)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("crd %q failed to compute CRDs to render: %w", crdName, err))
+			continue
 		}
+		allCRDsToRender = append(allCRDsToRender, crdsToRender...)
+	}
 
-		for _, resultingCRD := range allCRDsToRender {
-			manifestData, err := kyaml.Marshal(resultingCRD.crd.Object)
-			if err != nil {
-				errs = append(errs, fmt.Errorf("could not encode file %s: %v", resultingCRD.outputFile, err))
-				continue
-			}
-
-			if g.verify {
-				existingBytes, err := os.ReadFile(resultingCRD.outputFile)
-				if err != nil {
-					errs = append(errs, fmt.Errorf("could not read file %s: %v", resultingCRD.outputFile, err))
-					continue
-				}
-				if !bytes.Equal(manifestData, existingBytes) {
-					diff := utils.Diff(existingBytes, manifestData, resultingCRD.outputFile)
-
-					return fmt.Errorf("API schema for %s is out of date, please regenerate the API schema:\n%s", resultingCRD.outputFile, diff)
-				}
-
-				continue
-			}
-
-			if err := os.WriteFile(resultingCRD.outputFile, manifestData, 0644); err != nil {
-				return fmt.Errorf("could not write manifest %s: %w", resultingCRD.outputFile, err)
-			}
+	// write this doc.go out so we can vendor these directories and copy content
+	depGoFilename := filepath.Join(generatedOutputPath, "doc.go")
+	versionFromPath := filepath.Base(versionPath)
+	groupFromPath := filepath.Base(filepath.Dir(versionPath))
+	simplestGoFile := []byte(fmt.Sprintf("package %s_%s_crdmanifests\n", groupFromPath, versionFromPath))
+	if !g.verify {
+		if err := os.MkdirAll(generatedOutputPath, 0755); err != nil {
+			errs = append(errs, fmt.Errorf("failed creating directory: %w", err))
+			return kerrors.NewAggregate(errs)
 		}
-
-		// remove extra content.
-		outputResources, err := os.ReadDir(generatedOutputPath)
+		if err := os.WriteFile(depGoFilename, simplestGoFile, 0644); err != nil {
+			errs = append(errs, fmt.Errorf("unable to write dep file: %w", err))
+			return kerrors.NewAggregate(errs)
+		}
+	} else {
+		existingContent, err := os.ReadFile(depGoFilename)
 		switch {
-		case g.verify && os.IsNotExist(err):
-			// do nothing, may not be a failure if there's nothing to put here
+		case os.IsNotExist(err):
+			errs = append(errs, fmt.Errorf("missing doc.go in %v: %w", depGoFilename, err))
 		case err != nil:
-			errs = append(errs, fmt.Errorf("failed to read generated output: %w", err))
+			errs = append(errs, fmt.Errorf("unable to read dep file: %w", err))
+		default:
+			if !bytes.Equal(simplestGoFile, existingContent) {
+				errs = append(errs, fmt.Errorf("%s content does not match: %v", simplestGoFile, cmp.Diff(simplestGoFile, existingContent)))
+			}
 		}
-		for _, curr := range outputResources {
-			if curr.IsDir() {
-				errs = append(errs, fmt.Errorf("unexpected directory: %q", curr.Name()))
+	}
+
+	for _, resultingCRD := range allCRDsToRender {
+		manifestData, err := kyaml.Marshal(resultingCRD.crd.Object)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("could not encode file %s: %v", resultingCRD.outputFile, err))
+			continue
+		}
+
+		if g.verify {
+			existingBytes, err := os.ReadFile(resultingCRD.outputFile)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("could not read file %s: %v", resultingCRD.outputFile, err))
+				continue
 			}
-			found := false
-			for _, expectedCRD := range allCRDsToRender {
-				filename := filepath.Base(expectedCRD.outputFile)
-				if curr.Name() == filename {
-					found = true
-					break
-				}
-			}
-			// always expect the doc.go
-			if curr.Name() == "doc.go" {
-				found = true
+			if !bytes.Equal(manifestData, existingBytes) {
+				diff := utils.Diff(existingBytes, manifestData, resultingCRD.outputFile)
+
+				return fmt.Errorf("API schema for %s is out of date, please regenerate the API schema:\n%s", resultingCRD.outputFile, diff)
 			}
 
-			switch {
-			case !found && g.verify:
-				errs = append(errs, fmt.Errorf("need to remove: %q", curr.Name()))
-			case !found && !g.verify:
-				if err := os.Remove(filepath.Join(generatedOutputPath, curr.Name())); err != nil {
-					errs = append(errs, fmt.Errorf("failed to remove: %q", curr.Name()))
-				}
+			continue
+		}
+
+		if err := os.WriteFile(resultingCRD.outputFile, manifestData, 0644); err != nil {
+			return fmt.Errorf("could not write manifest %s: %w", resultingCRD.outputFile, err)
+		}
+	}
+
+	// remove extra content.
+	outputResources, err := os.ReadDir(generatedOutputPath)
+	switch {
+	case g.verify && os.IsNotExist(err):
+		// do nothing, may not be a failure if there's nothing to put here
+	case err != nil:
+		errs = append(errs, fmt.Errorf("failed to read generated output: %w", err))
+	}
+	for _, curr := range outputResources {
+		if curr.IsDir() {
+			errs = append(errs, fmt.Errorf("unexpected directory: %q", curr.Name()))
+		}
+		found := false
+		for _, expectedCRD := range allCRDsToRender {
+			filename := filepath.Base(expectedCRD.outputFile)
+			if curr.Name() == filename {
+				found = true
+				break
+			}
+		}
+		// always expect the doc.go
+		if curr.Name() == "doc.go" {
+			found = true
+		}
+
+		switch {
+		case !found && g.verify:
+			errs = append(errs, fmt.Errorf("need to remove: %q", curr.Name()))
+		case !found && !g.verify:
+			if err := os.Remove(filepath.Join(generatedOutputPath, curr.Name())); err != nil {
+				errs = append(errs, fmt.Errorf("failed to remove: %q", curr.Name()))
 			}
 		}
 	}
@@ -833,17 +830,6 @@ func mergeAllPertinentCRDsInDir(resourcePath string, filter ManifestFilter, star
 	}
 
 	return resultingCRD.(*unstructured.Unstructured), errs
-}
-
-// allVersionPaths creates a list of all version paths for the group.
-func allVersionPaths(versions []generation.APIVersionContext) []string {
-	out := []string{}
-
-	for _, version := range versions {
-		out = append(out, version.Path)
-	}
-
-	return out
 }
 
 func mergeCRD(obj runtime.Object, patchBytes []byte, fieldManager string) (runtime.Object, error) {

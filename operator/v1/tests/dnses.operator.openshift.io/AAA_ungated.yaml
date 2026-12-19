@@ -19,3 +19,125 @@ tests:
             upstreams:
             - port: 53
               type: SystemResolvConf
+    - name: Should reject a server with duplicate zones
+      initial: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - foo.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      expectedError: "Duplicate value: \"foo.com\""
+    - name: Should accept a server with distinct zones
+      initial: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - bar.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      expected: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          logLevel: Normal
+          operatorLogLevel: Normal
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - bar.com
+            forwardPlugin:
+              policy: Random
+              upstreams:
+              - 1.1.1.1
+          upstreamResolvers:
+            policy: Sequential
+            upstreams:
+            - port: 53
+              type: SystemResolvConf
+  onUpdate:
+    - name: Should allow unrelated updates when existing zones contain duplicates
+      initialCRDPatches:
+        - op: remove
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/servers/items/properties/zones/x-kubernetes-list-type
+      initial: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - foo.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      updated: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          logLevel: Debug
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - foo.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      expected: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          logLevel: Debug
+          operatorLogLevel: Normal
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - foo.com
+            forwardPlugin:
+              policy: Random
+              upstreams:
+              - 1.1.1.1
+          upstreamResolvers:
+            policy: Sequential
+            upstreams:
+            - port: 53
+              type: SystemResolvConf
+    - name: Should reject adding a duplicate zone on update
+      initial: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      updated: |
+        apiVersion: operator.openshift.io/v1
+        kind: DNS
+        spec:
+          servers:
+          - name: foo
+            zones:
+            - foo.com
+            - foo.com
+            forwardPlugin:
+              upstreams:
+              - 1.1.1.1
+      expectedError: "Duplicate value: \"foo.com\""

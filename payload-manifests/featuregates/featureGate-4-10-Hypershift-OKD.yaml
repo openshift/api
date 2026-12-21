@@ -221,9 +221,6 @@
                         "name": "MetalHostClaimsAPI"
                     },
                     {
-                        "name": "MinimumKubeletVersion"
-                    },
-                    {
                         "name": "MixedCPUsAllocation"
                     },
                     {

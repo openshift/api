@@ -72048,7 +72048,7 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "CABundle represents a snapshot of signing certificate references resolved from a CABundleDefinition. Its references identify concrete SigningCertificate objects, including those resolved transitively through other CABundleDefinitions. It can also include user-defined CA certificates from ConfigMaps. Its metadata.name must be \"{spec.caBundleDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72067,7 +72067,7 @@ func schema_openshift_api_pki_v1_CABundle(ref common.ReferenceCallback) common.O
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata. the name will always be CABundleDefinition.name-<.status.nextOrdinal>",
+							Description: "metadata is the standard object's metadata. The name must always be \"{spec.caBundleDefinition.name}-{spec.ordinal}\".",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -72192,7 +72192,7 @@ func schema_openshift_api_pki_v1_CABundleDefinition(ref common.ReferenceCallback
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "CABundleDefinition defines a certificate authority bundle assembled from signing certificate definitions and other certificate authority bundle definitions. Controllers resolve these references transitively and snapshot the resulting SigningCert references into a CABundle.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "CABundleDefinition defines a certificate authority bundle assembled from signing certificate definitions and other certificate authority bundle definitions. Controllers resolve these references transitively and snapshot the resulting SigningCert references into a CABundle. Its metadata.name must not exceed 233 characters so that generated CABundle names (\"{name}-{ordinal}\") fit within the 253-character Kubernetes name limit for any valid int64 ordinal.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72211,7 +72211,7 @@ func schema_openshift_api_pki_v1_CABundleDefinition(ref common.ReferenceCallback
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata.",
+							Description: "metadata is the standard object's metadata. The name must not exceed 233 characters.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -72530,6 +72530,13 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 							Ref:         ref(pkiv1.CABundleDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
+					"ordinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ordinal is the monotonically increasing sequence number assigned to this certificate authority bundle by its CABundleDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.caBundleDefinition.name}-{spec.ordinal}\". ordinal is required.",
+							Type:        []string{"integer"},
+							Format:      "int64",
+						},
+					},
 					"certificateThumbprints": {
 						VendorExtensible: spec.VendorExtensible{
 							Extensions: spec.Extensions{
@@ -72557,7 +72564,7 @@ func schema_openshift_api_pki_v1_CABundleSpec(ref common.ReferenceCallback) comm
 						},
 					},
 				},
-				Required: []string{"caBundleDefinition"},
+				Required: []string{"caBundleDefinition", "ordinal"},
 			},
 		},
 		Dependencies: []string{
@@ -72683,7 +72690,7 @@ func schema_openshift_api_pki_v1_LeafCertificate(ref common.ReferenceCallback) c
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificate represents an instance of a leaf certificate.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "LeafCertificate represents an instance of a leaf certificate. Its metadata.name must be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72702,7 +72709,7 @@ func schema_openshift_api_pki_v1_LeafCertificate(ref common.ReferenceCallback) c
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata. the name will always be LeafCertificateDefinition.name-<.status.nextOrdinal",
+							Description: "metadata is the standard object's metadata. The name must always be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\".",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -72732,7 +72739,7 @@ func schema_openshift_api_pki_v1_LeafCertificateDefinition(ref common.ReferenceC
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeafCertificateDefinition defines a leaf certificate, the secret for it to be written to, and the SigningCertificateDefinition that is expected to issue (sign) it.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "LeafCertificateDefinition defines a leaf certificate, the secret for it to be written to, and the SigningCertificateDefinition that is expected to issue (sign) it. Its metadata.name must not exceed 233 characters so that generated LeafCertificate names (\"{name}-{ordinal}\") fit within the 253-character Kubernetes name limit for any valid int64 ordinal.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -72751,7 +72758,7 @@ func schema_openshift_api_pki_v1_LeafCertificateDefinition(ref common.ReferenceC
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata.",
+							Description: "metadata is the standard object's metadata. The name must not exceed 233 characters.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -72982,6 +72989,13 @@ func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallbac
 							Ref:         ref(pkiv1.LeafCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
+					"ordinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ordinal is the monotonically increasing sequence number assigned to this leaf certificate by its LeafCertificateDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.leafCertificateDefinition.name}-{spec.ordinal}\". ordinal is required.",
+							Type:        []string{"integer"},
+							Format:      "int64",
+						},
+					},
 					"algorithm": {
 						SchemaProps: spec.SchemaProps{
 							Description: "algorithm specifies the observed algorithm for the certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
@@ -72997,7 +73011,7 @@ func schema_openshift_api_pki_v1_LeafCertificateSpec(ref common.ReferenceCallbac
 						},
 					},
 				},
-				Required: []string{"leafCertificateDefinition", "thumbprint"},
+				Required: []string{"leafCertificateDefinition", "ordinal", "thumbprint"},
 			},
 		},
 		Dependencies: []string{
@@ -73079,7 +73093,7 @@ func schema_openshift_api_pki_v1_SigningCertificate(ref common.ReferenceCallback
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertificate represents a signing certificate, and the secret for it to be written to.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "SigningCertificate represents a signing certificate, and the secret for it to be written to. Its metadata.name must be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\".\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -73098,14 +73112,14 @@ func schema_openshift_api_pki_v1_SigningCertificate(ref common.ReferenceCallback
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata. the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>",
+							Description: "metadata is the standard object's metadata. The name must always be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\".",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
 					},
 					"spec": {
 						SchemaProps: spec.SchemaProps{
-							Description: "spec is the observed configuration of the signing certificate.",
+							Description: "spec is the required observed configuration of the signing certificate. spec is immutable.",
 							Ref:         ref(pkiv1.SigningCertificateSpec{}.OpenAPIModelName()),
 						},
 					},
@@ -73128,7 +73142,7 @@ func schema_openshift_api_pki_v1_SigningCertificateDefinition(ref common.Referen
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "SigningCertificateDefinition represents a signing certificate definition.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+				Description: "SigningCertificateDefinition represents a signing certificate definition. Its metadata.name must not exceed 233 characters so that generated SigningCertificate names (\"{name}-{ordinal}\") fit within the 253-character Kubernetes name limit for any valid int64 ordinal.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"kind": {
@@ -73147,7 +73161,7 @@ func schema_openshift_api_pki_v1_SigningCertificateDefinition(ref common.Referen
 					},
 					"metadata": {
 						SchemaProps: spec.SchemaProps{
-							Description: "metadata is the standard object's metadata.",
+							Description: "metadata is the standard object's metadata. The name must not exceed 233 characters.",
 							Default:     map[string]interface{}{},
 							Ref:         ref(metav1.ObjectMeta{}.OpenAPIModelName()),
 						},
@@ -73399,6 +73413,13 @@ func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCall
 							Ref:         ref(pkiv1.SigningCertificateDefinitionReference{}.OpenAPIModelName()),
 						},
 					},
+					"ordinal": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ordinal is the monotonically increasing sequence number assigned to this signing certificate by its SigningCertificateDefinition. Must be greater than or equal to 0. metadata.name must be \"{spec.signingCertificateDefinition.name}-{spec.ordinal}\". ordinal is required.",
+							Type:        []string{"integer"},
+							Format:      "int64",
+						},
+					},
 					"algorithm": {
 						SchemaProps: spec.SchemaProps{
 							Description: "algorithm specifies the observed algorithm for the signing certificate. It is optional. When omitted, no algorithm is specified. When set, must not be empty and must not exceed 256 characters in length.",
@@ -73414,7 +73435,7 @@ func schema_openshift_api_pki_v1_SigningCertificateSpec(ref common.ReferenceCall
 						},
 					},
 				},
-				Required: []string{"signingCertificateDefinition", "thumbprint"},
+				Required: []string{"signingCertificateDefinition", "ordinal", "thumbprint"},
 			},
 		},
 		Dependencies: []string{

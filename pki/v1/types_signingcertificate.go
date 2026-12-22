@@ -16,17 +16,20 @@ import (
 // +openshift:compatibility-gen:level=1
 
 // SigningCertificate represents a signing certificate, and the secret for it to be written to.
+// Its metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}".
 //
 // Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
+// +kubebuilder:validation:XValidation:rule="!self.?spec.signingCertificateDefinition.name.hasValue() || !self.?spec.ordinal.hasValue() || self.metadata.name == '%s-%d'.format([self.spec.signingCertificateDefinition.name, self.spec.ordinal])",message=`metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}"`,messageExpression=`'metadata.name must be "%s-%d"'.format([self.spec.signingCertificateDefinition.name, self.spec.ordinal])`
 type SigningCertificate struct {
 	metav1.TypeMeta `json:",inline"`
 
 	// metadata is the standard object's metadata.
-	// the name will always be SigningCertificateDefinition.name-<SigningCertificateDefinition.status.nextSigningCertificateOrdinal>
+	// The name must always be "{spec.signingCertificateDefinition.name}-{spec.ordinal}".
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// spec is the observed configuration of the signing certificate.
+	// spec is the required observed configuration of the signing certificate.
+	// spec is immutable.
 	// +required
 	// +immutable
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="spec is immutable"
@@ -44,6 +47,15 @@ type SigningCertificateSpec struct {
 	// that defines this signing certificate in the cluster.
 	// +required
 	SigningCertificateDefinition *SigningCertificateDefinitionReference `json:"signingCertificateDefinition,omitempty"`
+
+	// ordinal is the monotonically increasing sequence number assigned to this
+	// signing certificate by its SigningCertificateDefinition.
+	// Must be greater than or equal to 0.
+	// metadata.name must be "{spec.signingCertificateDefinition.name}-{spec.ordinal}".
+	// ordinal is required.
+	// +required
+	// +kubebuilder:validation:Minimum=0
+	Ordinal *int64 `json:"ordinal,omitempty"`
 
 	// algorithm specifies the observed algorithm for the signing certificate.
 	// It is optional. When omitted, no algorithm is specified.

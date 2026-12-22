@@ -9,76 +9,209 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
+    - name: Should be able to create a CABundle with a multi-digit ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-42
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 42
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-42
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 42
     - name: Should reject a CABundle without a caBundleDefinition
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
-        spec: {}
+        metadata:
+          name: aggregator-bundle-1
+        spec:
+          ordinal: 1
       expectedError: "spec.caBundleDefinition: Required value"
     - name: Should reject a CABundle without a caBundleDefinition.name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition: {}
+          ordinal: 1
       expectedError: "spec.caBundleDefinition.name: Required value"
     - name: Should reject a caBundleDefinition with an invalid name
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: Invalid_Name
+          ordinal: 1
       expectedError: "spec.caBundleDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a CABundle without ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+      expectedError: "spec.ordinal: Required value"
+    - name: Should be able to create a CABundle with ordinal of 0
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-0
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 0
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-0
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 0
+    - name: Should reject a CABundle with a negative ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: -1
+      expectedError: "spec.ordinal: Invalid value: -1: spec.ordinal in body should be greater than or equal to 0"
+    - name: Should reject a CABundle whose metadata.name does not match the definition name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: other-bundle-1
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 1
+      expectedError: "Invalid value: \"object\": metadata.name must be \"aggregator-bundle-1\""
+    - name: Should reject a CABundle whose metadata.name does not match the ordinal
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-2
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 1
+      expectedError: "Invalid value: \"object\": metadata.name must be \"aggregator-bundle-1\""
+    - name: Should reject a CABundle whose metadata.name has a leading zero in the ordinal suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-01
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 1
+      expectedError: "Invalid value: \"object\": metadata.name must be \"aggregator-bundle-1\""
+    - name: Should reject a CABundle whose metadata.name has an unexpected suffix
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-foo
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 1
+      expectedError: "Invalid value: \"object\": metadata.name must be \"aggregator-bundle-1\""
     - name: Should be able to create a CABundle with a valid thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should reject an uppercase thumbprint
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
       expectedError: "spec.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
     - name: Should be able to create a CABundle with certificate thumbprints
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           certificateThumbprints:
           - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
           - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           certificateThumbprints:
           - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
           - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -86,45 +219,80 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           certificateThumbprints:
           - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
           - g3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expectedError: "spec.certificateThumbprints[1]: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
   onUpdate:
+    - name: Should reject changing the ordinal of an existing CABundle
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 1
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
+        spec:
+          caBundleDefinition:
+            name: aggregator-bundle
+          ordinal: 2
+      expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should reject changing the thumbprint of an existing CABundle
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should reject changing the certificateThumbprints of an existing CABundle
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           certificateThumbprints:
           - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           certificateThumbprints:
           - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
           - ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -133,61 +301,79 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       expectedError: "spec: Invalid value: \"object\": spec is immutable"
     - name: Should be able to update a CABundle without changing its spec
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
         metadata:
+          name: aggregator-bundle-1
           labels:
             revision: "1"
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
         metadata:
+          name: aggregator-bundle-1
           labels:
             revision: "2"
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
         metadata:
+          name: aggregator-bundle-1
           labels:
             revision: "2"
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
           thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     - name: Should be able to write conditions to the CABundle status
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           conditions:
           - type: Resolved
@@ -198,9 +384,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           conditions:
           - type: Resolved
@@ -212,15 +401,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           conditions:
           - type: Resolved
@@ -238,15 +433,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -266,9 +467,12 @@ tests:
       expected: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
@@ -289,15 +493,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - references:
@@ -310,15 +520,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -327,15 +543,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -348,15 +570,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -367,15 +595,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -388,15 +622,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -409,15 +649,21 @@ tests:
       initial: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
       updated: |
         apiVersion: pki.openshift.io/v1
         kind: CABundle
+        metadata:
+          name: aggregator-bundle-1
         spec:
           caBundleDefinition:
             name: aggregator-bundle
+          ordinal: 1
         status:
           sources:
           - thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

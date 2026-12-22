@@ -240,6 +240,51 @@ tests:
               namespace: openshift-config
               name: user-ca-bundle
       expectedError: "spec.configMap.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should be able to create a CABundleDefinition with a 233-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+    - name: Should reject a CABundleDefinition with a 234-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: CABundleDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          configMap:
+            namespace: openshift-config
+            name: ca-bundle
+          sources:
+          - type: ConfigMap
+            configMap:
+              namespace: openshift-config
+              name: user-ca-bundle
+      expectedError: "metadata.name: Too long: may not be more than 233 bytes"
   onUpdate:
     - name: Should be able to add a source to an existing CABundleDefinition
       initial: |

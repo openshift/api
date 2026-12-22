@@ -93,6 +93,42 @@ tests:
             namespace: 1invalid-ns
             name: leaf-cert-secret
       expectedError: "spec.secret.namespace: Invalid value: \"string\": namespace must be a lowercase RFC 1123 label"
+    - name: Should be able to create a LeafCertificateDefinition with a 233-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          secret:
+            namespace: workload-namespace
+            name: leaf-cert-secret
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          secret:
+            namespace: workload-namespace
+            name: leaf-cert-secret
+    - name: Should reject a LeafCertificateDefinition with a 234-character name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: LeafCertificateDefinition
+        metadata:
+          name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        spec:
+          signingCertificateDefinition:
+            name: etcd-signer
+          secret:
+            namespace: workload-namespace
+            name: leaf-cert-secret
+      expectedError: "metadata.name: Too long: may not be more than 233 bytes"
   onUpdate:
     - name: Should be able to rotate the target secret of an existing LeafCertificateDefinition
       initial: |

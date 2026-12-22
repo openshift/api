@@ -65836,8 +65836,13 @@ func schema_openshift_api_operator_v1_Server(ref common.ReferenceCallback) commo
 						},
 					},
 					"zones": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "set",
+							},
+						},
 						SchemaProps: spec.SchemaProps{
-							Description: "zones is required and specifies the subdomains that Server is authoritative for. Zones must conform to the rfc1123 definition of a subdomain. Specifying the cluster domain (i.e., \"cluster.local\") is invalid.",
+							Description: "zones is required and specifies the subdomains that Server is authoritative for. Zones must conform to the rfc1123 definition of a subdomain. Specifying the cluster domain (i.e., \"cluster.local\") is invalid. Duplicate zones are not allowed. Zones that differ only in letter case or by a trailing dot (for example, \"example.com\", \"EXAMPLE.com\", and \"example.com.\") are treated by CoreDNS as the same zone but are not detected as duplicates by this validation. A zone must not be repeated across different servers entries either, because CoreDNS cannot serve the same zone twice. This validation does not detect that case.",
 							Type:        []string{"array"},
 							Items: &spec.SchemaOrArray{
 								Schema: &spec.Schema{

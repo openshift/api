@@ -53,9 +53,6 @@
                         "name": "Example2"
                     },
                     {
-                        "name": "IngressControllerResourceConfiguration"
-                    },
-                    {
                         "name": "KarpenterOperator"
                     },
                     {
@@ -281,6 +278,9 @@
                     },
                     {
                         "name": "IngressControllerMultipleHAProxyVersions"
+                    },
+                    {
+                        "name": "IngressControllerResourceConfiguration"
                     },
                     {
                         "name": "InsightsConfig"

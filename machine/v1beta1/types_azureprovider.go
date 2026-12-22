@@ -135,6 +135,23 @@ type AzureMachineProviderSpec struct {
 	// VMSize is supported. If set to true with an unsupported VMSize, Azure will return an error.
 	// +optional
 	AcceleratedNetworking bool `json:"acceleratedNetworking,omitempty"`
+	// ipForwarding is an optional field that controls which source and destination IP addresses the
+	// Azure network interface that is created for the machine may send and receive network traffic for.
+	// Valid values are "InterfaceAddressesOnly" and "AllowAllAddresses".
+	// When set to AllowAllAddresses, IP forwarding is enabled on the network interface. This relaxes the Azure
+	// platform's source and destination address check, so the machine can send and receive traffic for any
+	// IP address, for example when it forwards traffic on behalf of networks advertised to it over BGP.
+	// When set to InterfaceAddressesOnly, that check stays in place and the machine sends and receives traffic
+	// only for the IP addresses assigned to its network interface. This is the Azure default.
+	// When omitted, the behaviour is the same as InterfaceAddressesOnly.
+	// This is unrelated to the cluster network operator's ipForwarding setting, which controls
+	// OVN-Kubernetes gateway behaviour inside the cluster.
+	// The setting is applied when the network interface is created. Changing it does not update the
+	// network interfaces of machines that have already been provisioned.
+	// This field is not supported on Azure Stack Hub and is ignored there.
+	// +optional
+	// +kubebuilder:validation:Enum=InterfaceAddressesOnly;AllowAllAddresses
+	IPForwarding *AzureIPForwarding `json:"ipForwarding,omitempty"`
 	// availabilitySet specifies the availability set to use for this instance.
 	// Availability set should be precreated, before using this field.
 	// +optional
@@ -574,4 +591,18 @@ const (
 	AzureUltraSSDCapabilityEnabled AzureUltraSSDCapabilityState = "Enabled"
 	// "AzureUltraSSDCapabilityDisabled" means the Azure UltraSSDCapability is Disabled
 	AzureUltraSSDCapabilityDisabled AzureUltraSSDCapabilityState = "Disabled"
+)
+
+// AzureIPForwarding controls which source and destination IP addresses the Azure network interface
+// of a machine may send and receive traffic for.
+type AzureIPForwarding string
+
+// These are the valid AzureIPForwarding values.
+const (
+	// AzureIPForwardingInterfaceAddressesOnly restricts the network interface to traffic whose source or
+	// destination IP address is assigned to the interface. This is the Azure default.
+	AzureIPForwardingInterfaceAddressesOnly AzureIPForwarding = "InterfaceAddressesOnly"
+	// AzureIPForwardingAllowAllAddresses allows the network interface to send and receive traffic with any
+	// source or destination IP address, including addresses that are not assigned to the interface.
+	AzureIPForwardingAllowAllAddresses AzureIPForwarding = "AllowAllAddresses"
 )

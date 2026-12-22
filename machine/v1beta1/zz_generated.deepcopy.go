@@ -328,6 +328,11 @@ func (in *AzureMachineProviderSpec) DeepCopyInto(out *AzureMachineProviderSpec) 
 		*out = new(SecurityProfile)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.IPForwarding != nil {
+		in, out := &in.IPForwarding, &out.IPForwarding
+		*out = new(AzureIPForwarding)
+		**out = **in
+	}
 	in.Diagnostics.DeepCopyInto(&out.Diagnostics)
 	return
 }

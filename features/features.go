@@ -107,13 +107,6 @@ var (
 						enable(inTechPreviewNoUpgrade(), inDevPreviewNoUpgrade()).
 						mustRegister()
 
-	FeatureGateEventedPLEG = newFeatureGate("EventedPLEG").
-				reportProblemsToJiraComponent("node").
-				contactPerson("sairameshv").
-				productScope(kubernetes).
-				enhancementPR("https://github.com/kubernetes/enhancements/issues/3386").
-				mustRegister()
-
 	FeatureGateCRIOCredentialProviderConfig = newFeatureGate("CRIOCredentialProviderConfig").
 						reportProblemsToJiraComponent("node").
 						contactPerson("QiWang").

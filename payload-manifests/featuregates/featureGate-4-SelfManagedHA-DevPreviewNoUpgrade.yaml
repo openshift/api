@@ -26,9 +26,6 @@
                         "name": "CompositePodGroup"
                     },
                     {
-                        "name": "EventedPLEG"
-                    },
-                    {
                         "name": "MachineAPIMigrationAzure"
                     },
                     {

@@ -31484,7 +31484,7 @@
       ]
     },
     "com.github.openshift.api.operator.v1.CSIDriverConfigSpec": {
-      "description": "CSIDriverConfigSpec defines configuration spec that can be used to optionally configure a specific CSI Driver.",
+      "description": "CSIDriverConfigSpec defines configuration spec that can be used to optionally configure a specific CSI Driver. Selecting OpenStack requires openstack and prohibits other driver configuration members. The openstack member must be omitted for all other driver types.",
       "type": "object",
       "required": [
         "driverType"
@@ -31499,7 +31499,7 @@
           "$ref": "#/definitions/com.github.openshift.api.operator.v1.AzureCSIDriverConfigSpec"
         },
         "driverType": {
-          "description": "driverType indicates type of CSI driver for which the driverConfig is being applied to. Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and omitted. Consumers should treat unknown values as a NO-OP.",
+          "description": "driverType indicates type of CSI driver for which the driverConfig is being applied to. Valid values are: AWS, Azure, GCP, IBMCloud, vSphere, SecretsStore and empty. OpenStack is also valid when CinderCSIDirectAttach is enabled. Consumers should treat unknown values as a NO-OP.",
           "type": "string",
           "default": ""
         },
@@ -31510,6 +31510,11 @@
         "ibmcloud": {
           "description": "ibmcloud is used to configure the IBM Cloud CSI driver.",
           "$ref": "#/definitions/com.github.openshift.api.operator.v1.IBMCloudCSIDriverConfigSpec"
+        },
+        "openstack": {
+          "description": "openstack is required when driverType is OpenStack and forbidden otherwise. For Cinder, omission preserves Nova attachment unless the operator has locked Direct, in which case removal is rejected without changing the mode.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.OpenStackCSIDriverConfigSpec"
         },
         "secretsStore": {
           "description": "secretsStore is used to configure the Secrets Store CSI driver.",
@@ -31529,6 +31534,7 @@
             "azure": "Azure",
             "gcp": "GCP",
             "ibmcloud": "IBMCloud",
+            "openstack": "OpenStack",
             "secretsStore": "SecretsStore",
             "vSphere": "VSphere"
           }
@@ -31770,6 +31776,109 @@
           "fields-to-discriminateBy": {}
         }
       ]
+    },
+    "com.github.openshift.api.operator.v1.CinderAttachmentConfig": {
+      "description": "CinderAttachmentConfig selects Cinder attachment and mode-specific settings.",
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "direct": {
+          "description": "direct is required when mode is Direct and forbidden when mode is Nova. An empty object selects Direct without additional backend files.",
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderDirectAttachmentConfig"
+        },
+        "mode": {
+          "description": "mode is required. Valid values are Nova (Nova-mediated attachment) and Direct (worker-side os-brick attachment without Nova on all workers). The operator permits Direct only on self-managed OpenStack clusters before any Cinder use and when no Cinder PVCs or PVs exist. The operator locks Nova on first Cinder use and Direct on acceptance, before rollout. The lock survives rollout failures and resource recreation. The operator rejects changes or removal that would change the locked mode. HyperShift rejects Direct without changing workloads. These restrictions are enforced by the operator, not API admission.",
+          "type": "string"
+        }
+      },
+      "x-kubernetes-unions": [
+        {
+          "discriminator": "mode",
+          "fields-to-discriminateBy": {
+            "direct": "Direct"
+          }
+        }
+      ]
+    },
+    "com.github.openshift.api.operator.v1.CinderBackendConfig": {
+      "description": "CinderBackendConfig projects a Secret's files at a supported sidecar directory.",
+      "type": "object",
+      "required": [
+        "name",
+        "secret",
+        "mountPath"
+      ],
+      "properties": {
+        "mountPath": {
+          "description": "mountPath is required. The only supported value is /etc/ceph, the read-only sidecar directory for Ceph configuration and keyrings.",
+          "type": "string"
+        },
+        "name": {
+          "description": "name is required and uniquely identifies this source within backendConfig. It must contain 1 to 63 lowercase alphanumeric characters or hyphens, starting and ending with an alphanumeric character.",
+          "type": "string"
+        },
+        "secret": {
+          "description": "secret is required and names an administrator-managed Secret in openshift-cluster-csi-drivers. All data keys become read-only sidecar files. The operator validates the Secret's existence and contents.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderBackendSecret"
+        }
+      }
+    },
+    "com.github.openshift.api.operator.v1.CinderBackendSecret": {
+      "description": "CinderBackendSecret names a backend configuration Secret in openshift-cluster-csi-drivers.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "name is required and identifies the Secret. It must contain 1 to 253 lowercase alphanumeric characters, hyphens, or dots. Each dot-separated component must start and end with an alphanumeric character.",
+          "type": "string"
+        }
+      }
+    },
+    "com.github.openshift.api.operator.v1.CinderCSIDriverConfigSpec": {
+      "description": "CinderCSIDriverConfigSpec configures Cinder volume attachment.",
+      "type": "object",
+      "required": [
+        "attachment"
+      ],
+      "properties": {
+        "attachment": {
+          "description": "attachment is required and configures how Cinder volumes are attached.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderAttachmentConfig"
+        }
+      }
+    },
+    "com.github.openshift.api.operator.v1.CinderCSIDriverStatus": {
+      "description": "CinderCSIDriverStatus reports the last successfully applied attachment mode. An empty status is valid before a rollout has completed.",
+      "type": "object",
+      "properties": {
+        "observedAttachMode": {
+          "description": "observedAttachMode optionally reports the last successfully completed controller and node rollout. Valid values are Nova (Nova-mediated attachment) and Direct (worker-side os-brick attachment without Nova). Omission means no completed rollout has been observed. Pending, failed, or rejected changes retain the previous value. This is neither the mode lock nor proof that the current generation has rolled out; check conditions and observedGeneration.",
+          "type": "string"
+        }
+      }
+    },
+    "com.github.openshift.api.operator.v1.CinderDirectAttachmentConfig": {
+      "description": "CinderDirectAttachmentConfig configures worker-side os-brick attachment. An empty configuration mounts no additional backend files.",
+      "type": "object",
+      "properties": {
+        "backendConfig": {
+          "description": "backendConfig optionally supplies up to 16 read-only Secret file sources to each os-brick sidecar. Source names must be unique; mount paths may be shared if filenames differ. Omission or an empty list mounts no additional files. Before rollout, the operator rejects missing or empty Secrets, unsafe filenames, and duplicate destination filenames. Sources may be updated without changing the mode.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderBackendConfig"
+          },
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
+        }
+      }
     },
     "com.github.openshift.api.operator.v1.ClientTLS": {
       "description": "ClientTLS specifies TLS configuration to enable client-to-server authentication, which can be used for mutual TLS.",
@@ -32229,7 +32338,7 @@
       ]
     },
     "com.github.openshift.api.operator.v1.ClusterCSIDriver": {
-      "description": "ClusterCSIDriver object allows management and configuration of a CSI driver operator installed by default in OpenShift. Name of the object must be name of the CSI driver it operates. See CSIDriverName type for list of allowed values.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
+      "description": "ClusterCSIDriver object allows management and configuration of a CSI driver operator installed by default in OpenShift. Name of the object must be name of the CSI driver it operates. See CSIDriverName type for list of allowed values. With CinderCSIDirectAttach enabled, OpenStack Cinder configuration and Cinder status are valid only on cinder.csi.openstack.org, which permits only omitted or OpenStack driver configuration.\n\nCompatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).",
       "type": "object",
       "required": [
         "spec"
@@ -32331,6 +32440,10 @@
       "description": "ClusterCSIDriverStatus is the observed status of CSI driver operator",
       "type": "object",
       "properties": {
+        "cinder": {
+          "description": "cinder optionally reports Cinder configuration on cinder.csi.openstack.org. When omitted, no completed Cinder rollout has been reported.",
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderCSIDriverStatus"
+        },
         "conditions": {
           "description": "conditions is a list of conditions and their status",
           "type": "array",
@@ -37306,6 +37419,32 @@
           "format": "int64"
         }
       }
+    },
+    "com.github.openshift.api.operator.v1.OpenStackCSIDriverConfigSpec": {
+      "description": "OpenStackCSIDriverConfigSpec configures an OpenStack CSI driver. Cinder selection requires cinder, which must be omitted for other types.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "cinder": {
+          "description": "cinder is required when type is Cinder and forbidden otherwise.",
+          "default": {},
+          "$ref": "#/definitions/com.github.openshift.api.operator.v1.CinderCSIDriverConfigSpec"
+        },
+        "type": {
+          "description": "type is required and selects the OpenStack CSI driver. The only valid value is Cinder, which configures cinder.csi.openstack.org.",
+          "type": "string"
+        }
+      },
+      "x-kubernetes-unions": [
+        {
+          "discriminator": "type",
+          "fields-to-discriminateBy": {
+            "cinder": "Cinder"
+          }
+        }
+      ]
     },
     "com.github.openshift.api.operator.v1.OpenStackLoadBalancerParameters": {
       "description": "OpenStackLoadBalancerParameters provides configuration settings that are specific to OpenStack load balancers.",

@@ -161,6 +161,36 @@ func (in CapabilityVisibility) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderAttachmentConfig) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderAttachmentConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderBackendConfig) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderBackendConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderBackendSecret) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderBackendSecret"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderCSIDriverConfigSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderCSIDriverConfigSpec"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderCSIDriverStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderCSIDriverStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in CinderDirectAttachmentConfig) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.CinderDirectAttachmentConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in ClientTLS) OpenAPIModelName() string {
 	return "com.github.openshift.api.operator.v1.ClientTLS"
 }
@@ -1078,6 +1108,11 @@ func (in OpenShiftControllerManagerStatus) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in OpenShiftSDNConfig) OpenAPIModelName() string {
 	return "com.github.openshift.api.operator.v1.OpenShiftSDNConfig"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in OpenStackCSIDriverConfigSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.operator.v1.OpenStackCSIDriverConfigSpec"
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.

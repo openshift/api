@@ -3117,12 +3117,12 @@ func (ProxyList) SwaggerDoc() map[string]string {
 }
 
 var map_ProxySpec = map[string]string{
-	"":                   "ProxySpec contains cluster proxy creation configuration.",
 	"httpProxy":          "httpProxy is the URL of the proxy for HTTP requests.  Empty means unset and will not result in an env var.",
 	"httpsProxy":         "httpsProxy is the URL of the proxy for HTTPS requests.  Empty means unset and will not result in an env var.",
 	"noProxy":            "noProxy is a comma-separated list of hostnames and/or CIDRs and/or IPs for which the proxy should not be used. Empty means unset and will not result in an env var.",
 	"readinessEndpoints": "readinessEndpoints is a list of endpoints used to verify readiness of the proxy.",
 	"trustedCA":          "trustedCA is a reference to a ConfigMap containing a CA certificate bundle. The trustedCA field should only be consumed by a proxy validator. The validator is responsible for reading the certificate bundle from the required key \"ca-bundle.crt\", merging it with the system default trust bundle, and writing the merged trust bundle to a ConfigMap named \"trusted-ca-bundle\" in the \"openshift-config-managed\" namespace. Clients that expect to make proxy connections must use the trusted-ca-bundle for all HTTPS requests to the proxy, and may use the trusted-ca-bundle for non-proxy HTTPS requests as well.\n\nThe namespace for the ConfigMap referenced by trustedCA is \"openshift-config\". Here is an example ConfigMap (in yaml):\n\napiVersion: v1 kind: ConfigMap metadata:\n name: user-ca-bundle\n namespace: openshift-config\n data:\n   ca-bundle.crt: |",
+	"credentialsSecret":  "credentialsSecret references a Secret in the \"openshift-config\" namespace containing HTTP Basic credentials for the proxy, in the keys \"username\" and \"password\". The credentials apply to both httpProxy and httpsProxy. Inline userinfo (\"user:pass@\") in httpProxy and httpsProxy is allowed alongside this reference. When both are set, the Secret credentials take precedence and the inline userinfo is ignored by consumers that use the managed Secret. The cluster-network-operator validates the credentials and publishes the resolved proxy configuration to the \"proxy-credentials\" Secret in the \"openshift-config-managed\" namespace for use by platform components. Once every consumer uses the managed Secret, the inline userinfo can be removed from httpProxy and httpsProxy.",
 }
 
 func (ProxySpec) SwaggerDoc() map[string]string {
@@ -3130,10 +3130,11 @@ func (ProxySpec) SwaggerDoc() map[string]string {
 }
 
 var map_ProxyStatus = map[string]string{
-	"":           "ProxyStatus shows current known state of the cluster proxy.",
-	"httpProxy":  "httpProxy is the URL of the proxy for HTTP requests.",
-	"httpsProxy": "httpsProxy is the URL of the proxy for HTTPS requests.",
-	"noProxy":    "noProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used.",
+	"":                  "ProxyStatus shows current known state of the cluster proxy.",
+	"httpProxy":         "httpProxy is the URL of the proxy for HTTP requests.",
+	"httpsProxy":        "httpsProxy is the URL of the proxy for HTTPS requests.",
+	"noProxy":           "noProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used.",
+	"credentialsSecret": "credentialsSecret references the validated proxy configuration published in a Secret in the \"openshift-config-managed\" namespace. When set, the Secret is the configuration source for migrated consumers. The proxy URLs in status mirror the values in spec unchanged, including any inline userinfo, so that consumers that do not use the Secret keep working. When unset, all consumers use the proxy URLs and noProxy from status.",
 }
 
 func (ProxyStatus) SwaggerDoc() map[string]string {

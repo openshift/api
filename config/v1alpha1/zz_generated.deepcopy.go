@@ -1828,6 +1828,11 @@ func (in *RelabelConfig) DeepCopyInto(out *RelabelConfig) {
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.Regex != nil {
+		in, out := &in.Regex, &out.Regex
+		*out = new(string)
+		**out = **in
+	}
 	in.Action.DeepCopyInto(&out.Action)
 	return
 }

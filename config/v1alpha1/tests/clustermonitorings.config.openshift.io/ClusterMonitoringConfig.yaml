@@ -3462,6 +3462,63 @@ tests:
                     regex: "node-exporter"
                     action:
                       type: Drop
+    - name: Should accept writeRelabelConfigs with an empty regex
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - sourceLabels:
+                      - namespace
+                    regex: ""
+                    action:
+                      type: Drop
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - sourceLabels:
+                      - namespace
+                    regex: ""
+                    action:
+                      type: Drop
+    - name: Should reject writeRelabelConfigs with an invalid regex
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - sourceLabels:
+                      - job
+                    regex: "(unclosed"
+                    action:
+                      type: Keep
+      expectedError: "must be a valid RE2 regular expression"
     - name: Should accept prometheusConfig retention duration
       initial: |
         apiVersion: config.openshift.io/v1alpha1

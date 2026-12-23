@@ -1,19 +1,8 @@
 apiVersion: apiextensions.k8s.io/v1 # Hack because controller-gen complains if we don't have this
 name: "Authentication"
 crdName: authentications.config.openshift.io
-featureGates:
-  - ExternalOIDC
 tests:
   onCreate:
-    - name: Should be able to create a minimal Authentication
-      initial: |
-        apiVersion: config.openshift.io/v1
-        kind: Authentication
-        spec: {} # No spec is required for a Authentication
-      expected: |
-        apiVersion: config.openshift.io/v1
-        kind: Authentication
-        spec: {}
     - name: Should be able to use the OIDC type
       initial: |
         apiVersion: config.openshift.io/v1
@@ -123,7 +112,7 @@ tests:
                 prefixPolicy: NoPrefix
     - name: Cannot set OIDC providers with no claim mappings
       initial: |
-        apiVersion: config.openshift.io/v1 
+        apiVersion: config.openshift.io/v1
         kind: Authentication
         spec:
           type: OIDC
@@ -603,7 +592,7 @@ tests:
                 claim: "claim"
               groups:
                 claim: "thisisanextremelylonggroupclaimnamethatexceedsthetypicalmaximummappinglengthandshouldfailvalidationbecauseitiswaytoobigforsaneuse-thisisanextremelylonggroupclaimnamethatexceedsthetypicalmaximummappinglengthandshouldfailvalidationbecauseitiswaytoobigforsaneuse-thisisanextremelylonggroupclaimnamethatexceedsthetypicalmaximummappinglengthandshouldfailvalidationbecauseitiswaytoobigforsaneuse"
-      updated: |        
+      updated: |
         apiVersion: config.openshift.io/v1
         kind: Authentication
         spec:

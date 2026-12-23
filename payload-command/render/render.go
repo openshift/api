@@ -174,23 +174,39 @@ func renderCustomNoUpgradeFeatureGate(in *configv1.FeatureGate, clusterProfile f
 	disabled := []configv1.FeatureGateAttributes{}
 	if in.Spec.CustomNoUpgrade != nil {
 		enabled = []configv1.FeatureGateAttributes{}
+		enabledNames := map[configv1.FeatureGateName]bool{}
 		for _, forceEnabled := range in.Spec.CustomNoUpgrade.Enabled {
+			if enabledNames[forceEnabled] {
+				continue
+			}
+			enabledNames[forceEnabled] = true
 			enabled = append(enabled, configv1.FeatureGateAttributes{Name: forceEnabled})
 		}
 		for _, defaultEnabled := range defaultFeatureGates.Enabled {
-			if !inListOfNames(in.Spec.CustomNoUpgrade.Disabled, defaultEnabled.FeatureGateAttributes.Name) {
-				enabled = append(enabled, defaultEnabled.FeatureGateAttributes)
+			name := defaultEnabled.FeatureGateAttributes.Name
+			if inListOfNames(in.Spec.CustomNoUpgrade.Disabled, name) || enabledNames[name] {
+				continue
 			}
+			enabledNames[name] = true
+			enabled = append(enabled, defaultEnabled.FeatureGateAttributes)
 		}
 
 		disabled = []configv1.FeatureGateAttributes{}
+		disabledNames := map[configv1.FeatureGateName]bool{}
 		for _, forceDisabled := range in.Spec.CustomNoUpgrade.Disabled {
+			if disabledNames[forceDisabled] {
+				continue
+			}
+			disabledNames[forceDisabled] = true
 			disabled = append(disabled, configv1.FeatureGateAttributes{Name: forceDisabled})
 		}
 		for _, defaultDisabled := range defaultFeatureGates.Disabled {
-			if !inListOfNames(in.Spec.CustomNoUpgrade.Enabled, defaultDisabled.FeatureGateAttributes.Name) {
-				disabled = append(disabled, defaultDisabled.FeatureGateAttributes)
+			name := defaultDisabled.FeatureGateAttributes.Name
+			if inListOfNames(in.Spec.CustomNoUpgrade.Enabled, name) || disabledNames[name] {
+				continue
 			}
+			disabledNames[name] = true
+			disabled = append(disabled, defaultDisabled.FeatureGateAttributes)
 		}
 	} else {
 		for _, defaultEnabled := range defaultFeatureGates.Enabled {

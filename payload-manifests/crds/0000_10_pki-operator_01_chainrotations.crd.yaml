@@ -1,0 +1,307 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    api-approved.openshift.io: https://github.com/openshift/api/pull/3241
+    api.openshift.io/merged-by-featuregates: "true"
+    include.release.openshift.io/ibm-cloud-managed: "true"
+    include.release.openshift.io/self-managed-high-availability: "true"
+    release.openshift.io/feature-set: CustomNoUpgrade,DevPreviewNoUpgrade,TechPreviewNoUpgrade
+  name: chainrotations.pki.openshift.io
+spec:
+  group: pki.openshift.io
+  names:
+    kind: ChainRotation
+    listKind: ChainRotationList
+    plural: chainrotations
+    singular: chainrotation
+  scope: Cluster
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          ChainRotation requests the rotation of one platform-managed signer
+          and retains its progress and outcome. It is a platform primitive created
+          only by the rotation orchestrator for a parent RotationRequest — immediately
+          for the scope's roots, and for a signer's declared children once the
+          signer's own rotation passes its SignersRotated milestone — and is consumed
+          by the controller responsible for rotating that single signer. End users
+          interface with rotations only through RotationRequest.
+
+          The rotation covers exactly one signer: its key and certificate are
+          regenerated, the CA bundles containing its trust are expanded, the leaves it
+          issued are reissued, and its predecessor trust is removed. Declared children
+          of the signer are not part of this rotation; they rotate through their own
+          requests. Because verification implementations differ in whether a chain may
+          terminate at a non-self-signed trust anchor, predecessor trust remains
+          load-bearing for full-chain verification of declared children's material
+          until each child's rotation has terminally completed: the OldTrustRemoved
+          milestone waits for every declared child's terminal outcome, and a child's
+          terminal failure fails this rotation like any other leaf.
+
+          Creating another request requests another rotation. Deleting a request stops
+          further orchestration and observation for that request, but does not cancel
+          issuance already triggered in other controllers.
+
+          Compatibility level 1: Stable within a major release for a minimum of 12 months or 3 minor releases (whichever is longer).
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              spec is the required, immutable identity of the chain to rotate and the
+              parent rotation request that triggered it.
+            properties:
+              rotationRequest:
+                description: |-
+                  rotationRequest references the RotationRequest that triggered this chain
+                  rotation. The orchestrator owns the referenced request; deleting it
+                  garbage-collects this request and stops this chain's orchestration.
+                  This field is required.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the parent RotationRequest.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                      This field is required.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
+              signingCertificate:
+                description: |-
+                  signingCertificate references the SigningCertificate instance
+                  this request rotates: its key and certificate are
+                  regenerated, the CA bundles containing its trust are expanded, the leaves
+                  it issued are reissued, and its predecessor trust is removed. When the
+                  signer has a declared issuer, the replacement certificate is signed by
+                  the issuer's live material.
+                  This field is required.
+                properties:
+                  name:
+                    description: |-
+                      name is the metadata.name of the upstream SigningCertificate.
+                      Must be between 1 and 253 characters and a lowercase RFC 1123
+                      subdomain: alphanumeric characters, '-' or '.', starting and ending
+                      with an alphanumeric character.
+                      This field is required.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name must be a lowercase RFC 1123 subdomain
+                      rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                required:
+                - name
+                type: object
+            required:
+            - rotationRequest
+            - signingCertificate
+            type: object
+            x-kubernetes-validations:
+            - message: spec is immutable
+              rule: self == oldSelf
+          status:
+            description: |-
+              status records historical milestones and the desired replacement
+              identity for one signer. When omitted, no state has been reported.
+            minProperties: 1
+            properties:
+              conditions:
+                description: |-
+                  conditions are the optional historical milestones and the current
+                  Progressing condition. When omitted, the controller has not classified
+                  the request. There must be between 1 and 16 conditions when present, with
+                  unique types. Progressing=True includes waiting for rollout, transient
+                  errors, and waiting for declared children's rotations. Progressing=False
+                  is terminal: reason Completed reports success, reason Failed reports
+                  failure; its lastTransitionTime records when the rotation terminated.
+                  The milestones, in order, are SignersRotated, TrustBundlesUpdated,
+                  TrustBundlesRolledOut, LeavesRotated, LeavesRolledOut, OldTrustRemoved,
+                  and OldTrustRemovalRolledOut. SignersRotated covers this rotation's own
+                  signer only. OldTrustRemoved and OldTrustRemovalRolledOut are reached
+                  only after every declared child's rotation has terminally completed; a
+                  child's terminal failure fails this rotation. The controller defines the
+                  rollout evidence for the TrustBundlesRolledOut, LeavesRolledOut, and
+                  OldTrustRemovalRolledOut milestones. Other condition types are permitted.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 16
+                minItems: 1
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              previous:
+                description: |-
+                  previous is the SigningCertificate and its thumbprint that is going to be rotated away from.
+                  This reference will match the spec.signingCertificate value.
+                  previous is optional.
+                  When omitted, we have not yet observed the thumbprint of the signing certificate to rotate.
+                properties:
+                  signingCertificate:
+                    description: |-
+                      signingCertificate is a reference to the SigningCertificate associated
+                      with the thumbprint.
+                      signingCertificate is required.
+                    properties:
+                      name:
+                        description: |-
+                          name is the metadata.name of the upstream SigningCertificate.
+                          Must be between 1 and 253 characters and a lowercase RFC 1123
+                          subdomain: alphanumeric characters, '-' or '.', starting and ending
+                          with an alphanumeric character.
+                          This field is required.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                        x-kubernetes-validations:
+                        - message: name must be a lowercase RFC 1123 subdomain
+                          rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                    required:
+                    - name
+                    type: object
+                  thumbprint:
+                    description: |-
+                      thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
+                      Must be exactly 64 characters drawn from 0-9 and a-f.
+                      thumbprint is required.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                required:
+                - signingCertificate
+                - thumbprint
+                type: object
+              replacement:
+                description: |-
+                  replacement is the SigningCertificate and its thumbprint that is replacing the signing certificate
+                  referenced in spec.signingCertificate and previous.
+                  replacement is optional.
+                  When omitted, we have not yet observed the replacement signing certificate.
+                properties:
+                  signingCertificate:
+                    description: |-
+                      signingCertificate is a reference to the SigningCertificate associated
+                      with the thumbprint.
+                      signingCertificate is required.
+                    properties:
+                      name:
+                        description: |-
+                          name is the metadata.name of the upstream SigningCertificate.
+                          Must be between 1 and 253 characters and a lowercase RFC 1123
+                          subdomain: alphanumeric characters, '-' or '.', starting and ending
+                          with an alphanumeric character.
+                          This field is required.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                        x-kubernetes-validations:
+                        - message: name must be a lowercase RFC 1123 subdomain
+                          rule: self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')
+                    required:
+                    - name
+                    type: object
+                  thumbprint:
+                    description: |-
+                      thumbprint is the lowercase hexadecimal SHA-256 digest of the DER-encoded certificate.
+                      Must be exactly 64 characters drawn from 0-9 and a-f.
+                      thumbprint is required.
+                    maxLength: 64
+                    minLength: 64
+                    type: string
+                    x-kubernetes-validations:
+                    - message: 'must be a lowercase hexadecimal SHA-256 digest: exactly
+                        64 characters drawn from 0-9 and a-f'
+                      rule: self.matches('^[0-9a-f]{64}$')
+                required:
+                - signingCertificate
+                - thumbprint
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

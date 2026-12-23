@@ -1,0 +1,234 @@
+apiVersion: apiextensions.k8s.io/v1 # Required by controller-gen.
+name: RotationRequest
+crdName: rotationrequests.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should create an all rotation request without status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+    - name: Should create an internal-only rotation request
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+    - name: Should create a single-chain rotation request
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: SingleChain
+          singleChain:
+            signingCertificateDefinition:
+              name: service-ca
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: SingleChain
+          singleChain:
+            signingCertificateDefinition:
+              name: service-ca
+    - name: Should reject singleChain omitted when type is SingleChain
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: SingleChain
+      expectedError: "singleChain is required when type is SingleChain, and forbidden otherwise"
+    - name: Should reject singleChain present when type is All
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+          singleChain:
+            signingCertificateDefinition:
+              name: service-ca
+      expectedError: "singleChain is required when type is SingleChain, and forbidden otherwise"
+    - name: Should reject singleChain present when type is InternalOnly
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+          singleChain:
+            signingCertificateDefinition:
+              name: service-ca
+      expectedError: "singleChain is required when type is SingleChain, and forbidden otherwise"
+    - name: Should reject an invalid type
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: FullClusterRotation
+      expectedError: "spec.type: Unsupported value"
+    - name: Should reject a missing type
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec: {}
+      expectedError: "spec.type: Required value"
+    - name: Should reject an invalid single-chain signer name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: SingleChain
+          singleChain:
+            signingCertificateDefinition:
+              name: Invalid_Name
+      expectedError: "spec.singleChain.signingCertificateDefinition.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a missing single-chain signer name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: SingleChain
+          singleChain:
+            signingCertificateDefinition: {}
+      expectedError: "spec.singleChain.signingCertificateDefinition.name: Required value"
+    - name: Should ignore status supplied on create
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForChainRotations
+              message: Waiting for chain rotations to complete
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+  onUpdate:
+    - name: Should enforce immutable scope independently of the current enum
+      initialCRDPatches:
+        - op: replace
+          path: /spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/type/enum
+          value: [All, InternalOnly, SingleChain, FutureScope]
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: FutureScope
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+      expectedError: "spec is immutable"
+    - name: Should record aggregated progress
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForChainRotations
+              message: Waiting for chain rotations to complete
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: SignersRotated
+              status: "True"
+              reason: AsExpected
+              message: Every chain in scope has replacement signer material
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForChainRotations
+              message: Waiting for chain rotations to complete
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: SignersRotated
+              status: "True"
+              reason: AsExpected
+              message: Every chain in scope has replacement signer material
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should record terminal completion
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+        status:
+          conditions:
+            - type: Progressing
+              status: "False"
+              reason: Completed
+              message: Every chain in scope succeeded
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: InternalOnly
+        status:
+          conditions:
+            - type: Progressing
+              status: "False"
+              reason: Completed
+              message: Every chain in scope succeeded
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should reject duplicate condition types
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: RotationRequest
+        spec:
+          type: All
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForChainRotations
+              message: Waiting for chain rotations to complete
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: Progressing
+              status: "False"
+              reason: Failed
+              message: A chain in scope failed
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expectedStatusError: "Duplicate value"

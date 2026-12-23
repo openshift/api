@@ -110,6 +110,21 @@ type CABundleReference struct {
 	Name string `json:"name,omitempty"`
 }
 
+// RotationRequestReference references the RotationRequest that triggered a
+// chain rotation.
+type RotationRequestReference struct {
+	// name is the metadata.name of the parent RotationRequest.
+	// Must be between 1 and 253 characters and a lowercase RFC 1123
+	// subdomain: alphanumeric characters, '-' or '.', starting and ending
+	// with an alphanumeric character.
+	// This field is required.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=253
+	// +kubebuilder:validation:XValidation:rule="self.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')",message="name must be a lowercase RFC 1123 subdomain"
+	// +required
+	Name string `json:"name,omitempty"`
+}
+
 // LeafCertificateDefinitionReference identifies a LeafCertificateDefinition by name.
 type LeafCertificateDefinitionReference struct {
 	// name is the metadata.name of the LeafCertificateDefinition that this references.

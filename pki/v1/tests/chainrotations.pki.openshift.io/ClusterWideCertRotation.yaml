@@ -1,0 +1,459 @@
+apiVersion: apiextensions.k8s.io/v1 # Required by controller-gen.
+name: ChainRotation
+crdName: chainrotations.pki.openshift.io
+featureGates:
+  - ClusterWideCertRotation
+tests:
+  onCreate:
+    - name: Should create a chain rotation request without status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+    - name: Should reject a missing parent rotation request
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          signingCertificate:
+            name: service-ca
+      expectedError: "spec.rotationRequest: Required value"
+    - name: Should reject a missing parent rotation request name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest: {}
+          signingCertificate:
+            name: service-ca
+      expectedError: "spec.rotationRequest.name: Required value"
+    - name: Should reject an invalid parent rotation request name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: Invalid_Name
+          signingCertificate:
+            name: service-ca
+      expectedError: "spec.rotationRequest.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a missing chain signer
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+      expectedError: "spec.signingCertificate: Required value"
+    - name: Should reject a missing chain signer name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate: {}
+      expectedError: "spec.signingCertificate.name: Required value"
+    - name: Should reject an invalid chain signer name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: Invalid_Name
+      expectedError: "spec.signingCertificate.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should ignore status supplied on create
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+  onUpdate:
+    - name: Should enforce an immutable spec
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: api-signer
+      expectedError: "spec is immutable"
+    - name: Should report progress while no replacement thumbprint is recorded
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForLeafRollout
+              message: Waiting for leaves to roll out
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForLeafRollout
+              message: Waiting for leaves to roll out
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+    - name: Should record the previous and replacement thumbprints
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          previous:
+            signingCertificate:
+              name: service-ca
+            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          previous:
+            signingCertificate:
+              name: service-ca
+            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should record terminal completion with the replacement identity
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          conditions:
+            - type: SignersRotated
+              status: "True"
+              reason: AsExpected
+              message: The signer has replacement material
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: LeavesRolledOut
+              status: "True"
+              reason: AsExpected
+              message: The leaves issued by the signer were reissued and rolled out
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: Progressing
+              status: "False"
+              reason: Completed
+              message: The chain rotation succeeded
+              lastTransitionTime: "2026-01-02T00:00:00Z"
+          previous:
+            signingCertificate:
+              name: service-ca
+            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expected: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          conditions:
+            - type: SignersRotated
+              status: "True"
+              reason: AsExpected
+              message: The signer has replacement material
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: LeavesRolledOut
+              status: "True"
+              reason: AsExpected
+              message: The leaves issued by the signer were reissued and rolled out
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: Progressing
+              status: "False"
+              reason: Completed
+              message: The chain rotation succeeded
+              lastTransitionTime: "2026-01-02T00:00:00Z"
+          previous:
+            signingCertificate:
+              name: service-ca
+            thumbprint: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    - name: Should reject an empty status
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status: {}
+      expectedStatusError: "in body should have at least 1 properties"
+    - name: Should reject a replacement without a signingCertificate
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedStatusError: "status.replacement.signingCertificate: Required value"
+    - name: Should reject a replacement signingCertificate without a name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            signingCertificate: {}
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedStatusError: "status.replacement.signingCertificate.name: Required value"
+    - name: Should reject an invalid replacement signingCertificate name
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            signingCertificate:
+              name: Invalid_Name
+            thumbprint: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      expectedStatusError: "status.replacement.signingCertificate.name: Invalid value: \"string\": name must be a lowercase RFC 1123 subdomain"
+    - name: Should reject a replacement without a thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+      expectedStatusError: "status.replacement.thumbprint: Required value"
+    - name: Should reject a malformed replacement thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          replacement:
+            signingCertificate:
+              name: service-ca-2
+            thumbprint: G3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedStatusError: "status.replacement.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+    - name: Should reject a malformed previous thumbprint
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          previous:
+            signingCertificate:
+              name: service-ca
+            thumbprint: G3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      expectedStatusError: "status.previous.thumbprint: Invalid value: \"string\": must be a lowercase hexadecimal SHA-256 digest: exactly 64 characters drawn from 0-9 and a-f"
+    - name: Should reject duplicate condition types
+      initial: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+      updated: |
+        apiVersion: pki.openshift.io/v1
+        kind: ChainRotation
+        spec:
+          rotationRequest:
+            name: rotation-2026-12-16
+          signingCertificate:
+            name: service-ca
+        status:
+          conditions:
+            - type: Progressing
+              status: "True"
+              reason: WaitingForLeafRollout
+              message: Waiting for leaves to roll out
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+            - type: Progressing
+              status: "False"
+              reason: Completed
+              message: The chain rotation succeeded
+              lastTransitionTime: "2026-01-01T00:00:00Z"
+      expectedStatusError: "Duplicate value"

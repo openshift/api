@@ -42,6 +42,10 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&LeafCertificateDefinitionList{},
 		&LeafCertificate{},
 		&LeafCertificateList{},
+		&RotationRequest{},
+		&RotationRequestList{},
+		&ChainRotation{},
+		&ChainRotationList{},
 	)
 	metav1.AddToGroupVersion(scheme, GroupVersion)
 	return nil

@@ -44,6 +44,29 @@ cabundledefinitions.pki.openshift.io:
   - ClusterWideCertRotation
   Version: v1
 
+chainrotations.pki.openshift.io:
+  Annotations: {}
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3241
+  CRDName: chainrotations.pki.openshift.io
+  Capability: ""
+  Category: ""
+  FeatureGates:
+  - ClusterWideCertRotation
+  FilenameOperatorName: pki-operator
+  FilenameOperatorOrdering: "01"
+  FilenameRunLevel: "0000_10"
+  GroupName: pki.openshift.io
+  HasStatus: true
+  KindName: ChainRotation
+  Labels: {}
+  PluralName: chainrotations
+  PrinterColumns: []
+  Scope: Cluster
+  ShortNames: null
+  TopLevelFeatureGates:
+  - ClusterWideCertRotation
+  Version: v1
+
 leafcertificates.pki.openshift.io:
   Annotations: {}
   ApprovedPRNumber: https://github.com/openshift/api/pull/3233
@@ -83,6 +106,29 @@ leafcertificatedefinitions.pki.openshift.io:
   KindName: LeafCertificateDefinition
   Labels: {}
   PluralName: leafcertificatedefinitions
+  PrinterColumns: []
+  Scope: Cluster
+  ShortNames: null
+  TopLevelFeatureGates:
+  - ClusterWideCertRotation
+  Version: v1
+
+rotationrequests.pki.openshift.io:
+  Annotations: {}
+  ApprovedPRNumber: https://github.com/openshift/api/pull/3241
+  CRDName: rotationrequests.pki.openshift.io
+  Capability: ""
+  Category: ""
+  FeatureGates:
+  - ClusterWideCertRotation
+  FilenameOperatorName: pki-operator
+  FilenameOperatorOrdering: "01"
+  FilenameRunLevel: "0000_10"
+  GroupName: pki.openshift.io
+  HasStatus: true
+  KindName: RotationRequest
+  Labels: {}
+  PluralName: rotationrequests
   PrinterColumns: []
   Scope: Cluster
   ShortNames: null

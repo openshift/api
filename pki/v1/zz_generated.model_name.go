@@ -71,6 +71,26 @@ func (in CABundleStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
+func (in ChainRotation) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.ChainRotation"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in ChainRotationList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.ChainRotationList"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in ChainRotationSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.ChainRotationSpec"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in ChainRotationStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.ChainRotationStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in ConfigMapReference) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1.ConfigMapReference"
 }
@@ -126,6 +146,36 @@ func (in LeafCertificateStatus) OpenAPIModelName() string {
 }
 
 // OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequest) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequest"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequestList) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequestList"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequestReference) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequestReference"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequestSingleChain) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequestSingleChain"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequestSpec) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequestSpec"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in RotationRequestStatus) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.RotationRequestStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
 func (in SecretReference) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1.SecretReference"
 }
@@ -178,4 +228,9 @@ func (in SigningCertificateSpec) OpenAPIModelName() string {
 // OpenAPIModelName returns the OpenAPI model name for this type.
 func (in SigningCertificateStatus) OpenAPIModelName() string {
 	return "com.github.openshift.api.pki.v1.SigningCertificateStatus"
+}
+
+// OpenAPIModelName returns the OpenAPI model name for this type.
+func (in SigningCertificateThumbprint) OpenAPIModelName() string {
+	return "com.github.openshift.api.pki.v1.SigningCertificateThumbprint"
 }

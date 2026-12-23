@@ -352,7 +352,11 @@ type MachineConfigNodeSpecMachineConfigVersion struct {
 // to signal the desired image pullspec for the node to update to.
 type MachineConfigNodeSpecConfigImage struct {
 	// desiredImage is a required field that configures the image that the node should be updated to use.
-	// It must be a fully qualified OCI image pull spec of the format host[:port][/namespace]/name@sha256:, where the digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// It must be a fully qualified OCI image pull spec of the format host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com) or an IPv4 address, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// desiredImage must not be an empty string and must not exceed 447 characters in length.
 	// +required
 	DesiredImage ImageDigestFormat `json:"desiredImage,omitempty"`
@@ -367,7 +371,11 @@ type MachineConfigNodeStatusConfigImage struct {
 	// currentImage is an optional field that represents the current image that is applied to the node.
 	// When omitted, this means that no image updates have been applied to the node and it will be up to date with the specific current rendered config version.
 	// When specified, this means that the node is currently using this image.
-	// currentImage must be a fully qualified OCI image pull spec of the format host[:port][/namespace]/name@sha256:, where the digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// currentImage must be a fully qualified OCI image pull spec of the format host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com) or an IPv4 address, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// currentImage must not be an empty string and must not exceed 447 characters in length.
 	// +optional
 	CurrentImage ImageDigestFormat `json:"currentImage,omitzero,omitempty"`
@@ -375,7 +383,11 @@ type MachineConfigNodeStatusConfigImage struct {
 	// When not specified, this means that Image Mode has been disabled and the node will up to date with the specific current rendered config version.
 	// When specified, this means that Image Mode has been enabled and the node is actively progressing to update the node to this image.
 	// If currentImage and desiredImage match, the node has been successfully updated to use the desired image.
-	// desiredImage must be a fully qualified OCI image pull spec of the format host[:port][/namespace]/name@sha256:, where the digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// desiredImage must be a fully qualified OCI image pull spec of the format host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com) or an IPv4 address, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be exactly 64 characters in length and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// desiredImage must not be an empty string and must not exceed 447 characters in length.
 	// +optional
 	DesiredImage ImageDigestFormat `json:"desiredImage,omitzero,omitempty"`

@@ -127,8 +127,11 @@ type OSImageStreamSet struct {
 	// osImage contains the immutable, fundamental operating system components, including the kernel
 	// and base utilities, that define the core environment for the node's host operating system.
 	//
-	// The format of the image pull spec is: host[:port][/namespace]/name@sha256:<digest>,
-	// where the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// The format of the image pull spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com) or an IPv4 address, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// The length of the whole spec must be between 1 to 447 characters.
 	// +required
 	OSImage ImageDigestFormat `json:"osImage,omitempty"`
@@ -138,8 +141,11 @@ type OSImageStreamSet struct {
 	// osExtensionsImage bundles the extra repositories used to enable extensions, augmenting
 	// the base operating system without modifying the underlying immutable osImage.
 	//
-	// The format of the image pull spec is: host[:port][/namespace]/name@sha256:<digest>,
-	// where the digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
+	// The format of the image pull spec is: host[:port][/namespace[/namespace...]]/name@sha256:<digest>.
+	// The host must be a domain name containing at least one '.' (for example registry.example.com) or an IPv4 address, optionally followed by a port.
+	// Any number of path components may appear between the host and the image name.
+	// Each path component must consist of lowercase letters and digits, optionally separated by '.', '_', '__' or one or more '-'.
+	// The digest must be 64 characters long, and consist only of lowercase hexadecimal characters, a-f and 0-9.
 	// The length of the whole spec must be between 1 to 447 characters.
 	// +required
 	OSExtensionsImage ImageDigestFormat `json:"osExtensionsImage,omitempty"`

@@ -47,6 +47,28 @@ func TestRenderCustomNoUpgradeFeatureGate(t *testing.T) {
 			wantFeatureGates: featureGateDetailsWithOverrides(defaultFeatureGates, payloadVersion, forceEnabled, forceDisabled),
 		},
 		{
+			name: "force-enabling a default-enabled gate does not duplicate it",
+			custom: &configv1.CustomFeatureGates{
+				Enabled: []configv1.FeatureGateName{defaultFeatureGates.Enabled[0].FeatureGateAttributes.Name},
+			},
+			wantFeatureGates: *FeaturesGateDetailsFromFeatureSets(defaultFeatureGates, payloadVersion),
+		},
+		{
+			name: "force-disabling a default-disabled gate does not duplicate it",
+			custom: &configv1.CustomFeatureGates{
+				Disabled: []configv1.FeatureGateName{defaultFeatureGates.Disabled[0].FeatureGateAttributes.Name},
+			},
+			wantFeatureGates: *FeaturesGateDetailsFromFeatureSets(defaultFeatureGates, payloadVersion),
+		},
+		{
+			name: "gate listed twice in enabled appears once",
+			custom: &configv1.CustomFeatureGates{
+				Enabled:  []configv1.FeatureGateName{forceEnabled, forceEnabled},
+				Disabled: []configv1.FeatureGateName{forceDisabled},
+			},
+			wantFeatureGates: featureGateDetailsWithOverrides(defaultFeatureGates, payloadVersion, forceEnabled, forceDisabled),
+		},
+		{
 			name: "conflicting overrides are rejected",
 			custom: &configv1.CustomFeatureGates{
 				Enabled:  []configv1.FeatureGateName{"Example"},

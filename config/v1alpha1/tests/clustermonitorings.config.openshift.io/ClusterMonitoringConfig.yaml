@@ -3380,6 +3380,698 @@ tests:
                     regex: "my_metric_.+"
                     action:
                       type: Keep
+    - name: Should accept 11 writeRelabelConfigs rules
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - {sourceLabels: [__name__], regex: "metric_000", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_001", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_002", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_003", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_004", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_005", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_006", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_007", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_008", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_009", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_010", action: {type: Drop}}
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - {sourceLabels: [__name__], regex: "metric_000", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_001", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_002", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_003", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_004", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_005", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_006", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_007", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_008", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_009", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_010", action: {type: Drop}}
+    - name: Should accept 200 writeRelabelConfigs rules
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - {sourceLabels: [__name__], regex: "metric_000", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_001", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_002", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_003", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_004", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_005", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_006", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_007", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_008", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_009", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_010", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_011", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_012", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_013", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_014", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_015", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_016", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_017", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_018", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_019", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_020", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_021", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_022", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_023", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_024", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_025", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_026", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_027", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_028", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_029", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_030", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_031", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_032", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_033", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_034", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_035", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_036", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_037", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_038", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_039", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_040", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_041", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_042", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_043", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_044", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_045", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_046", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_047", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_048", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_049", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_050", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_051", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_052", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_053", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_054", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_055", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_056", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_057", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_058", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_059", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_060", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_061", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_062", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_063", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_064", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_065", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_066", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_067", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_068", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_069", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_070", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_071", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_072", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_073", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_074", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_075", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_076", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_077", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_078", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_079", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_080", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_081", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_082", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_083", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_084", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_085", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_086", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_087", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_088", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_089", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_090", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_091", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_092", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_093", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_094", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_095", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_096", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_097", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_098", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_099", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_100", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_101", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_102", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_103", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_104", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_105", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_106", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_107", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_108", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_109", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_110", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_111", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_112", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_113", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_114", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_115", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_116", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_117", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_118", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_119", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_120", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_121", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_122", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_123", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_124", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_125", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_126", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_127", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_128", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_129", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_130", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_131", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_132", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_133", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_134", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_135", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_136", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_137", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_138", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_139", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_140", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_141", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_142", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_143", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_144", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_145", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_146", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_147", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_148", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_149", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_150", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_151", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_152", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_153", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_154", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_155", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_156", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_157", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_158", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_159", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_160", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_161", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_162", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_163", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_164", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_165", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_166", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_167", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_168", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_169", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_170", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_171", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_172", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_173", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_174", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_175", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_176", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_177", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_178", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_179", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_180", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_181", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_182", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_183", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_184", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_185", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_186", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_187", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_188", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_189", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_190", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_191", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_192", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_193", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_194", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_195", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_196", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_197", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_198", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_199", action: {type: Drop}}
+      expected: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - {sourceLabels: [__name__], regex: "metric_000", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_001", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_002", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_003", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_004", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_005", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_006", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_007", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_008", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_009", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_010", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_011", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_012", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_013", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_014", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_015", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_016", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_017", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_018", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_019", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_020", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_021", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_022", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_023", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_024", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_025", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_026", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_027", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_028", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_029", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_030", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_031", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_032", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_033", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_034", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_035", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_036", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_037", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_038", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_039", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_040", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_041", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_042", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_043", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_044", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_045", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_046", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_047", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_048", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_049", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_050", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_051", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_052", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_053", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_054", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_055", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_056", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_057", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_058", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_059", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_060", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_061", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_062", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_063", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_064", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_065", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_066", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_067", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_068", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_069", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_070", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_071", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_072", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_073", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_074", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_075", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_076", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_077", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_078", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_079", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_080", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_081", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_082", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_083", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_084", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_085", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_086", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_087", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_088", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_089", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_090", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_091", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_092", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_093", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_094", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_095", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_096", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_097", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_098", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_099", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_100", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_101", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_102", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_103", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_104", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_105", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_106", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_107", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_108", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_109", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_110", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_111", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_112", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_113", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_114", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_115", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_116", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_117", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_118", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_119", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_120", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_121", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_122", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_123", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_124", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_125", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_126", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_127", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_128", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_129", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_130", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_131", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_132", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_133", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_134", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_135", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_136", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_137", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_138", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_139", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_140", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_141", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_142", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_143", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_144", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_145", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_146", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_147", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_148", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_149", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_150", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_151", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_152", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_153", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_154", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_155", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_156", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_157", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_158", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_159", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_160", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_161", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_162", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_163", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_164", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_165", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_166", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_167", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_168", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_169", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_170", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_171", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_172", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_173", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_174", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_175", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_176", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_177", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_178", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_179", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_180", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_181", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_182", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_183", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_184", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_185", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_186", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_187", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_188", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_189", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_190", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_191", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_192", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_193", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_194", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_195", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_196", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_197", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_198", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_199", action: {type: Drop}}
+    - name: Should reject more than 200 writeRelabelConfigs rules
+      initial: |
+        apiVersion: config.openshift.io/v1alpha1
+        kind: ClusterMonitoring
+        spec:
+          userDefined:
+            mode: "Disabled"
+          prometheusConfig:
+            remoteWrite:
+              - name: primary
+                url: https://example.com/api/v1/write
+                authorization:
+                  type: ServiceAccount
+                writeRelabelConfigs:
+                  - {sourceLabels: [__name__], regex: "metric_000", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_001", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_002", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_003", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_004", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_005", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_006", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_007", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_008", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_009", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_010", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_011", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_012", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_013", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_014", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_015", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_016", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_017", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_018", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_019", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_020", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_021", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_022", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_023", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_024", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_025", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_026", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_027", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_028", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_029", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_030", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_031", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_032", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_033", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_034", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_035", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_036", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_037", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_038", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_039", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_040", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_041", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_042", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_043", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_044", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_045", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_046", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_047", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_048", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_049", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_050", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_051", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_052", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_053", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_054", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_055", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_056", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_057", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_058", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_059", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_060", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_061", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_062", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_063", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_064", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_065", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_066", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_067", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_068", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_069", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_070", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_071", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_072", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_073", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_074", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_075", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_076", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_077", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_078", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_079", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_080", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_081", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_082", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_083", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_084", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_085", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_086", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_087", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_088", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_089", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_090", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_091", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_092", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_093", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_094", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_095", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_096", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_097", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_098", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_099", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_100", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_101", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_102", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_103", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_104", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_105", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_106", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_107", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_108", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_109", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_110", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_111", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_112", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_113", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_114", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_115", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_116", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_117", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_118", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_119", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_120", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_121", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_122", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_123", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_124", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_125", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_126", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_127", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_128", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_129", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_130", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_131", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_132", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_133", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_134", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_135", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_136", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_137", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_138", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_139", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_140", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_141", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_142", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_143", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_144", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_145", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_146", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_147", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_148", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_149", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_150", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_151", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_152", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_153", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_154", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_155", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_156", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_157", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_158", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_159", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_160", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_161", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_162", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_163", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_164", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_165", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_166", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_167", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_168", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_169", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_170", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_171", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_172", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_173", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_174", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_175", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_176", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_177", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_178", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_179", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_180", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_181", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_182", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_183", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_184", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_185", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_186", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_187", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_188", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_189", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_190", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_191", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_192", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_193", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_194", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_195", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_196", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_197", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_198", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_199", action: {type: Drop}}
+                  - {sourceLabels: [__name__], regex: "metric_200", action: {type: Drop}}
+      expectedError: 'spec.prometheusConfig.remoteWrite[0].writeRelabelConfigs: Too many: 201: must have at most 200 items'
     - name: Should accept writeRelabelConfigs with regex longer than 1000 bytes
       initial: |
         apiVersion: config.openshift.io/v1alpha1

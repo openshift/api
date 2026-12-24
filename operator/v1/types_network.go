@@ -77,6 +77,7 @@ type NetworkSpec struct {
 	// when multiple networks are enabled.
 	// +listType=map
 	// +listMapKey=name
+	// +listMapKey=namespace
 	AdditionalNetworks []AdditionalNetworkDefinition `json:"additionalNetworks,omitempty"`
 
 	// disableMultiNetwork defaults to 'false' and this setting enables the pod multi-networking capability.
@@ -358,6 +359,8 @@ type AdditionalNetworkDefinition struct {
 
 	// namespace is the namespace of the network. This will be populated in the resulting CRD
 	// If not given the network will be created in the default namespace.
+	// +kubebuilder:default:="default"
+	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
 	// rawCNIConfig is the raw CNI configuration json to create in the

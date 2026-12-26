@@ -30,7 +30,6 @@ controllerconfigs.machineconfiguration.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - AWSClusterHostedDNSInstall
   - AWSDualStackInstall
   - AWSEuropeanSovereignCloudInstall
   - AzureDualStackInstall

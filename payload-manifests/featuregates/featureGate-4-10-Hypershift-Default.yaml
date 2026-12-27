@@ -21,6 +21,9 @@
                         "name": "AWSEuropeanSovereignCloudInstall"
                     },
                     {
+                        "name": "AlertsManagementAPI"
+                    },
+                    {
                         "name": "AuthenticationComponentProxy"
                     },
                     {

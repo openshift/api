@@ -62,9 +62,6 @@
                         "name": "ClusterAPIInstall"
                     },
                     {
-                        "name": "ClusterAPIMachineManagement"
-                    },
-                    {
                         "name": "ClusterAPIMachineManagementAWS"
                     },
                     {
@@ -314,6 +311,9 @@
                     },
                     {
                         "name": "CRIOCredentialProviderConfig"
+                    },
+                    {
+                        "name": "ClusterAPIMachineManagement"
                     },
                     {
                         "name": "ClusterAPIOperator"
